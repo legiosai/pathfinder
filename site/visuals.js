@@ -1,4 +1,4 @@
-// Visual building blocks: provider marks, generated certification badges and small SVG charts.
+// Visual building blocks: generated certification badges and small SVG charts.
 // Logos come from Simple Icons (CC0) and are inlined in index.html as #b-* symbols.
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -49,7 +49,6 @@ function fallback(name) {
   return { mono: initials(name), color: FALLBACK_COLORS[h % FALLBACK_COLORS.length] };
 }
 const providerOf = (name) => PROVIDERS[name] || fallback(String(name || ''));
-export const providerColor = (name) => providerOf(name).color;
 
 function shade(hex, amount) {
   // amount > 0 mixes toward white, < 0 toward black
@@ -64,12 +63,6 @@ function markContent(p, { x, y, size, fill }) {
   if (p.logo) return `<use href="#b-${p.logo}" x="${x}" y="${y}" width="${size}" height="${size}" fill="${fill}"/>`;
   const fs = size * (p.mono.length <= 1 ? 0.8 : p.mono.length <= 2 ? 0.62 : p.mono.length === 3 ? 0.5 : p.mono.length === 4 ? 0.4 : 0.33);
   return `<text x="${x + size / 2}" y="${y + size / 2}" dy="0.35em" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="${fill}">${esc(p.mono)}</text>`;
-}
-
-/** Small round provider mark for chips and lists. */
-export function providerMark(name, size = 26) {
-  const p = providerOf(name);
-  return `<svg class="pmark" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="${p.color}"/>${markContent(p, { x: 5, y: 5, size: 14, fill: p.fg || '#fff' })}</svg>`;
 }
 
 const LEVEL_PIPS = { entry: 1, associate: 2, professional: 3, expert: 4 };
