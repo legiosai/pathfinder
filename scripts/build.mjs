@@ -77,7 +77,7 @@ await rewrite('index.html', [
 ]);
 
 // Offline cache: the worker precaches the shell and every versioned asset of this build.
-const precache = ['./', `catalog.json?v=${v}`, 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png', 'fonts/bricolage-grotesque.woff2', 'fonts/inter-latin.woff2', ...data.practice.map((set) => `practice/${set._file}`), ...assets.map((f) => `${f}?v=${v}`)];
+const precache = ['./', `catalog.json?v=${v}`, 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png', 'fonts/geist.woff2', 'fonts/geist-mono.woff2', ...data.practice.map((set) => `practice/${set._file}`), ...assets.map((f) => `${f}?v=${v}`)];
 await rewrite('sw.js', [
   [/const VERSION = 'dev';/, `const VERSION = '${v}';`],
   [/const PRECACHE = \[[^\]]*\];/, `const PRECACHE = ${JSON.stringify(precache)};`],

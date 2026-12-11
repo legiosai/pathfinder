@@ -3,7 +3,7 @@
 // (data/paths.json), sitemap.xml and robots.txt. Everything on them comes from the catalog bundle;
 // the app at the site root stays the place to practise and compare.
 import { t, label, dates } from '../site/i18n.js';
-import { badge, donut, domainColor, providerColor } from '../site/visuals.js';
+import { badge, donut, domainColor } from '../site/visuals.js';
 
 export const LANGS = ['en', 'es'];
 const prefix = (lang) => (lang === 'en' ? '' : `${lang}/`);
@@ -29,22 +29,21 @@ const jsonScript = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 // Same marks as app.js, so the static pages look like the app.
 const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+// Categories in the order the index lists them, each with the icon of its heading.
 const CATS = {
-  'AI engineering': { icon: 'bot', c: '--cat-ai' },
-  'ML foundations': { icon: 'brain-circuit', c: '--cat-ml' },
-  'AI security': { icon: 'shield-check', c: '--cat-sec' },
-  'Cloud & platform': { icon: 'cloud', c: '--cat-cloud' },
-  Cybersecurity: { icon: 'lock-keyhole', c: '--cat-cyber' },
-  'Data & analytics': { icon: 'database', c: '--cat-data' },
-  Networking: { icon: 'network', c: '--cat-net' },
+  'AI engineering': 'bot',
+  'ML foundations': 'brain-circuit',
+  'AI security': 'shield-check',
+  'Cloud & platform': 'cloud',
+  Cybersecurity: 'lock-keyhole',
+  'Data & analytics': 'database',
+  Networking: 'network',
 };
-const catOf = (c) => CATS[c.category] || { icon: 'layers', c: '--accent' };
 /** A category's name; TEXT covers categories site/i18n.js doesn't know yet. */
 const catName = (cat, lang) => {
   const name = t(`cat.${cat}`, {}, lang);
   return name !== `cat.${cat}` ? name : TEXT[lang][`cat.${cat}`] || cat;
 };
-const tile = (name, color, size = '') => `<span class="tile ${size}" style="--c:var(${color})">${icon(name)}</span>`;
 const SIGN = {
   entry: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle class="entry" cx="7" cy="7" r="6"/></svg>',
   associate: '<svg viewBox="0 0 14 14" aria-hidden="true"><rect class="associate" x="1.5" y="1.5" width="11" height="11" rx="1.5"/></svg>',
@@ -52,7 +51,7 @@ const SIGN = {
   expert: '<svg class="two" viewBox="0 0 26 14" aria-hidden="true"><path class="expert" d="M7 .5 13.5 7 7 13.5.5 7zM19 .5 25.5 7 19 13.5 12.5 7z"/></svg>',
 };
 const PREP_ICON = { 'official-guide': 'book-open', course: 'graduation-cap', docs: 'file-text', practice: 'dumbbell' };
-const FLAG = { restricted: 'lock', upcoming: 'clock' };
+const FLAGGED = ['restricted', 'upcoming'];
 
 // Words only these pages use. They live here rather than in site/i18n.js, which every visitor of
 // the app downloads.
@@ -259,28 +258,30 @@ function sprite(body, symbols) {
   return `${symbols.notice}\n<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">\n${used.map((id) => symbols.map.get(id)).join('\n')}\n</svg>`;
 }
 
-const themeScript = `<script>try { const t = JSON.parse(localStorage.getItem("pathfinder:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>`;
+// The logo, drawn in the page's ink.
+const MARK = '<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25 13 12l5 7 7-12"/><circle cx="25" cy="7" r="2.4"/></svg></span>';
+const themeScript = `<script>try { const t = JSON.parse(localStorage.getItem("pathfinder:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; if (t === "light") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#ffffff"); } catch {}</script>`;
 
 function layout({ lang, path, title, description, alternates, image, jsonld, body, site, v, symbols, inIndex = true }) {
   const up = upFrom(path);
   const url = site + path;
   const other = LANGS.find((l) => l !== lang);
   const nav = [
-    [`${up}${indexPath(lang)}`, 'layout-grid', `<span class="long">${t('nav.certs', {}, lang)}</span><span class="short">${t('nav.certsShort', {}, lang)}</span>`, inIndex],
-    [`${up}${appQuery(lang)}#about`, 'info', `<span>${esc(t('nav.about', {}, lang))}</span>`],
+    [`${up}${indexPath(lang)}`, `<span class="long">${t('nav.certs', {}, lang)}</span><span class="short">${t('nav.certsShort', {}, lang)}</span>`, inIndex],
+    [`${up}${appQuery(lang)}#about`, `<span>${esc(t('nav.about', {}, lang))}</span>`],
   ];
   const content = `<a class="skip" href="#main">${t('skip', {}, lang)}</a>
 
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="${up}${appQuery(lang)}">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25 13 12l5 7 7-12"/><circle cx="25" cy="7" r="2.4"/></svg></span>
+      ${MARK}
       pathfinder
     </a>
     <nav aria-label="${esc(t('nav.aria', {}, lang))}">
-      ${nav.map(([href, ic, html, current]) => `<a href="${esc(href)}"${current ? ' aria-current="page"' : ''}>${icon(ic)}${html}</a>`).join('\n      ')}
+      ${nav.map(([href, html, current]) => `<a href="${esc(href)}"${current ? ' aria-current="page"' : ''}>${html}</a>`).join('\n      ')}
     </nav>
-    <a class="btn lang" href="${esc(up + alternates[other])}" hreflang="${other}" lang="${other}" aria-label="${esc(t('lang.aria', {}, lang))}">${icon('languages')}<span>${t('lang.switch', {}, lang)}</span></a>
+    <a class="lang" href="${esc(up + alternates[other])}" hreflang="${other}" lang="${other}" aria-label="${esc(t('lang.aria', {}, lang))}">${t('lang.switch', {}, lang)}</a>
   </div>
 </header>
 
@@ -313,12 +314,11 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(site + alt
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}icons/apple-touch-icon.png">
-<link rel="preload" href="${up}fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${up}fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${up}styles.css?v=${v}">
 ${themeScript}
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; if (/(^|\\.)pathfinder\\.legios\\.com\\.ar$|\\.vercel\\.app$/.test(location.hostname)) { const s = document.createElement("script"); s.defer = true; s.src = "/_vercel/insights/script.js"; document.head.append(s); }</script>
@@ -336,8 +336,8 @@ ${content}
 export function notFoundPage({ catalog, site, v }) {
   const base = new URL(site).pathname;
   const href = (path) => esc(base + path);
-  const cards = LANGS.map((lang) => `<section class="card not-found" lang="${lang}">
-  <a class="brand" href="${href(appQuery(lang))}"><img src="${href('icon.svg')}" width="32" height="32" alt="">pathfinder</a>
+  const cards = LANGS.map((lang) => `<section class="not-found" lang="${lang}">
+  <a class="brand" href="${href(appQuery(lang))}">${MARK}pathfinder</a>
   <h1>${esc(say('error.title', {}, lang))}</h1>
   <p class="hint">${esc(say('error.text', {}, lang))}</p>
   <a class="btn primary" href="${href(indexPath(lang))}">${esc(t('notFound.catalog', {}, lang))}</a>
@@ -349,7 +349,7 @@ export function notFoundPage({ catalog, site, v }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>${esc(say('error.title'))} · pathfinder</title>
 <link rel="icon" href="${href('icon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="${href(`styles.css?v=${v}`)}">
@@ -387,7 +387,6 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   const path = certPath(c.id, lang);
   const up = upFrom(path);
   const app = `${up}${appQuery(lang)}`;
-  const color = catOf(c).c;
   const tx = catalog.taxonomy;
   const sources = c.sources.map((id) => catalog.sources[id]).filter(Boolean);
   const reportsById = new Map(catalog.reports.map((r) => [r.id, r]));
@@ -405,8 +404,8 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   const title = fit([`${nameCode}: ${say(kind, {}, lang)}`, `${nameCode}: ${say(`${kind}Short`, {}, lang)}`, `${nameCode} · pathfinder`, nameCode, `${c.name} (${c.code})`, c.name]);
   const description = cut(t('page.desc', { name, code: c.code, usd: c.fee.usd, fee: fee(c, lang), minutes: c.exam.minutes, questions, practice }, lang), 200);
 
-  const stat = (ic, lbl, value, sub) =>
-    value ? `<div class="card stat">${tile(ic, color, 'sm')}<div><small>${esc(lbl)}</small><b>${esc(value)}</b>${sub ? `<small class="sub">${esc(sub)}</small>` : ''}</div></div>` : '';
+  const stat = (lbl, value, sub) =>
+    value ? `<div class="stat"><div><small>${esc(lbl)}</small><b>${esc(value)}</b>${sub ? `<small class="sub">${esc(sub)}</small>` : ''}</div></div>` : '';
   const notes = [
     c.requirements && c.status === 'restricted' ? ['lock', c.requirements] : null,
     c.exam.format ? ['pen-line', c.exam.format] : null,
@@ -418,17 +417,17 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   const resource = (r) =>
     ext(
       r.url,
-      `${tile(PREP_ICON[r.kind] || 'file-text', color, 'sm')}<span><b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(PREP_ICON[r.kind] ? t(`prep.${r.kind}`, {}, lang) : r.kind)} · ${t(r.cost === 'paid' ? 'paid' : 'free', {}, lang)}</span></span>`,
+      `${icon(PREP_ICON[r.kind] || 'file-text')}<span><b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(PREP_ICON[r.kind] ? t(`prep.${r.kind}`, {}, lang) : r.kind)} · ${t(r.cost === 'paid' ? 'paid' : 'free', {}, lang)}</span></span>`,
       'res',
     );
   const left = [
     c.domains.length
-      ? `<section class="card panel"><h2>${icon('layers')}${t('cert.domains', {}, lang)}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label', {}, lang), aria: t('donut.aria', {}, lang) })}${legend}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
+      ? `<section class="panel"><h2>${icon('layers')}${t('cert.domains', {}, lang)}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label', {}, lang), aria: t('donut.aria', {}, lang) })}${legend}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
       : '',
-    notes.length ? `<section class="card panel"><h2>${icon('info')}${t('cert.good', {}, lang)}</h2><ul class="notes">${notes.map(([ic, x]) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '',
+    notes.length ? `<section class="panel"><h2>${icon('info')}${t('cert.good', {}, lang)}</h2><ul class="notes">${notes.map(([ic, x]) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '',
   ].join('');
-  const prepHtml = c.prep && c.prep.length ? `<section class="card panel"><h2>${icon('graduation-cap')}${t('cert.prep', {}, lang)}</h2><div class="resources">${c.prep.map(resource).join('')}</div></section>` : '';
-  const sourcesHtml = `<section class="card panel"><h2>${icon('file-text')}${t('cert.sources', {}, lang)}</h2>
+  const prepHtml = c.prep && c.prep.length ? `<section class="panel"><h2>${icon('graduation-cap')}${t('cert.prep', {}, lang)}</h2><div class="resources">${c.prep.map(resource).join('')}</div></section>` : '';
+  const sourcesHtml = `<section class="panel"><h2>${icon('file-text')}${t('cert.sources', {}, lang)}</h2>
       <p class="hint">${esc(t('cert.checked', { d: day(c.checked_on, lang) }, lang))} ${esc(t('about.price', {}, lang))}</p>
       ${c.badge && c.badge.source ? `<p class="hint">${ext(c.badge.source, esc(t('cert.badgeFrom', {}, lang)))}</p>` : ''}
       <div class="sources">${sources.map((s) => ext(s.url, `${esc(s.title)}${s.note ? `<small>${esc(s.note)}</small>` : ''}`, 'src')).join('')}</div>
@@ -438,11 +437,11 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
     </section>`;
   const right = prepHtml || sourcesHtml;
   const tail = prepHtml ? `<div class="col-tail">${sourcesHtml}</div>` : '';
-  const flag = FLAG[c.status] ? `<span class="pill warn">${icon(FLAG[c.status])}${t(`flag.${c.status}`, {}, lang)}</span>` : '';
+  const flag = FLAGGED.includes(c.status) ? `<span class="flag">${t(`flag.${c.status}`, {}, lang)}</span>` : '';
   const byId = new Map(catalog.certifications.map((x) => [x.id, x]));
   const pairs = comparisons.filter((pair) => pair.includes(c.id) && pair.every((id) => byId.has(id)));
   const pairsHtml = pairs.length
-    ? `<section class="card panel"><h2>${icon('columns-3')}${say('vs.list', {}, lang)}</h2><ul class="idx">${pairs
+    ? `<section class="panel"><h2>${icon('columns-3')}${say('vs.list', {}, lang)}</h2><ul class="idx">${pairs
         .map(([a, b]) => {
           const other = byId.get(a === c.id ? b : a);
           return `<li><a href="${esc(`${up}${vsPath(a, b, lang)}`)}">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a><small>${esc(fullName(other))}</small></li>`;
@@ -455,10 +454,10 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   });
 
   const body = `  <a class="back" href="../">${icon('arrow-left')}${t('cert.back', {}, lang)}</a>
-  <div class="card cert-hero" style="--pc:${providerColor(c.provider)}">
+  <div class="cert-hero">
     <div class="hero-badge">${badge(local, 128, { eager: true })}</div>
     <div>
-      <p class="who"><span>${esc(c.provider)} · ${esc(c.code)}</span><span class="lvl">${SIGN[c.level] || ''}${esc(taxonomyLabel(tx, 'levels', c.level, lang))}</span><span class="pill catp" style="--c:var(${color})">${icon(catOf(c).icon)}${esc(catName(c.category, lang))}</span>${flag}</p>
+      <p class="who"><span>${esc(c.provider)} · ${esc(c.code)}</span><span class="lvl">${SIGN[c.level] || ''}${esc(taxonomyLabel(tx, 'levels', c.level, lang))}</span><span>${esc(catName(c.category, lang))}</span>${flag}</p>
       <h1>${esc(c.name)}</h1>
       <p class="scope">${esc(c.scope)}</p>
       <div class="cert-actions">
@@ -473,18 +472,18 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   </div>
   <h2 class="sr">${t('page.facts', {}, lang)}</h2>
   <div class="stat-grid">
-    ${stat('badge-dollar-sign', t('stat.price', {}, lang), fee(c, lang), c.fee.basis)}
-    ${stat('clock', t('stat.length', {}, lang), duration(c, lang))}
-    ${stat('list-checks', t('stat.questions', {}, lang), c.exam.questions)}
-    ${stat('target', t('stat.passing', {}, lang), c.exam.passing)}
-    ${stat('calendar-check', t('stat.valid', {}, lang), c.exam.validity)}
-    ${stat('pen-line', t('stat.format', {}, lang), taxonomyLabel(tx, 'styles', c.exam.style, lang))}
-    ${stat(c.status === 'restricted' ? 'lock' : 'clipboard-list', t('stat.registration', {}, lang), taxonomyLabel(tx, 'statuses', c.status, lang))}
+    ${stat(t('stat.price', {}, lang), fee(c, lang), c.fee.basis)}
+    ${stat(t('stat.length', {}, lang), duration(c, lang))}
+    ${stat(t('stat.questions', {}, lang), c.exam.questions)}
+    ${stat(t('stat.passing', {}, lang), c.exam.passing)}
+    ${stat(t('stat.valid', {}, lang), c.exam.validity)}
+    ${stat(t('stat.format', {}, lang), taxonomyLabel(tx, 'styles', c.exam.style, lang))}
+    ${stat(t('stat.registration', {}, lang), taxonomyLabel(tx, 'statuses', c.status, lang))}
   </div>
   <div class="cols cert-cols"><div>${left}</div><div class="col-side">${right}</div>${tail}</div>
-  ${similar.length ? `<section class="card panel"><h2>${icon('columns-3')}${t('page.related', {}, lang)}</h2><ul class="idx">${similar.map((x) => indexRow(x, lang, `../${x.id}/`)).join('')}</ul></section>` : ''}
+  ${similar.length ? `<section class="panel"><h2>${icon('columns-3')}${t('page.related', {}, lang)}</h2><ul class="idx">${similar.map((x) => indexRow(x, lang, `../${x.id}/`)).join('')}</ul></section>` : ''}
   ${pairsHtml}
-  ${inPaths.length ? `<section class="card panel"><h2>${icon('route')}${say('path.list', {}, lang)}</h2><ul class="idx">${inPaths.map(({ p, n }) => `<li><a href="${esc(`${up}${pathPath(p.id, lang)}`)}">${esc(p.title[lang])}</a><small>${esc(say('path.step', { n }, lang))}</small></li>`).join('')}</ul></section>` : ''}`;
+  ${inPaths.length ? `<section class="panel"><h2>${icon('route')}${say('path.list', {}, lang)}</h2><ul class="idx">${inPaths.map(({ p, n }) => `<li><a href="${esc(`${up}${pathPath(p.id, lang)}`)}">${esc(p.title[lang])}</a><small>${esc(say('path.step', { n }, lang))}</small></li>`).join('')}</ul></section>` : ''}`;
 
   const credential = {
     '@type': 'EducationalOccupationalCredential',
@@ -671,14 +670,14 @@ export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
     return `<p class="hint">${s ? ext(s.url, esc(s.title)) : esc(fullName(c))} · ${esc(t('cert.checked', { d: day(c.checked_on, lang) }, lang))}</p>`;
   });
   const body = `  <a class="back" href="${esc(up + indexPath(lang))}">${icon('arrow-left')}${t('cert.back', {}, lang)}</a>
-  <div class="page-head"><span class="head-icon">${icon('columns-3')}</span><h1>${esc(fa)} vs ${esc(fb)}</h1></div>
+  <div class="page-head"><h1>${esc(fa)} vs ${esc(fb)}</h1></div>
   <p class="page-lede">${esc(say('vs.lede', {}, lang))} ${esc(t('about.price', {}, lang))}</p>
   <div class="cert-actions vs-actions">
     <a class="btn primary" href="${esc(`${app}#compare?ids=${a.id},${b.id}`)}">${icon('columns-3')}${esc(say('vs.app', {}, lang))}</a>
   </div>
-  <section class="card panel"><h2>${icon('list-checks')}${esc(say('vs.table', {}, lang))}</h2><div class="vs-scroll">${table}</div></section>
-  <section class="card panel"><h2>${icon('info')}${esc(say('vs.diff', {}, lang))}</h2><ul class="notes">${differences(a, b, catalog, lang).map((x) => `<li>${icon('arrow-right')}<span>${esc(x)}</span></li>`).join('')}</ul></section>
-  <section class="card panel"><h2>${icon('file-text')}${t('cert.sources', {}, lang)}</h2>${sources.join('')}${lang === 'en' ? '' : `<p class="hint">${esc(t('about.langNote', {}, lang))}</p>`}</section>`;
+  <section class="panel"><h2>${icon('list-checks')}${esc(say('vs.table', {}, lang))}</h2><div class="vs-scroll">${table}</div></section>
+  <section class="panel"><h2>${icon('info')}${esc(say('vs.diff', {}, lang))}</h2><ul class="notes">${differences(a, b, catalog, lang).map((x) => `<li>${icon('arrow-right')}<span>${esc(x)}</span></li>`).join('')}</ul></section>
+  <section class="panel"><h2>${icon('file-text')}${t('cert.sources', {}, lang)}</h2>${sources.join('')}${lang === 'en' ? '' : `<p class="hint">${esc(t('about.langNote', {}, lang))}</p>`}</section>`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -721,14 +720,14 @@ export function pathPage({ path: p, catalog, lang, site, v, symbols, comparisons
       s.list.length > 1 ? `<a class="btn" href="${esc(`${app}#compare?ids=${s.list.slice(0, 4).map((c) => c.id).join(',')}`)}">${icon('columns-3')}${esc(say('path.compare', {}, lang))}</a>` : '',
       ...pairs.map(([m, n]) => `<a class="btn" href="${esc(`${up}${vsPath(m, n, lang)}`)}">${icon('columns-3')}${esc(`${shortName(byId.get(m))} vs ${shortName(byId.get(n))}`)}</a>`),
     ].filter(Boolean);
-    return `<section class="card panel path-step"><h2>${icon('flag')}${esc(say('path.step', { n: i + 1 }, lang))}</h2>
+    return `<section class="panel path-step"><h2>${icon('flag')}${esc(say('path.step', { n: i + 1 }, lang))}</h2>
     <p class="hint">${esc(s.note[lang])}</p>
     <ul class="idx">${s.list.map((c) => indexRow(c, lang, `${up}${certPath(c.id, lang)}`)).join('')}</ul>
     ${actions.length ? `<div class="cert-actions">${actions.join('')}</div>` : ''}
   </section>`;
   };
   const body = `  <a class="back" href="${esc(up + pathIndexPath(lang))}">${icon('arrow-left')}${esc(say('path.all', {}, lang))}</a>
-  <div class="page-head"><span class="head-icon">${icon('route')}</span><h1>${esc(name)}</h1></div>
+  <div class="page-head"><h1>${esc(name)}</h1></div>
   <p class="page-lede">${esc(p.summary[lang])}</p>
   <p class="hint path-note">${esc(say('path.note', {}, lang))} ${esc(t('about.price', {}, lang))}</p>
   ${steps.map(stepHtml).join('\n  ')}`;
@@ -763,10 +762,10 @@ export function pathIndexPage({ catalog, lang, site, v, symbols }) {
   const paths = catalog.paths || [];
   const title = fit([`${say('path.indexTitle', {}, lang)} · pathfinder`, say('path.indexTitle', {}, lang)]);
   const description = say('path.indexDesc', { n: paths.length }, lang);
-  const body = `  <div class="page-head"><span class="head-icon">${icon('route')}</span><h1>${esc(say('path.all', {}, lang))}</h1></div>
+  const body = `  <div class="page-head"><h1>${esc(say('path.all', {}, lang))}</h1></div>
   <p class="page-lede">${esc(description)}</p>
   <p class="hint path-note">${esc(say('path.note', {}, lang))}</p>
-  <section class="card panel"><ul class="idx">${paths.map((p) => `<li><a href="${esc(`${p.id}/`)}">${esc(p.title[lang])}</a><small>${esc(p.summary[lang])}</small></li>`).join('')}</ul></section>`;
+  <section class="panel"><ul class="idx">${paths.map((p) => `<li><a href="${esc(`${p.id}/`)}">${esc(p.title[lang])}</a><small>${esc(p.summary[lang])}</small></li>`).join('')}</ul></section>`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -794,18 +793,17 @@ export function indexPage({ catalog, lang, site, v, symbols, comparisons = [] })
   const pairs = comparisons.filter((pair) => pair.every((id) => byId.has(id)));
   const paths = catalog.paths || [];
   const description = t('page.indexDesc', { n: all.length, p: providers }, lang);
-  const body = `  <div class="page-head"><span class="head-icon">${icon('layout-grid')}</span><h1>${t('cert.back', {}, lang)}</h1></div>
+  const body = `  <div class="page-head"><h1>${t('cert.back', {}, lang)}</h1></div>
   <p class="page-lede">${esc(description)} ${esc(t('about.price', {}, lang))}</p>
   ${cats
     .map((cat) => {
       const list = all.filter((c) => c.category === cat).sort((a, b) => fullName(a).localeCompare(fullName(b)));
       if (!list.length) return '';
-      const m = CATS[cat] || { icon: 'layers', c: '--accent' };
-      return `<section class="card panel"><h2>${icon(m.icon)}${esc(catName(cat, lang))}</h2><ul class="idx">${list.map((c) => indexRow(c, lang, `${c.id}/`)).join('')}</ul></section>`;
+      return `<section class="panel"><h2>${icon(CATS[cat] || 'layers')}${esc(catName(cat, lang))}</h2><ul class="idx">${list.map((c) => indexRow(c, lang, `${c.id}/`)).join('')}</ul></section>`;
     })
     .join('\n  ')}
-  ${paths.length ? `<section class="card panel"><h2>${icon('route')}${esc(say('path.all', {}, lang))}</h2><ul class="idx">${paths.map((p) => `<li><a href="${esc(`../${pathPath(p.id)}`)}">${esc(p.title[lang])}</a><small>${esc(p.summary[lang])}</small></li>`).join('')}</ul></section>` : ''}
-  ${pairs.length ? `<section class="card panel"><h2>${icon('columns-3')}${esc(say('vs.all', {}, lang))}</h2><ul class="idx">${pairs.map(([a, b]) => `<li><a href="vs/${a}-vs-${b}/">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a></li>`).join('')}</ul></section>` : ''}`;
+  ${paths.length ? `<section class="panel"><h2>${icon('route')}${esc(say('path.all', {}, lang))}</h2><ul class="idx">${paths.map((p) => `<li><a href="${esc(`../${pathPath(p.id)}`)}">${esc(p.title[lang])}</a><small>${esc(p.summary[lang])}</small></li>`).join('')}</ul></section>` : ''}
+  ${pairs.length ? `<section class="panel"><h2>${icon('columns-3')}${esc(say('vs.all', {}, lang))}</h2><ul class="idx">${pairs.map(([a, b]) => `<li><a href="vs/${a}-vs-${b}/">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a></li>`).join('')}</ul></section>` : ''}`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',

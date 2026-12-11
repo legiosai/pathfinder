@@ -22,14 +22,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script>try { const t = JSON.parse(localStorage.getItem("pathfinder:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+<script>try { const t = JSON.parse(localStorage.getItem("pathfinder:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#ffffff"; } catch {}</script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; if (/(^|\.)pathfinder\.legios\.com\.ar$|\.vercel\.app$/.test(location.hostname)) { const s = document.createElement("script"); s.defer = true; s.src = "/_vercel/insights/script.js"; s.dataset.disableAutoTrack = "1"; document.head.append(s); }</script>
 <script type="module" src="app.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"pathfinder","url":"https://pathfinder.legios.com.ar/","description":"Compare IT certifications by exam price, format and domains. Find study resources and practice questions. Free and open source.","inLanguage":["en","es"],"isAccessibleForFree":true}</script>
@@ -165,14 +164,14 @@
       pathfinder
     </a>
     <nav aria-label="Sections" data-i18n-attr="aria-label:nav.aria">
-      <a href="#" data-route="list"><svg class="i"><use href="#i-layout-grid"/></svg><span class="long" data-i18n="nav.certs">Certifications</span><span class="short" data-i18n="nav.certsShort">Catalog</span></a>
-      <a href="#ask" data-route="ask" class="nav-ask"><svg class="i"><use href="#i-sparkles"/></svg><span class="long" data-i18n="nav.ask">Ask AI</span><span class="short" data-i18n="nav.askShort">Ask AI</span></a>
-      <a href="#paths" data-route="paths"><svg class="i"><use href="#i-route"/></svg><span data-i18n="nav.paths">Paths</span></a>
-      <a href="#compare" data-route="compare" id="nav-compare" hidden><svg class="i"><use href="#i-columns-3"/></svg><span data-i18n="nav.compare">Compare</span><b id="compare-count"></b></a>
-      <a href="#about" data-route="about"><svg class="i"><use href="#i-info"/></svg><span class="long" data-i18n="nav.about">About</span><span class="short" data-i18n="nav.aboutShort">About</span></a>
+      <a href="#" data-route="list"><span class="long" data-i18n="nav.certs">Certifications</span><span class="short" data-i18n="nav.certsShort">Catalog</span></a>
+      <a href="#ask" data-route="ask" class="nav-ask"><span class="long" data-i18n="nav.ask">Ask AI</span><span class="short" data-i18n="nav.askShort">Ask AI</span></a>
+      <a href="#paths" data-route="paths"><span data-i18n="nav.paths">Paths</span></a>
+      <a href="#compare" data-route="compare" id="nav-compare" hidden><span data-i18n="nav.compare">Compare</span><b id="compare-count"></b></a>
+      <a href="#about" data-route="about"><span class="long" data-i18n="nav.about">About</span><span class="short" data-i18n="nav.aboutShort">About</span></a>
     </nav>
-    <button type="button" class="btn lang" id="lang" aria-label="Ver en español"><svg class="i"><use href="#i-languages"/></svg><span>ES</span></button>
-    <button type="button" class="btn icon-btn theme" id="theme" aria-label="Switch theme"><svg class="i"><use href="#i-moon"/></svg></button>
+    <button type="button" class="lang" id="lang" aria-label="Ver en español">ES</button>
+    <button type="button" class="theme" id="theme" aria-label="Switch theme"><svg class="i"><use href="#i-sun"/></svg></button>
   </div>
 </header>
 
@@ -184,17 +183,13 @@
     <div class="hero">
       <div class="hero-text">
         <h1 data-i18n="hero.title">Find your next IT certification</h1>
-        <p id="list-lede" data-i18n="hero.lede"></p>
+        <p class="lead" id="list-lede" data-i18n="hero.lede"></p>
         <div class="hero-search" role="search"><label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" form="filters" type="search" name="q" placeholder="Search name, code or topic" aria-label="Search certifications" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-pop" data-i18n-attr="placeholder:search.placeholder;aria-label:search.aria"><kbd aria-hidden="true">/</kbd></label>
           <div class="q-pop" id="q-pop" hidden><ul class="q-list" id="q-list" role="listbox" aria-label="Matching certifications" data-i18n-attr="aria-label:search.listAria"></ul><div class="q-foot" id="q-foot"></div></div>
         </div>
-        <a class="hero-ask" href="#ask"><svg class="i"><use href="#i-sparkles"/></svg><span data-i18n="hero.ask">Not sure which one? Ask the AI</span></a>
-        <div class="hero-stats" id="hero-stats"></div>
-      </div>
-      <div class="marquee" id="marquee">
-        <div class="mq-row" id="mq-1" aria-hidden="true"></div>
-        <div class="mq-row r2" id="mq-2" aria-hidden="true"></div>
-        <button type="button" class="btn icon-btn mq-toggle" id="mq-toggle" aria-pressed="false" aria-label="Pause the moving badges" data-i18n-attr="aria-label:hero.pause"><svg class="i"><use href="#i-pause"/></svg></button>
+        <p class="hero-ask"><span data-i18n="hero.unsure">Not sure which one?</span><a class="btn primary" href="#ask" data-i18n="hero.ask">Ask the AI</a></p>
+        <ul class="hero-stats" id="hero-stats"></ul>
+        <ul class="hero-badges" id="hero-badges" aria-hidden="true"></ul>
       </div>
     </div>
 
@@ -202,17 +197,13 @@
       <h2 class="result-count" id="list-head" tabindex="-1"></h2>
       <div class="list-controls">
         <label class="sort"><span data-i18n="sort.label">Order</span><select id="sort" name="sort"></select></label>
-        <button type="button" class="btn filter-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filter-panel">
-          <svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg>
-          <span data-i18n="filter.title">Filters</span>
-        </button>
+        <button type="button" class="btn filter-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filter-panel"><span data-i18n="filter.title">Filters</span></button>
       </div>
     </div>
 
-    <div class="card filter-panel" id="filter-panel" hidden>
-      <div class="cats" id="cats" role="group" aria-label="Category" data-i18n-attr="aria-label:aria.category"></div>
-
+    <div class="filter-panel" id="filter-panel" hidden>
       <form id="filters" class="toolbar" autocomplete="off">
+        <select name="cat" aria-label="Category" data-i18n-attr="aria-label:aria.category"></select>
         <select name="level" aria-label="Level" data-i18n-attr="aria-label:filter.level"></select>
         <select name="price" aria-label="Price" data-i18n-attr="aria-label:filter.price">
           <option value="" data-i18n="price.any">Any price</option>
@@ -224,10 +215,10 @@
         <select name="prov" aria-label="Provider" data-i18n-attr="aria-label:aria.provider"></select>
         <label class="chip toggle" id="f-online" hidden><input type="checkbox" name="online"><span data-i18n="filter.online">Online</span></label>
         <label class="chip toggle" id="f-es" hidden><input type="checkbox" name="es"><span data-i18n="filter.es">Exam in Spanish</span></label>
-        <button type="button" class="btn" id="for-me" aria-expanded="false" aria-controls="profile"><svg class="i"><use href="#i-sliders-horizontal"/></svg><span>For me</span></button>
+        <button type="button" class="btn" id="for-me" aria-expanded="false" aria-controls="profile"><span>For me</span></button>
       </form>
 
-      <form id="profile" class="profile card" autocomplete="off" hidden>
+      <form id="profile" class="profile" autocomplete="off" hidden>
         <div class="profile-group">
           <span class="label" data-i18n="profile.want">What do you want to learn?</span>
           <div class="chips" id="want"></div>
@@ -256,7 +247,8 @@
     </div>
 
     <p class="list-note" id="list-note" hidden></p>
-    <div class="grid" id="certs"></div>
+    <div class="list-cols" id="list-cols" aria-hidden="true"><span></span><span data-i18n="sort.name">Name</span><span data-i18n="stat.level">Level</span><span data-i18n="stat.length">Exam length</span><span class="r" data-i18n="stat.price">Price</span><span class="for-me" data-i18n="forMe">For me</span><span></span></div>
+    <div class="certs" id="certs"></div>
   </section>
 
   <section id="view-path" class="view" hidden>
@@ -266,7 +258,6 @@
   <section id="view-ask" class="view" hidden>
     <div class="ask-wrap">
       <div class="page-head ask-head">
-        <span class="head-icon"><svg class="i"><use href="#i-sparkles"/></svg></span>
         <h1 id="chat-title" data-i18n="chat.title">Ask for a recommendation</h1>
         <button type="button" class="chat-new" id="chat-new" hidden><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="chat.new">New chat</span></button>
       </div>
@@ -290,7 +281,6 @@
 
   <section id="view-paths" class="view" aria-labelledby="paths-title" hidden>
     <div class="page-head paths-head">
-      <span class="head-icon"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg></span>
       <div>
         <h1 id="paths-title" data-i18n="paths.title">Where to start</h1>
         <p class="hint" data-i18n="paths.lede">Certification paths by goal.</p>
@@ -302,7 +292,6 @@
 
   <section id="view-compare" class="view" hidden>
     <div class="page-head">
-      <span class="head-icon"><svg class="i"><use href="#i-columns-3"/></svg></span>
       <h1 data-i18n="compare.title">Compare</h1>
     </div>
     <div id="compare-body"></div>
@@ -314,22 +303,18 @@
 
   <section id="view-about" class="view" hidden>
     <div class="page-head">
-      <span class="head-icon"><svg class="i"><use href="#i-info"/></svg></span>
       <h1 data-i18n="about.title">About</h1>
     </div>
     <div class="about-grid">
-      <article class="card about-card">
-        <span class="tile"><svg class="i"><use href="#i-route"/></svg></span>
+      <article class="about-card">
         <h2 data-i18n="about.what">What it is</h2>
         <p data-i18n="about.whatP">Pathfinder helps you compare IT certifications and prepare with exam guides and practice questions. It is free and open source.</p>
       </article>
-      <article class="card about-card" id="privacy">
-        <span class="tile"><svg class="i"><use href="#i-lock"/></svg></span>
+      <article class="about-card" id="privacy">
         <h2 data-i18n="about.privacy">Privacy</h2>
         <p data-i18n-html="about.privacyP"></p>
       </article>
-      <article class="card about-card" aria-labelledby="study-backup-title">
-        <span class="tile"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></span>
+      <article class="about-card" aria-labelledby="study-backup-title">
         <h2 id="study-backup-title" data-i18n="backup.title">Study backup</h2>
         <p class="hint" data-i18n="backup.help">Move your practice history and review schedule to another browser. Backups also include previously saved plans.</p>
         <div class="study-backup-actions">
@@ -339,36 +324,30 @@
         </div>
         <p id="study-backup-status" class="hint" role="status"></p>
       </article>
-      <article class="card about-card">
-        <span class="tile"><svg class="i"><use href="#i-file-text"/></svg></span>
+      <article class="about-card">
         <h2 data-i18n="about.data">Where the data comes from</h2>
         <p id="data-note"></p>
         <p data-i18n="about.price">Prices change and vary by country. Confirm with the issuer before you pay.</p>
         <p data-i18n="about.langNote"></p>
       </article>
-      <article class="card about-card">
-        <span class="tile"><svg class="i"><use href="#i-gauge"/></svg></span>
+      <article class="about-card">
         <h2 data-i18n="about.levels">Levels</h2>
         <p data-i18n="about.levelsP">Levels use trail difficulty signs:</p>
         <ul class="level-key" id="level-key"></ul>
       </article>
-      <article class="card about-card">
-        <span class="tile"><svg class="i"><use href="#i-sliders-horizontal"/></svg></span>
+      <article class="about-card">
         <h2 data-i18n="about.score">“For me” score</h2>
         <p data-i18n="about.scoreP">Up to 100 points: 45 for the skills you want to learn, 20 for your role, 20 for the skills you already use and 15 for how the level fits your experience. It sorts the list. It does not predict a pass.</p>
       </article>
-      <article class="card about-card">
-        <span class="tile"><svg class="i"><use href="#i-clock"/></svg></span>
+      <article class="about-card">
         <h2 data-i18n="about.hours">Study hours</h2>
         <p id="hours-note"></p>
       </article>
-      <article class="card about-card">
-        <span class="tile"><svg class="i"><use href="#i-plus"/></svg></span>
+      <article class="about-card">
         <h2 data-i18n="about.contrib">Contribute</h2>
         <p data-i18n-html="about.contribP">Each certification is one JSON file. Corrections are welcome on <a href="https://github.com/legiosai/pathfinder">GitHub</a>. Names belong to their issuers; pathfinder is not affiliated with any of them.</p>
       </article>
-      <article class="card about-card">
-        <span class="tile"><svg class="i"><use href="#i-download"/></svg></span>
+      <article class="about-card">
         <h2 data-i18n="about.install">Install it</h2>
         <p data-i18n="about.installP"></p>
       </article>

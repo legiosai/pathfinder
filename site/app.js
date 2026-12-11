@@ -1,7 +1,7 @@
 import { emptyProfile, rank } from './lib/match.js';
 import { buildRun, emptyHistory, grade, isCorrect, minutesFor, mistakes, mistakesCsv, record, totals } from './lib/practice.js';
 import { INTERVALS, answer as answerReview, applyRun, daysUntil, loadReview, queue } from './lib/review.js';
-import { providerColor, badge, donut, domainColor } from './visuals.js';
+import { badge, donut, domainColor } from './visuals.js';
 import Fuse from './vendor/fuse.js';
 import { t, getLang, setLang, dates, label, hoursNote, lib, applyStatic } from './i18n.js';
 import { examText } from './lib/examtext.js';
@@ -17,7 +17,6 @@ const KEYS = {
   profile: 'pathfinder:profile',
   compare: 'pathfinder:compare',
   theme: 'pathfinder:theme',
-  motion: 'pathfinder:motion',
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -61,18 +60,8 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 // ---------- visual vocabulary ----------
 const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-const CATS = {
-  'AI engineering': { icon: 'bot', c: '--cat-ai' },
-  'ML foundations': { icon: 'brain-circuit', c: '--cat-ml' },
-  'AI security': { icon: 'shield-check', c: '--cat-sec' },
-  'Cloud & platform': { icon: 'cloud', c: '--cat-cloud' },
-  Cybersecurity: { icon: 'lock-keyhole', c: '--cat-cyber' },
-  'Data & analytics': { icon: 'database', c: '--cat-data' },
-  Networking: { icon: 'network', c: '--cat-net' },
-};
-const catOf = (c) => CATS[c.category] || { icon: 'layers', c: '--accent' };
-const tile = (name, color, size = '') => `<span class="tile ${size}" style="--c:var(${color})">${icon(name)}</span>`;
-const catTile = (c, size = '') => tile(catOf(c).icon, catOf(c).c, size);
+// Categories, in the order the filter lists them.
+const CATS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking'];
 
 // Levels as trail difficulty signs.
 const SIGN = {
@@ -146,8 +135,9 @@ function duration(cert) {
   return len(m);
 }
 
-const FLAG = { restricted: 'lock', upcoming: 'clock' };
-const flag = (c) => (FLAG[c.status] ? `<span class="pill warn">${icon(FLAG[c.status])}${t(`flag.${c.status}`)}</span>` : '');
+/** A certification you can't just sign up for says so, in the colour of a warning. */
+const FLAGGED = ['restricted', 'upcoming'];
+const flag = (c) => (FLAGGED.includes(c.status) ? `<span class="flag">${t(`flag.${c.status}`)}</span>` : '');
 
 // ---------- routing ----------
 function parseHash() {
@@ -361,12 +351,13 @@ function setPriceOption(max) {
 
 function readControls() {
   const f = $('#filters');
-  filters = { ...filters, q: f.q.value.trim(), level: f.level.value, prov: f.prov.value, max: f.price.value === '' ? null : Number(f.price.value), sort: $('#sort').value || 'recommended', es: f.es.checked, online: f.online.checked };
+  filters = { ...filters, q: f.q.value.trim(), cat: f.cat.value, level: f.level.value, prov: f.prov.value, max: f.price.value === '' ? null : Number(f.price.value), sort: $('#sort').value || 'recommended', es: f.es.checked, online: f.online.checked };
 }
 
 function syncControls() {
   const f = $('#filters');
   f.q.value = filters.q;
+  f.cat.value = filters.cat;
   f.level.value = filters.level;
   f.prov.value = filters.prov;
   setPriceOption(filters.max);
@@ -387,10 +378,9 @@ function syncListUrl() {
 function renderCats() {
   const all = DATA.certifications;
   const count = (cat) => all.filter((c) => c.category === cat).length;
-  const btn = (id, label, ic, color, n) =>
-    `<button type="button" class="cat" data-cat="${esc(id)}" aria-pressed="${filters.cat === id}" style="--c:var(${color})">${tile(ic, color, 'xs')}<b>${esc(label)}</b><small>${n}</small></button>`;
-  const shown = Object.entries(CATS).filter(([cat]) => count(cat));
-  $('#cats').innerHTML = btn('', t('cat.all'), 'layout-grid', '--accent', all.length) + shown.map(([cat, m]) => btn(cat, catName(cat), m.icon, m.c, count(cat))).join('');
+  const select = $('#filters').cat;
+  select.innerHTML = `<option value="">${esc(t('cat.all'))}</option>${CATS.filter(count).map((cat) => `<option value="${esc(cat)}">${esc(catName(cat))} (${count(cat)})</option>`).join('')}`;
+  select.value = filters.cat;
 }
 
 /** Providers, the busiest first, with how many certifications each has. */
@@ -424,7 +414,6 @@ function renderList() {
   lastSearch = filters.q ? search(filters.q) : { ids: [], exact: [] };
   const hits = filters.q ? new Map(lastSearch.ids.map((id, i) => [id, i])) : null;
   const list = sortCerts(filterCerts(all, filters, { hits }), filters.sort, { hits, scores });
-  $$('#cats .cat').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === filters.cat)));
   const filterCount = activeFilters(filters).filter((key) => key !== 'q').length;
   $('#filters-toggle span').textContent = filterCount ? t('filter.withCount', { n: filterCount }) : t('filter.title');
   $('#list-head').textContent = t('list.head', { shown: list.length, total: all.length, scored: !!scores && !hits && filters.sort === 'recommended' });
@@ -434,11 +423,15 @@ function renderList() {
   $('#list-note').innerHTML = varies ? `${icon('info')}<span>${esc(t('list.varies', { n: varies }))}</span>` : '';
   renderSuggest(filters.q, list);
   syncListUrl();
+  // The column of scores shows only while "For me" is in use.
+  $('#list-cols').hidden = !list.length;
+  $('#list-cols').classList.toggle('scored', !!scores);
+  $('#certs').classList.toggle('scored', !!scores);
   $('#certs').innerHTML = list.length
-    ? list.map((c, i) => card(c, scores && scores.get(c.id), i)).join('')
+    ? list.map((c) => row(c, scores && scores.get(c.id), !!scores)).join('')
     : `<div class="empty"><p>${esc(t('list.empty'))}</p>${
         activeFilters(filters).length
-          ? `<p class="empty-filters">${filterWords().map((w) => `<span class="pill">${esc(w)}</span>`).join('')}</p><button type="button" class="btn" data-act="clear-filters">${icon('x')}${t('list.clear')}</button>`
+          ? `<p class="empty-filters">${esc(filterWords().join(' · '))}</p><button type="button" class="btn" data-act="clear-filters">${icon('x')}${t('list.clear')}</button>`
           : ''
       }</div>`;
 }
@@ -449,36 +442,31 @@ function clearFilters() {
   renderList();
 }
 
-const catPill = (c) => `<span class="pill catp" style="--c:var(${catOf(c).c})">${icon(catOf(c).icon)}${esc(catName(c.category))}</span>`;
+/** The price in a row; a price set by country says so instead of a number. */
+const feeFact = (c) => {
+  const usd = c.fee.usd;
+  if (usd == null) return `<span class="fee word varies" title="${esc(t('fee.variesHint'))}">${esc(fee(c))}</span>`;
+  return `<span class="fee${usd === 0 ? ' word' : ''}">${esc(fee(c))}</span>`;
+};
 
-/** The price on a card; a price set by country says so instead of a number. */
-const feeFact = (c) =>
-  c.fee.usd == null
-    ? `<span class="varies" title="${esc(t('fee.variesHint'))}">${icon('badge-dollar-sign')}${esc(fee(c))}</span>`
-    : `<span>${icon('badge-dollar-sign')}${esc(fee(c))}</span>`;
-
-function card(c, score, i = 0) {
+/** One certification as a row of the list: badge, name over issuer, then level, length and price.
+ *  `scored` adds the "For me" column, empty for a certification without a score. */
+function row(c, score, scored = false) {
   const inCompare = compare.includes(c.id);
   const full = !inCompare && compare.length >= MAX_COMPARE;
-  return `<article class="card cert-card" style="--pc:${providerColor(c.provider)};--i:${Math.min(i, 14)}">
-    <div class="row">
-      ${badge(c, 56)}
-      <div class="title">
-        <h3><a href="#cert?id=${esc(c.id)}">${esc(c.name)}</a></h3>
-        <div class="who">${esc(c.provider)} · ${esc(c.code)}</div>
-      </div>
-      <div class="top-right">
-        ${score ? ring(score.score, 40, '', t('match.aria', { n: score.score })) : ''}
-        <button type="button" class="btn icon-btn" data-act="compare" data-id="${esc(c.id)}" aria-pressed="${inCompare}" aria-label="${inCompare ? t('compare.remove') : t('compare.add')}" title="${inCompare ? t('compare.in') : full ? t('compare.full') : t('compare.add')}" ${full ? 'disabled' : ''}>${icon(inCompare ? 'check' : 'plus')}</button>
-      </div>
+  return `<article class="cert">
+    ${badge(c, 36)}
+    <div class="who">
+      <h3><a class="name" href="#cert?id=${esc(c.id)}">${esc(c.name)}</a></h3>
+      <span class="meta">${esc(c.provider)} · ${esc(c.code)} · ${esc(catName(c.category))}${FLAGGED.includes(c.status) ? ` · ${flag(c)}` : ''}</span>
     </div>
-    <div class="tags">${catPill(c)}${flag(c)}</div>
-    ${c.domains.length ? dbar(c) : ''}
-    <div class="facts-inline">
-      ${feeFact(c)}
-      <span>${icon('clock')}${esc(duration(c))}</span>
+    <div class="facts">
       ${lvl(c.level)}
+      <span class="len">${esc(duration(c))}</span>
+      ${feeFact(c)}
+      ${scored ? `<span class="score"${score ? ` role="img" aria-label="${esc(t('match.aria', { n: score.score }))}"` : ''}>${score ? Math.round(score.score) : ''}</span>` : ''}
     </div>
+    <button type="button" class="add" data-act="compare" data-id="${esc(c.id)}" aria-pressed="${inCompare}" aria-label="${inCompare ? t('compare.remove') : t('compare.add')}" title="${inCompare ? t('compare.in') : full ? t('compare.full') : t('compare.add')}" ${full ? 'disabled' : ''}>${icon(inCompare ? 'check' : 'plus')}</button>
   </article>`;
 }
 
@@ -488,7 +476,6 @@ const pathText = (v) => (v ? v[getLang()] || v.en : '');
 const pathById = (id) => (DATA.paths || []).find((p) => p.id === id);
 
 function pathCard(path) {
-  const { icon: categoryIcon, c: color } = CATS[path.category] || { icon: 'layers', c: '--accent' };
   const steps = path.steps.map(({ certs }) => certs.map((id) => BY_ID.get(id)).filter(Boolean)).filter((certs) => certs.length);
   const chain = steps.map(([first, ...alternatives], i) => {
     const n = alternatives.length;
@@ -498,9 +485,9 @@ function pathCard(path) {
       <span class="sr">${esc(description)}</span></li>`;
   }).join('');
   const id = esc(path.id);
-  return `<li class="card path-card" style="--c:var(${color})">
+  return `<li class="card path-card">
     <a class="path-link" href="#path?id=${id}" aria-labelledby="path-title-${id}">
-      <div class="path-top">${tile(categoryIcon, color, 'sm')}<h2 id="path-title-${id}">${esc(pathText(path.title))}</h2>${icon('arrow-right')}</div>
+      <div class="path-top"><h2 id="path-title-${id}">${esc(pathText(path.title))}</h2>${icon('arrow-right')}</div>
       <p class="path-sum">${esc(pathText(path.summary))}</p>
       <ol class="path-chain" role="list" aria-label="${esc(t('paths.order'))}">${chain}</ol>
     </a>
@@ -516,10 +503,9 @@ function renderPaths() {
 function renderPath(id) {
   const p = pathById(id);
   if (!p) return notFound('#path-body', t('paths.notFound'), id);
-  const m = CATS[p.category] || { icon: 'layers', c: '--accent' };
   $('#path-body').innerHTML = `
     <a class="back" href="#paths">${icon('arrow-left')}${t('paths.back')}</a>
-    <div class="page-head path-head">${tile(m.icon, m.c)}<div><p class="eyebrow">${esc(catName(p.category))}</p><h1 tabindex="-1">${esc(pathText(p.title))}</h1></div></div>
+    <div class="page-head path-head"><div><p class="eyebrow">${esc(catName(p.category))}</p><h1 tabindex="-1">${esc(pathText(p.title))}</h1></div></div>
     <p class="path-lede">${esc(pathText(p.summary))}</p>
     <ol class="path-steps">${p.steps
       .map(
@@ -528,7 +514,7 @@ function renderPath(id) {
           <div class="path-step-body">
             <h2>${esc(t('paths.step', { n: i + 1 }))}</h2>
             <p class="hint">${esc(pathText(s.note))}</p>
-            <div class="grid">${s.certs.map((c) => BY_ID.get(c)).filter(Boolean).map((c, k) => card(c, null, k)).join('')}</div>
+            <div class="certs">${s.certs.map((c) => BY_ID.get(c)).filter(Boolean).map((c) => row(c)).join('')}</div>
           </div>
         </li>`,
       )
@@ -548,8 +534,7 @@ function notFound(target, title, id) {
     found = [...new Set([...parts.flatMap((r) => r.exact), ...parts.flatMap((r) => r.ids)])];
   }
   const guess = found.slice(0, 3).map((x) => BY_ID.get(x));
-  $(target).innerHTML = `<div class="card not-found">
-      <span class="head-icon">${icon('scan-search')}</span>
+  $(target).innerHTML = `<div class="not-found">
       <h1 tabindex="-1">${esc(title)}</h1>
       <p class="hint">${esc(t('notFound.text'))}</p>
       <form class="nf-search" role="search">
@@ -617,7 +602,6 @@ const mini = (c, note = '') =>
 
 function renderCert(id) {
   const c = BY_ID.get(id);
-  const color = catOf(c).c;
   const sources = c.sources.map((s) => DATA.sources[s]).filter(Boolean);
   const reports = c.reports.map((r) => DATA.reports[r]).filter(Boolean);
   const official = sources[0];
@@ -625,9 +609,9 @@ function renderCert(id) {
   const mine = scores && scores.get(c.id);
   const inCompare = compare.includes(c.id);
   const full = !inCompare && compare.length >= MAX_COMPARE;
-  const stat = (ic, label, value, sub, { html = false, title = '' } = {}) =>
+  const stat = (label, value, sub, { html = false, title = '' } = {}) =>
     value
-      ? `<div class="card stat"${title ? ` title="${esc(title)}"` : ''}>${tile(ic, color, 'sm')}<div><small>${label}</small><b>${html ? value : esc(value)}</b>${sub ? `<small class="sub">${esc(sub)}</small>` : ''}</div></div>`
+      ? `<div class="stat"${title ? ` title="${esc(title)}"` : ''}><div><small>${label}</small><b>${html ? value : esc(value)}</b>${sub ? `<small class="sub">${esc(sub)}</small>` : ''}</div></div>`
       : '';
   const notes = [
     c.requirements && c.status === 'restricted' ? ['lock', c.requirements] : null,
@@ -643,7 +627,7 @@ function renderCert(id) {
   // Dated changes: a version retiring, a new outline, a deadline.
   const timeline = (c.timeline || []).filter((e) => e && e.date && e.text);
   const timelineHtml = timeline.length
-    ? `<section class="card panel"><h2>${icon('calendar-clock')}${t('cert.timeline')}</h2><ul class="timeline">${timeline
+    ? `<section class="panel"><h2>${icon('calendar-clock')}${t('cert.timeline')}</h2><ul class="timeline">${timeline
         .map(
           (e) => `<li class="${e.date < today ? 'past' : ''}"><span class="tl-date">${esc(when(e.date))}</span><span class="tl-body"><span class="tag${e.kind === 'retires' || e.kind === 'deadline' ? ' warn' : ''}">${esc(e.date < today ? t('timeline.past') : t(`timeline.${e.kind}`))}</span> ${esc(e.text)}</span></li>`,
         )
@@ -659,20 +643,20 @@ function renderCert(id) {
     ...(access.discounts || []).map((x) => accessItem('discounts', x)),
     ...['retake', 'accommodations'].filter((k) => access[k]).map((k) => accessItem(k, { text: access[k] })),
   ];
-  const accessHtml = accessRows.length ? `<section class="card panel"><h2>${icon('badge-dollar-sign')}${t('cert.access')}</h2><ul class="access">${accessRows.join('')}</ul></section>` : '';
+  const accessHtml = accessRows.length ? `<section class="panel"><h2>${icon('badge-dollar-sign')}${t('cert.access')}</h2><ul class="access">${accessRows.join('')}</ul></section>` : '';
 
   const left = [
     timelineHtml,
     c.domains.length
-      ? `<section class="card panel"><h2>${icon('layers')}${t('cert.domains')}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label'), aria: t('donut.aria') })}${legend(c)}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
+      ? `<section class="panel"><h2>${icon('layers')}${t('cert.domains')}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label'), aria: t('donut.aria') })}${legend(c)}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
       : '',
     mine
-      ? `<section class="card panel"><h2>${icon('sliders-horizontal')}${t('cert.why')}</h2><div class="for-you">${ring(mine.score, 76, 'lg', t('match.aria', { n: mine.score }))}<ul class="why">${mine.reasons
+      ? `<section class="panel"><h2>${icon('sliders-horizontal')}${t('cert.why')}</h2><div class="for-you">${ring(mine.score, 76, 'lg', t('match.aria', { n: mine.score }))}<ul class="why">${mine.reasons
           .map((r) => `<li>${icon('circle-check')}<span>${esc(lib(r))}</span></li>`)
           .join('')}${mine.warnings.map((w) => `<li class="warn">${icon('triangle-alert')}<span>${esc(lib(w))}</span></li>`).join('')}</ul></div></section>`
       : '',
     notes.length
-      ? `<section class="card panel"><h2>${icon('info')}${t('cert.good')}</h2><ul class="notes">${notes.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul></section>`
+      ? `<section class="panel"><h2>${icon('info')}${t('cert.good')}</h2><ul class="notes">${notes.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul></section>`
       : '',
     accessHtml,
   ].join('');
@@ -681,7 +665,7 @@ function renderCert(id) {
     const spanish = /^es(-|$)/i.test(r.lang || '');
     return ext(
       r.url,
-      `${tile(k.icon, color, 'sm')}<span><b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(k.label)} · ${r.cost === 'paid' ? t('paid') : t('free')}${spanish ? ` · <mark class="es">${esc(t('res.spanish'))}</mark>` : ''}</span></span>`,
+      `${icon(k.icon)}<span><b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(k.label)} · ${r.cost === 'paid' ? t('paid') : t('free')}${spanish ? ` · <mark class="es">${esc(t('res.spanish'))}</mark>` : ''}</span></span>`,
       'res',
     );
   };
@@ -690,18 +674,18 @@ function renderCert(id) {
   const PREP_SHOWN = 5;
   const prep = [...(c.prep || [])].sort((a, b) => (getLang() === 'es' ? Number(/^es/i.test(b.lang || '')) - Number(/^es/i.test(a.lang || '')) : 0));
   const prepHtml = prep.length
-    ? `<section class="card panel"><h2>${icon('graduation-cap')}${t('cert.prep')}</h2><div class="resources">${prep.slice(0, PREP_SHOWN).map(resource).join('')}</div>${
+    ? `<section class="panel"><h2>${icon('graduation-cap')}${t('cert.prep')}</h2><div class="resources">${prep.slice(0, PREP_SHOWN).map(resource).join('')}</div>${
         prep.length > PREP_SHOWN
           ? `<details class="more more-res"><summary>${t('cert.morePrep', { n: prep.length - PREP_SHOWN })}</summary><div class="resources">${prep.slice(PREP_SHOWN).map(resource).join('')}</div></details>`
           : ''
       }</section>`
     : '';
   const reportsHtml = reports.length
-    ? `<section class="card panel"><h2>${icon('book-open')}${t('cert.reports')}</h2><p class="hint">${t('cert.reportsHint')}</p>${reports
+    ? `<section class="panel"><h2>${icon('book-open')}${t('cert.reports')}</h2><p class="hint">${t('cert.reportsHint')}</p>${reports
         .map((r) => `<div class="report">${ext(r.url, esc(r.title))} <span class="muted">· ${esc(r.platform)}</span><p>${esc(r.summary)}</p></div>`)
         .join('')}</section>`
     : '';
-  const sourcesHtml = `<section class="card panel"><h2>${icon('file-text')}${t('cert.sources')}</h2>
+  const sourcesHtml = `<section class="panel"><h2>${icon('file-text')}${t('cert.sources')}</h2>
       <p class="hint">${esc(t('cert.checked', { d: when(c.checked_on) }))}</p>
       ${c.badge && c.badge.source ? `<p class="hint">${ext(c.badge.source, esc(t('cert.badgeFrom')))}</p>` : ''}
       <details class="more"><summary>${t('cert.nSources', { n: sources.length })}</summary>${sources
@@ -717,11 +701,11 @@ function renderCert(id) {
   const nextIds = next.flatMap((s) => s.certs);
   const near = similar(c, DATA.certifications, { exclude: nextIds });
   const nextHtml = next.length
-    ? `<section class="card panel"><h2>${icon('route')}${t('cert.next')}</h2><div class="minis">${next
+    ? `<section class="panel"><h2>${icon('route')}${t('cert.next')}</h2><div class="minis">${next
         .flatMap((s) => s.certs.map((x) => BY_ID.get(x)).filter(Boolean).map((x) => mini(x)))
         .join('')}</div><p class="hint next-in">${next.map((s) => `<a href="#path?id=${esc(s.path.id)}">${esc(t('cert.nextIn', { x: pathText(s.path.title) }))}</a>`).join(' · ')}</p></section>`
     : '';
-  const nearHtml = near.length ? `<section class="card panel"><h2>${icon('layout-grid')}${t('cert.related')}</h2><div class="minis">${near.map((x) => mini(x)).join('')}</div></section>` : '';
+  const nearHtml = near.length ? `<section class="panel"><h2>${icon('layout-grid')}${t('cert.related')}</h2><div class="minis">${near.map((x) => mini(x)).join('')}</div></section>` : '';
 
   // In Spanish, what paying from Argentina adds to a US dollar price.
   const ar = getLang() === 'es' && c.fee.usd !== 0 ? DATA.regions?.AR?.es : '';
@@ -729,16 +713,16 @@ function renderCert(id) {
   const [arLead, arRest] = ar ? [ar.split(/(?<=\.)\s+/)[0], ar.split(/(?<=\.)\s+/).slice(1).join(' ')] : ['', ''];
 
   const stats = [
-    stat('badge-dollar-sign', t('stat.price'), fee(c), ex(c.fee.basis)),
-    stat('clock', t('stat.length'), duration(c)),
-    stat('list-checks', t('stat.questions'), ex(c.exam.questions)),
-    stat('target', t('stat.passing'), ex(c.exam.passing)),
-    stat('calendar-check', t('stat.valid'), ex(c.exam.validity)),
-    stat('pen-line', t('stat.format'), LABELS[c.exam.style]),
-    stat('book-open', t('stat.hours'), studyHours(c), t('stat.hoursSub')),
-    langs ? stat('languages', t('stat.langs'), langsHtml(langs), '', { html: true, title: [...langs.es, ...langs.other].join(', ') }) : '',
-    stat('building-2', t('stat.delivery'), deliveryText(c)),
-    stat(c.status === 'restricted' ? 'lock' : 'clipboard-list', t('stat.registration'), LABELS[c.status]),
+    stat(t('stat.price'), fee(c), ex(c.fee.basis)),
+    stat(t('stat.length'), duration(c)),
+    stat(t('stat.questions'), ex(c.exam.questions)),
+    stat(t('stat.passing'), ex(c.exam.passing)),
+    stat(t('stat.valid'), ex(c.exam.validity)),
+    stat(t('stat.format'), LABELS[c.exam.style]),
+    stat(t('stat.hours'), studyHours(c), t('stat.hoursSub')),
+    langs ? stat(t('stat.langs'), langsHtml(langs), '', { html: true, title: [...langs.es, ...langs.other].join(', ') }) : '',
+    stat(t('stat.delivery'), deliveryText(c)),
+    stat(t('stat.registration'), LABELS[c.status]),
   ].filter(Boolean);
   // One row when they fit, otherwise two even rows on wide screens.
   const cols = stats.length <= 7 ? stats.length : Math.ceil(stats.length / 2);
@@ -746,10 +730,10 @@ function renderCert(id) {
 
   $('#cert-body').innerHTML = `
     <a class="back" href="#">${icon('arrow-left')}${t('cert.back')}</a>
-    <div class="card cert-hero" style="--pc:${providerColor(c.provider)}">
+    <div class="cert-hero">
       <div class="hero-badge">${badge(c, 128)}</div>
       <div>
-        <p class="who"><span>${esc(c.provider)} · ${esc(c.code)}</span>${lvl(c.level)}${catPill(c)}${flag(c)}</p>
+        <p class="who"><span>${esc(c.provider)} · ${esc(c.code)}</span>${lvl(c.level)}<span>${esc(catName(c.category))}</span>${flag(c)}</p>
         <h1 tabindex="-1">${esc(c.name)}</h1>
         <p class="scope">${esc(c.scope)}</p>
         <div class="cert-actions">
@@ -868,7 +852,7 @@ async function copyOrShare(text, button, spot) {
 function celebrate(count) {
   if (reducedMotion()) return;
   const css = getComputedStyle(document.documentElement);
-  const colors = ['--accent', '--k-learn', '--k-practice', '--k-mock', '--d4'].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
+  const colors = ['--ink', '--ok', '--info', '--warn'].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
   // Loaded on the first celebration, so the first visit doesn't wait for it.
   import('./vendor/confetti.js')
     .then(({ default: confetti }) => confetti({ particleCount: count, spread: 75, startVelocity: 38, origin: { y: 0.75 }, colors, disableForReducedMotion: true }))
@@ -876,7 +860,7 @@ function celebrate(count) {
 }
 
 function effectiveTheme() {
-  return document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 
 function setThemeButton() {
@@ -909,13 +893,8 @@ async function copy(text, button) {
 // ---------- wiring ----------
 function bind() {
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-act], button[data-cat]');
+    const btn = e.target.closest('button[data-act]');
     if (!btn) return;
-    if (btn.dataset.cat !== undefined) {
-      filters.cat = btn.dataset.cat;
-      renderList();
-      return;
-    }
     if (btn.dataset.act === 'clear-filters') clearFilters();
     if (btn.dataset.act === 'compare') {
       toggleCompare(btn.dataset.id);
@@ -939,11 +918,6 @@ function bind() {
   // Keep the focus in the box while a suggestion is pressed, so blur doesn't close the list first.
   $('#q-pop').addEventListener('mousedown', (e) => e.preventDefault());
   $('#q-pop').addEventListener('click', onSuggestClick);
-  $('#mq-toggle').addEventListener('click', () => {
-    const paused = !$('#marquee').classList.contains('paused');
-    setMotionPaused(paused);
-    store.set(KEYS.motion, paused ? 'paused' : 'moving');
-  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     if (e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -966,10 +940,10 @@ function bind() {
   $('#theme').addEventListener('click', () => {
     const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
+    $('meta[name="theme-color"]').content = next === 'dark' ? '#000000' : '#ffffff';
     store.set(KEYS.theme, next);
     setThemeButton();
   });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setThemeButton);
 
   $('#lang').addEventListener('click', () => {
     setLang(getLang() === 'es' ? 'en' : 'es');
@@ -1026,9 +1000,9 @@ const certRow = (c, href, sub) =>
 function practiceMissing(c) {
   const sets = DATA.certifications.filter((x) => x.practice_questions);
   $('#practice-body').innerHTML = `${c ? `<a class="back" href="#cert?id=${esc(c.id)}">${icon('arrow-left')}${esc(c.name)}</a>` : ''}
-    <div class="page-head"><span class="head-icon">${icon('dumbbell')}</span><h1>${t('practice.title')}</h1></div>
+    <div class="page-head"><h1>${t('practice.title')}</h1></div>
     <div class="status info">${icon('info')}<span>${esc(c ? t('practice.noSet', { x: c.name }) : t('practice.pickSet'))}${c ? ` <a href="#cert?id=${esc(c.id)}">${esc(t('practice.toCert'))}</a>` : ''}</span></div>
-    <section class="card panel"><h2>${icon('dumbbell')}${t('practice.withSets')}</h2><ul class="choose-list">${sets
+    <section class="panel"><h2>${icon('dumbbell')}${t('practice.withSets')}</h2><ul class="choose-list">${sets
       .map((x) => certRow(x, `#practice?cert=${x.id}`, `${x.provider} · ${x.code} · ${t('practice.count', { n: x.practice_questions })}`))
       .join('')}</ul></section>`;
 }
@@ -1066,7 +1040,7 @@ function practiceHead(ctx, active) {
   const tab = (key, label) => `<a href="#practice?cert=${esc(ctx.id)}${key === 'start' ? '' : `&tab=${key}`}" ${active === key ? 'aria-current="page"' : ''}>${label}</a>`;
   const due = dueCount(ctx);
   return `<a class="back" href="#cert?id=${esc(ctx.id)}">${icon('arrow-left')}${esc(ctx.c.name)}</a>
-    <div class="page-head"><span class="head-icon">${icon('dumbbell')}</span><h1>${t('practice.title')}: ${esc(ctx.c.code)}</h1></div>
+    <div class="page-head"><h1>${t('practice.title')}: ${esc(ctx.c.code)}</h1></div>
     <p class="hint pa-intro">${esc(t('practice.intro', { n: ctx.set.questions.length }))}</p>
     <div class="pa-tabs">${tab('start', t('practice.tabStart'))}${tab('review', `${t('practice.tabReview')}${due ? ` <b class="pa-n">${due}</b>` : ''}`)}${tab('bank', t('practice.tabBank'))}${tab('mistakes', t('practice.tabMistakes'))}</div>`;
 }
@@ -1095,7 +1069,7 @@ function practiceHome(ctx, run) {
     ${run ? `<div class="status pa-resume">${icon('timer')}<span>${esc(t('practice.resume', { a: Object.keys(run.answers).length, b: run.ids.length }))}</span>
       <a class="btn primary" href="#practice?cert=${esc(id)}&run=1">${t('practice.continue')}</a><button type="button" class="btn" id="pa-discard">${t('practice.discard')}</button></div>` : ''}
     ${due ? `<div class="status pa-resume">${icon('refresh-cw')}<span>${esc(t('practice.reviewDue', { n: due }))}</span><a class="btn" href="#practice?cert=${esc(id)}&review=due">${t('practice.reviewStart')}</a></div>` : ''}
-    <section class="card panel pa-start">
+    <section class="panel pa-start">
       <div class="pa-form">
         <span class="pa-label" id="pa-mode-l">${t('practice.mode')}</span>
         <div class="pa-field"><div class="segmented" role="radiogroup" aria-labelledby="pa-mode-l">${radio('pa-mode', 'exam', t('practice.modeExam'), !studyFirst)}${radio('pa-mode', 'study', t('practice.modeStudy'), studyFirst)}</div><p class="hint" id="pa-mode-hint"></p></div>
@@ -1114,8 +1088,8 @@ function practiceHome(ctx, run) {
     </section>
     ${hist.attempts.length
       ? `<div class="pa-stats">
-          <section class="card panel"><h2>${icon('chart-bar')}${t('practice.overall')}</h2>${domainBars(totals(hist, c.domains))}<p class="hint">${esc(t('practice.notScore'))}</p></section>
-          <section class="card panel"><h2>${icon('activity')}${t('practice.history')}</h2><ul class="pa-history">${past
+          <section class="panel"><h2>${icon('chart-bar')}${t('practice.overall')}</h2>${domainBars(totals(hist, c.domains))}<p class="hint">${esc(t('practice.notScore'))}</p></section>
+          <section class="panel"><h2>${icon('activity')}${t('practice.history')}</h2><ul class="pa-history">${past
             .map((a) => `<li><span>${esc(when(a.when))}</span><b>${a.pct === null ? '—' : `${a.pct}%`}</b><small>${a.ok}/${a.n}</small><a href="#practice?cert=${esc(id)}&attempt=${esc(a.id)}">${t('practice.open')}</a></li>`)
             .join('')}</ul></section>
         </div>`
@@ -1251,8 +1225,8 @@ function practiceExam(ctx, run) {
       </div>
       ${asking ? `<div class="status warn pa-resume">${icon('triangle-alert')}<span>${esc(t('practice.finishSure'))}${left() ? ` ${esc(t('practice.finishLeft', { n: left() }))}` : ''}</span><button type="button" class="btn primary" id="pa-yes">${t('practice.finishYes')}</button><button type="button" class="btn" id="pa-no">${t('practice.finishNo')}</button></div>` : ''}
       ${run.paused
-        ? `<div class="card panel pa-paused"><p>${esc(t('practice.paused'))}</p></div>`
-        : `<section class="card panel pa-q">
+        ? `<div class="panel pa-paused"><p>${esc(t('practice.paused'))}</p></div>`
+        : `<section class="panel pa-q">
             <small class="pa-meta">${esc(t('practice.q', { a: run.cur + 1, b: run.ids.length }))} · ${esc(q.domain)}</small>
             <h2 class="pa-prompt">${esc(pText(q.prompt))}</h2>
             ${multi && !shown ? `<p class="pa-pick">${esc(t('practice.selectN', { n: q.correct.length }))}</p>` : ''}
@@ -1368,7 +1342,7 @@ const shownOptions = (q, given = []) =>
     .join('');
 
 const reviewCard = (q, answer, state = '') =>
-  `<details class="card pa-review"><summary><small class="pa-meta">${esc(q.domain)}${state ? ` · ${state}` : ''}</small><b>${esc(pText(q.prompt))}</b></summary><div class="pa-options">${shownOptions(q, answer || [])}</div><p class="pa-why">${esc(pText(q.explanation))}</p></details>`;
+  `<details class="pa-review"><summary><small class="pa-meta">${esc(q.domain)}${state ? ` · ${state}` : ''}</small><b>${esc(pText(q.prompt))}</b></summary><div class="pa-options">${shownOptions(q, answer || [])}</div><p class="pa-why">${esc(pText(q.explanation))}</p></details>`;
 
 function practiceResult(ctx) {
   const { id, set, c } = ctx;
@@ -1383,8 +1357,8 @@ function practiceResult(ctx) {
   const paint = (onlyWrong) => {
     const list = onlyWrong ? answered.filter((q) => missed.has(q.id)) : answered;
     $('#practice-body').innerHTML = `<a class="back" href="#practice?cert=${esc(id)}">${icon('arrow-left')}${t('practice.back')}</a>
-      <div class="page-head"><span class="head-icon">${icon('target')}</span><h1>${t('practice.result')}</h1></div>
-      <section class="card panel pa-score">
+      <div class="page-head"><h1>${t('practice.result')}</h1></div>
+      <section class="panel pa-score">
         <b class="pa-big">${a.pct}%</b>
         <div><p>${esc(t('practice.resultOf', { ok: a.ok, n: a.n }))}</p>
         ${a.total > a.n ? `<p class="hint">${esc(t('practice.resultLeft', { n: a.total - a.n }))}</p>` : ''}
@@ -1397,7 +1371,7 @@ function practiceResult(ctx) {
         </dl>
         <p class="hint pa-note">${esc(t('practice.notScore'))} ${esc(t('practice.scaled'))}</p>
       </section>
-      <section class="card panel"><h2>${icon('chart-bar')}${t('practice.byDomain')}</h2>${domainBars(a.per, TARGET)}<p class="hint pa-note">${esc(t('practice.targetLine', { p: TARGET }))}</p></section>
+      <section class="panel"><h2>${icon('chart-bar')}${t('practice.byDomain')}</h2>${domainBars(a.per, TARGET)}<p class="hint pa-note">${esc(t('practice.targetLine', { p: TARGET }))}</p></section>
       <div class="pa-reviewhead"><h2>${t('practice.review')}</h2><div class="segmented"><label><input type="radio" name="pa-rev" value="all" ${onlyWrong ? '' : 'checked'}><span>${t('practice.reviewAll')}</span></label><label><input type="radio" name="pa-rev" value="wrong" ${onlyWrong ? 'checked' : ''}><span>${t('practice.reviewWrong')} (${missed.size})</span></label></div></div>
       ${list.map((q) => reviewCard(q, a.answers[q.id], missed.has(q.id) ? `<span class="tag warn">${icon('flag')}</span>` : '')).join('')}`;
     $$('input[name="pa-rev"]').forEach((r) => r.addEventListener('change', () => paint(r.value === 'wrong' && r.checked)));
@@ -1420,13 +1394,13 @@ function practiceReviewTab(ctx) {
   const go = (mode, cls, label) => `<a class="btn ${cls}" href="#practice?cert=${esc(id)}&review=${mode}">${icon('refresh-cw')}${label}</a>`;
   const row = (r) => `<li><span>${esc(pText(byId.get(r.id).prompt))}</span><small>${esc(r.due <= now ? t('practice.dueNow') : t('practice.dueIn', { n: daysUntil(r.due, now) }))}</small></li>`;
   $('#practice-body').innerHTML = `${practiceHead(ctx, 'review')}
-    <section class="card panel">
+    <section class="panel">
       <h2>${icon('refresh-cw')}${t('practice.tabReview')}</h2>
       <p>${esc(status)}</p>
       ${due.length ? `<div class="pa-setup">${go('due', 'primary', t('practice.reviewStart'))}</div>` : later.length ? `<div class="pa-setup">${go('early', '', t('practice.reviewEarly'))}</div>` : ''}
       <p class="hint pa-how">${esc(t('practice.reviewHow', { days: INTERVALS.join(', ') }))}</p>
     </section>
-    ${due.length || later.length ? `<section class="card panel"><h2>${icon('calendar-clock')}${t('practice.reviewList')}</h2><ul class="pa-history">${[...due, ...later].map(row).join('')}</ul></section>` : ''}`;
+    ${due.length || later.length ? `<section class="panel"><h2>${icon('calendar-clock')}${t('practice.reviewList')}</h2><ul class="pa-history">${[...due, ...later].map(row).join('')}</ul></section>` : ''}`;
 }
 
 /** One question at a time with the answer right after each check. Every check updates the schedule. */
@@ -1445,13 +1419,13 @@ function practiceReview(ctx, early) {
   let verdict = null;
   let ok = 0;
   const head = `<a class="back" href="${esc(back)}">${icon('arrow-left')}${t('practice.back')}</a>
-    <div class="page-head"><span class="head-icon">${icon('refresh-cw')}</span><h1>${t('practice.tabReview')}: ${esc(ctx.c.code)}</h1></div>`;
+    <div class="page-head"><h1>${t('practice.tabReview')}: ${esc(ctx.c.code)}</h1></div>`;
   const paint = () => {
     if (cur >= ids.length) {
       practiceKey = null;
       const left = dueCount(ctx);
       $('#practice-body').innerHTML = `${head}
-        <section class="card panel pa-score">
+        <section class="panel pa-score">
           <b class="pa-big">${ok}/${ids.length}</b>
           <div><p>${esc(t('practice.reviewScore', { ok, n: ids.length }))}</p><p class="hint">${esc(t('practice.reviewLeft', { n: left }))}</p></div>
           ${left ? `<button type="button" class="btn primary" id="pa-again">${icon('refresh-cw')}${t('practice.reviewAgain')}</button>` : ''}
@@ -1469,7 +1443,7 @@ function practiceReview(ctx, early) {
           .map((o) => `<button type="button" class="pa-opt${multi ? ' multi' : ''}" data-key="${esc(o.key)}" aria-pressed="${picked.includes(o.key)}"><span class="k">${esc(o.key)}</span><span>${esc(pText(o.text))}</span></button>`)
           .join('');
     $('#practice-body').innerHTML = `${head}
-      <section class="card panel pa-q">
+      <section class="panel pa-q">
         <small class="pa-meta">${esc(t('practice.q', { a: cur + 1, b: ids.length }))} · ${esc(q.domain)}</small>
         <h2 class="pa-prompt">${esc(pText(q.prompt))}</h2>
         ${multi && !verdict ? `<p class="pa-pick">${esc(t('practice.selectN', { n: q.correct.length }))}</p>` : ''}
@@ -1640,30 +1614,15 @@ async function share(id) {
 }
 
 // ---------- hero ----------
-/** Every certification as a badge, split over two rows that drift in opposite directions.
- *  Each row holds its set twice so the -50% shift loops without a seam. */
-function renderMarquee() {
-  const byProvider = new Map();
-  for (const c of DATA.certifications) byProvider.set(c.provider, [...(byProvider.get(c.provider) || []), c]);
-  const groups = [...byProvider.values()].sort((a, b) => b.length - a.length);
-  // Deal one per provider per round so neighbours rarely share an issuer colour.
-  const order = [];
-  for (let round = 0; order.length < DATA.certifications.length; round++) for (const g of groups) if (g[round]) order.push(g[round]);
-  const rows = [[], []];
-  order.forEach((c, i) => rows[i % 2].push(c));
-  rows.forEach((row, r) => {
-    // Mouse shortcuts only: the same links follow in the list, so the rows stay out of the tab order.
-    // The first badges of each row are on screen as the page opens; the rest load as they drift in.
-    const set = (copy) => row.map((c, i) => `<a href="#cert?id=${esc(c.id)}" tabindex="-1" style="--k:${i}">${badge(c, 64, { label: false, eager: !copy && i < 6 })}</a>`).join('');
-    $(`#mq-${r + 1}`).innerHTML = `<div class="mq-track" style="--dur:${(row.length * (r ? 3.6 : 3.1)).toFixed(1)}s"><div class="mq-set">${set(false)}</div><div class="mq-set mq-copy">${set(true)}</div></div>`;
-  });
-}
+// One still row of badges under the catalog's numbers: issuers' own images that read on both themes.
+const HERO_BADGES = ['aws-saa', 'google-cloud-engineer', 'isc2-cissp', 'comptia-security-plus', 'claude-architect-foundations', 'nvidia-nca-genl', 'lf-cka', 'databricks-data-engineer-associate', 'offsec-osai', 'giac-gaips', 'isaca-cism', 'ine-ejpt'];
 
-function setMotionPaused(paused) {
-  $('#marquee').classList.toggle('paused', paused);
-  const button = $('#mq-toggle');
-  button.setAttribute('aria-pressed', String(paused));
-  $('use', button).setAttribute('href', paused ? '#i-play' : '#i-pause');
+/** Mouse shortcuts only: the same links follow in the list, so the row stays out of the tab order. */
+function renderHeroBadges() {
+  $('#hero-badges').innerHTML = HERO_BADGES.map((id) => BY_ID.get(id))
+    .filter((c) => c && c.badge && c.badge.src)
+    .map((c) => `<li><a href="#cert?id=${esc(c.id)}" tabindex="-1">${badge(c, 50, { label: false, eager: true })}</a></li>`)
+    .join('');
 }
 
 // The chat (chat.js) hands what lib/intent.js reads in the conversation to the "For me" form, where
@@ -1688,7 +1647,7 @@ function refineFromIntent(intent) {
 
 // ---------- search suggestions ----------
 // The hero search lists its best matches right under the box, so nobody has to scroll past the
-// badges to see what they found. Enter or "See all" jumps to the full grid below.
+// badges to see what they found. Enter or "See all" jumps to the full list below.
 const SUGGEST = 6;
 let suggest = { ids: [], active: -1 };
 
@@ -1814,7 +1773,7 @@ function renderSiteText() {
   const checkedDates = all.map((c) => c.checked_on).sort();
   const fmt = (d) => day(d, { weekday: false, year: true });
   const checked = checkedDates[0] === checkedDates.at(-1) ? t('about.checkedOn', { d: fmt(checkedDates[0]) }) : t('about.checkedBetween', { a: fmt(checkedDates[0]), b: fmt(checkedDates.at(-1)) });
-  const heroStat = (n, lbl) => `<span><b>${n}</b> ${lbl}</span>`;
+  const heroStat = (n, lbl) => `<li><b>${n}</b>${lbl}</li>`;
   $('#hero-stats').innerHTML = heroStat(all.length, t('hero.certs')) + heroStat(providers, t('hero.providers')) + heroStat(withPrep, t('hero.prep')) + (free ? heroStat(free, t('hero.free')) : '');
   $('#level-key').innerHTML = tx.levels.map((l) => `<li>${lvl(l.id)}</li>`).join('');
   $('#hours-note').textContent = `${hoursNote(tx.hours_note)} ${t('about.ranges', { x: tx.levels.map((l) => `${label('levels', l).toLowerCase()} ${l.hours[0]}–${l.hours[1]} h`).join(', ') })}`;
@@ -1856,8 +1815,7 @@ async function init() {
   setCompare(store.get(KEYS.compare, []).filter((id) => BY_ID.has(id)).slice(0, MAX_COMPARE));
 
   buildSearch();
-  renderMarquee();
-  setMotionPaused(store.get(KEYS.motion, false) === 'paused');
+  renderHeroBadges();
 
   renderSiteText();
   fillProfile();

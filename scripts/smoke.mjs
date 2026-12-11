@@ -34,7 +34,7 @@ const VIEWS = [
     if (!panel?.hidden || button?.textContent.trim() !== 'Filters (2)') return false;
     button.click();
     const opened = !panel.hidden && button.getAttribute('aria-expanded') === 'true'
-      && panel.querySelector('[data-cat="Cybersecurity"]').getAttribute('aria-pressed') === 'true'
+      && panel.querySelector('select[name="cat"]').value === 'Cybersecurity'
       && panel.querySelector('select[name="price"]').value === '200';
     button.click();
     return opened && panel.hidden && button.getAttribute('aria-expanded') === 'false';
