@@ -849,16 +849,6 @@ async function copyOrShare(text, button, spot) {
   input.select();
 }
 
-function celebrate(count) {
-  if (reducedMotion()) return;
-  const css = getComputedStyle(document.documentElement);
-  const colors = ['--ink', '--ok', '--info', '--warn'].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
-  // Loaded on the first celebration, so the first visit doesn't wait for it.
-  import('./vendor/confetti.js')
-    .then(({ default: confetti }) => confetti({ particleCount: count, spread: 75, startVelocity: 38, origin: { y: 0.75 }, colors, disableForReducedMotion: true }))
-    .catch(() => {});
-}
-
 function effectiveTheme() {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
@@ -1327,7 +1317,6 @@ function finishPractice(ctx, run) {
   const review = ctx.review();
   store.set(keys.history, record(ctx.history(), result, answers, when, meta));
   store.set(keys.review, applyRun(review, result, run.marked || [], when));
-  if (result.pct >= 70) celebrate(90);
   location.hash = `#practice?cert=${id}&attempt=a${when}`;
 }
 
@@ -1432,7 +1421,6 @@ function practiceReview(ctx, early) {
           <a class="btn${left ? '' : ' primary'}" href="${esc(back)}">${t('practice.back')}</a>
         </section>`;
       $('#pa-again')?.addEventListener('click', () => practiceReview(ctx, false));
-      if (ok === ids.length) celebrate(60);
       return;
     }
     const q = byId.get(ids[cur]);

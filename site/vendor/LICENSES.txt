@@ -1,25 +1,7 @@
 Third-party code bundled with pathfinder
 
-- vendor/confetti.js: canvas-confetti 1.9.4 (ISC)
 - vendor/fuse.js: Fuse.js 7.5.0 basic build (Apache-2.0)
 - Icons in index.html: Lucide 1.59.0 (ISC) and Simple Icons 16.35.0 (CC0-1.0). Brand logos are trademarks of their owners and are used only to identify each certification's issuer.
-
-== canvas-confetti license ==
-ISC License
-
-Copyright (c) 2020, Kiril Vatev
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted, provided that the above
-copyright notice and this permission notice appear in all copies.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
-WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
-MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
-WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
-OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 == Fuse.js license ==
                                  Apache License
