@@ -1,4 +1,4 @@
-// Visual building blocks: provider marks, generated certification badges and small SVG charts.
+// Visual building blocks: generated certification badges and small SVG charts.
 // Logos come from Simple Icons (CC0) and are inlined in index.html as #b-* symbols.
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -49,7 +49,6 @@ function fallback(name) {
   return { mono: initials(name), color: FALLBACK_COLORS[h % FALLBACK_COLORS.length] };
 }
 const providerOf = (name) => PROVIDERS[name] || fallback(String(name || ''));
-export const providerColor = (name) => providerOf(name).color;
 
 function shade(hex, amount) {
   // amount > 0 mixes toward white, < 0 toward black
@@ -63,13 +62,7 @@ function shade(hex, amount) {
 function markContent(p, { x, y, size, fill }) {
   if (p.logo) return `<use href="#b-${p.logo}" x="${x}" y="${y}" width="${size}" height="${size}" fill="${fill}"/>`;
   const fs = size * (p.mono.length <= 1 ? 0.8 : p.mono.length <= 2 ? 0.62 : p.mono.length === 3 ? 0.5 : p.mono.length === 4 ? 0.4 : 0.33);
-  return `<text x="${x + size / 2}" y="${y + size / 2}" dy="0.35em" text-anchor="middle" font-family="Bricolage, system-ui, sans-serif" font-weight="800" font-size="${fs.toFixed(1)}" fill="${fill}">${esc(p.mono)}</text>`;
-}
-
-/** Small round provider mark for chips and lists. */
-export function providerMark(name, size = 26) {
-  const p = providerOf(name);
-  return `<svg class="pmark" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="${p.color}"/>${markContent(p, { x: 5, y: 5, size: 14, fill: p.fg || '#fff' })}</svg>`;
+  return `<text x="${x + size / 2}" y="${y + size / 2}" dy="0.35em" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="${fill}">${esc(p.mono)}</text>`;
 }
 
 const LEVEL_PIPS = { entry: 1, associate: 2, professional: 3, expert: 4 };
@@ -91,7 +84,7 @@ export function badge(cert, size = 64, { label = true, eager = false } = {}) {
   const fit = code.length > 8 ? ` textLength="${Math.min(74, code.length * 6.4).toFixed(0)}" lengthAdjust="spacingAndGlyphs"` : '';
   const pips = LEVEL_PIPS[cert.level] || 0;
   const pipsSvg = Array.from({ length: pips }, (_, i) => `<circle cx="${50 + (i - (pips - 1) / 2) * 9}" cy="94" r="2.6" fill="#fff" opacity="0.9"/>`).join('');
-  return `<svg class="badge" width="${size}" height="${(size * 112) / 100}" viewBox="0 0 100 112" ${label ? `role="img" aria-label="${esc(cert.provider)} ${esc(cert.code)} badge"` : 'aria-hidden="true"'} style="--pc:${p.color}">
+  return `<svg class="badge" width="${size}" height="${(size * 112) / 100}" viewBox="0 0 100 112" ${label ? `role="img" aria-label="${esc(cert.provider)} ${esc(cert.code)} badge"` : 'aria-hidden="true"'}>
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
     <path d="M50 4 93 29v54L50 108 7 83V29z" fill="url(#${id})" stroke="url(#${id})" stroke-width="6" stroke-linejoin="round"/>
     <path d="M7 29 50 4l43 25v20H7z" fill="#fff" opacity="0.09"/>

@@ -69,4 +69,4 @@ Corrections and new certifications are welcome. See [CONTRIBUTING.md](CONTRIBUTI
 
 [MIT](LICENSE)
 
-Icons from [Lucide](https://lucide.dev) v1.59.0 (ISC, see `site/LICENSE-lucide.txt`). Headings use [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and body text uses [Inter](https://github.com/rsms/inter), Latin subset (both SIL Open Font License, see `site/fonts/OFL.txt` and `site/fonts/OFL-inter.txt`). Everything is bundled: the only requests that leave the page are the chat's, to pathfinder's own endpoint, and the anonymous visit count, to the site's own address.
+Icons from [Lucide](https://lucide.dev) v1.59.0 (ISC, see `site/LICENSE-lucide.txt`). Text uses [Geist](https://github.com/vercel/geist-font) and numbers use Geist Mono (both SIL Open Font License, see `site/fonts/OFL.txt`). Everything is bundled: the only requests that leave the page are the chat's, to pathfinder's own endpoint, and the anonymous visit count, to the site's own address.

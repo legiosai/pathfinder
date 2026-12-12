@@ -40,7 +40,7 @@ import {
 import { json, readEvents } from './lib/sse.js';
 import { estimateHours, rank } from './lib/match.js';
 import { t, getLang, label, lib } from './i18n.js';
-import { badge, providerColor } from './visuals.js';
+import { badge } from './visuals.js';
 
 // The build writes CHAT_API from scripts/site.mjs here.
 const API = 'https://pathfinder-api.legios.com.ar';
@@ -190,7 +190,7 @@ export function mountChat({ data, helpers, onRefine }) {
     const name = `<span class="sr">: ${esc(c.name)}</span>`;
     const why = local ? lib(p.why) : p.why;
     const own = inApp.has(c.id);
-    return `<li class="c-pick" style="--pc:${providerColor(c.provider)}">
+    return `<li class="c-pick">
       <a class="c-badge" href="${certHref(c)}" tabindex="-1" aria-hidden="true">${badge(c, 40, { label: false })}</a>
       <p class="c-name">${esc(c.name)}</p>
       <p class="c-meta"><span>${esc(c.provider)} · ${esc(c.code)}</span>${lvl(c.level)}<span>${esc(fee(c))}</span>${flag(c)}</p>
@@ -210,7 +210,7 @@ export function mountChat({ data, helpers, onRefine }) {
     const rows = steps
       .map((s, i) => {
         const c = byId.get(s.id);
-        return `<li class="c-step" style="--pc:${providerColor(c.provider)}">
+        return `<li class="c-step">
           <span class="c-num" aria-hidden="true">${i + 1}</span>
           <a class="c-step-main" href="${certHref(c)}">${badge(c, 32, { label: false })}<span class="c-step-text"><span class="c-step-name">${esc(c.name)}</span><span class="c-meta"><span>${esc(c.provider)} · ${esc(c.code)}</span>${lvl(c.level)}<span>${esc(fee(c))}</span></span>${s.note ? `<span class="c-step-note">${esc(s.note)}</span>` : ''}</span></a>
           ${s.weeks ? `<span class="c-weeks">${esc(t('chat.weeks', { n: s.weeks }))}</span>` : ''}
