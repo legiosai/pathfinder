@@ -413,7 +413,7 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
     c.ai_policy ? ['bot', t('cert.ai', { x: c.ai_policy }, lang)] : null,
     ...c.caveats.map((x) => ['info', x]),
   ].filter(Boolean);
-  const legend = `<ul class="legend">${c.domains.map((d, i) => `<li><span class="sw" style="background:${domainColor(i)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`).join('')}</ul>`;
+  const legend = `<ul class="legend">${c.domains.map((d, i, all) => `<li><span class="sw" style="background:${domainColor(i, all.length)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`).join('')}</ul>`;
   const resource = (r) =>
     ext(
       r.url,

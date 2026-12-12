@@ -91,13 +91,13 @@ function ring(value, size = 40, cls = '', label = '') {
 
 function dbar(cert, big = false) {
   return `<div class="dbar${big ? ' lg' : ''}" role="img" aria-label="${esc(t('donut.aria'))}">${cert.domains
-    .map((d, i) => `<span style="flex:${d.weight};background:${domainColor(i)}" title="${esc(d.name)}: ${d.weight}%"></span>`)
+    .map((d, i, all) => `<span style="flex:${d.weight};background:${domainColor(i, all.length)}" title="${esc(d.name)}: ${d.weight}%"></span>`)
     .join('')}</div>`;
 }
 
 function legend(cert) {
   return `<ul class="legend">${cert.domains
-    .map((d, i) => `<li><span class="sw" style="background:${domainColor(i)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`)
+    .map((d, i, all) => `<li><span class="sw" style="background:${domainColor(i, all.length)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`)
     .join('')}</ul>`;
 }
 
@@ -988,7 +988,7 @@ const clock = (ms) => {
 const domainBars = (per, target = null) =>
   `<ul class="pa-domains">${per
     .map(
-      (d, i) => `<li><span>${esc(d.name)} <small>${d.weight}%</small></span><span class="hb-track"><i style="width:${d.pct ?? 0}%;background:${domainColor(i)}"></i>${target ? `<span class="pa-mark" style="left:${target}%"></span>` : ''}</span><b>${d.pct === null ? '—' : `${d.pct}%`}</b><small>${d.ok}/${d.n}</small></li>`,
+      (d) => `<li><span>${esc(d.name)} <small>${d.weight}%</small></span><span class="hb-track"><i style="width:${d.pct ?? 0}%"></i>${target ? `<span class="pa-mark" style="left:${target}%"></span>` : ''}</span><b>${d.pct === null ? '—' : `${d.pct}%`}</b><small>${d.ok}/${d.n}</small></li>`,
     )
     .join('')}</ul>`;
 

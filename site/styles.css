@@ -15,8 +15,9 @@
 
 /* ---------- tokens ----------
    A black page with white ink, and a light theme that mirrors it. Lines separate things; a box is
-   kept for what you can open. Colour means a state (a level, a warning, a right answer) or a series
-   in a chart, never decoration. The one button that matters on a screen is drawn in the ink. */
+   kept for what you can open. Colour means a state (a level, a warning, a right answer), never
+   decoration; charts use one grey scale between the ink and the page (domainColor in visuals.js).
+   The one button that matters on a screen is drawn in the ink. */
 :root {
   --fs-2xs: 0.6875rem; --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.875rem; --fs-base: 1rem; --fs-lg: 1.125rem; --fs-xl: 1.375rem; --fs-2xl: 1.75rem;
   --r-sm: 4px; --r: 6px; --r-lg: 8px;
@@ -43,11 +44,6 @@
   --on-accent: var(--bg);
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
 
-  /* exam domains in a chart: eight hues in a fixed order, then a neutral */
-  --d1: #3987e5; --d2: #d95926; --d3: #199e70; --d4: #c98500;
-  --d5: #d55181; --d6: #008300; --d7: #9085e9; --d8: #e66767;
-  --d-rest: #6e6e6e;
-
   --font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
@@ -70,9 +66,6 @@
   --bad: #cb2a2f;
   --info: #0068d6;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234d4d4d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
-  --d1: #2a78d6; --d2: #eb6834; --d3: #1baf7a; --d4: #eda100;
-  --d5: #e87ba4; --d6: #008300; --d7: #6250d6; --d8: #e34948;
-  --d-rest: #8c8c8c;
   color-scheme: light;
 }
 
@@ -267,7 +260,7 @@ button:disabled, button:disabled:hover { opacity: 0.45; cursor: not-allowed; }
 .donut-l { font-size: 12.5px; fill: var(--muted); }
 
 .hb-track { height: 6px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
-.hb-track i { display: block; height: 100%; }
+.hb-track i { display: block; height: 100%; background: var(--muted); }
 
 /* ---------- catalog: the first screen ---------- */
 /* One centred column: the title, one sentence, the search, the way to the advisor, the catalog's
@@ -603,7 +596,7 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 .pa-note { flex-basis: 100%; }
 .pa-domains + .pa-note { margin-top: 14px; }
 .pa-domains .hb-track { position: relative; }
-.pa-mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: 0.5; }
+.pa-mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); }
 .pa-setup + .hint { margin-top: 14px; }
 .pa-check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.94rem; }
 .pa-check input { width: 18px; height: 18px; margin: 0; }
