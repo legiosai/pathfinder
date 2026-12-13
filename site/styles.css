@@ -374,6 +374,11 @@ h2.result-count { margin: 0; font-size: var(--fs-base); line-height: 1.3; }
 
 /* ---------- badges ---------- */
 .badge { display: block; flex-shrink: 0; }
+/* A generated badge, for a certification without an official picture: the strong line, the issuer's mark in the
+   ink and the exam code in grey, the same order as a row. */
+.badge-line { fill: none; stroke: var(--line-strong); stroke-linejoin: round; }
+.badge-mark { fill: var(--ink); }
+.badge-code { fill: var(--muted); font-family: var(--mono); }
 
 /* ---------- study paths ---------- */
 .paths-head { align-items: flex-start; }
