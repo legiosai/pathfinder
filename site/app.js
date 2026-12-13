@@ -242,7 +242,7 @@ function arrive(view, from, focus) {
   let target = null;
   if (view === 'list' && from.view === 'cert' && from.cert) target = $(`#certs a[href="#cert?id=${CSS.escape(from.cert)}"]`);
   if (view === 'paths' && from.view === 'path' && from.cert) target = $(`#path-grid a[href="#path?id=${CSS.escape(from.cert)}"]`);
-  target ||= $('h1', section);
+  target ||= $('h1, .page-head h2', section);
   if (focus && target) {
     if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });

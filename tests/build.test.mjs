@@ -66,6 +66,8 @@ test('the home is one page to a crawler', async () => {
   assert.equal(html.match(/<link rel="canonical" href="([^"]+)">/)?.[1], 'https://example.test/');
   assert.doesNotMatch(html, /hreflang="es"/);
   assert.match(html, /hreflang="x-default" href="https:\/\/example\.test\/"/);
+  // Only the home's title is an h1 in the source; the other views' titles are h2.
+  assert.equal(html.match(/<h1[\s>]/g).length, 1);
 });
 
 test('every indexable page has a short title and structured data that parses', async () => {
