@@ -5,7 +5,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle, loadCatalog, validate } from './catalog.mjs';
-import { LANGS, certPage, certPath, indexPage, indexPath, llms, notFoundPage, pathIndexPage, pathIndexPath, pathPage, pathPath, robots, sitemap, symbolsFrom, vsPage, vsPath } from './pages.mjs';
+import { LANGS, certPage, certPath, homePage, homePath, indexPage, indexPath, llms, notFoundPage, pathIndexPage, pathIndexPath, pathPage, pathPath, robots, sitemap, symbolsFrom, vsPage, vsPath } from './pages.mjs';
 import { CHAT_API, DEFAULT_CHAT_API, DEFAULT_SITE, SITE } from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,7 +63,7 @@ await rewrite('index.html', [[/(src|href)="(app\.js|styles\.css)"/g, `$1="$2?v=$
 // chat.js imports the same modules as app.js; with the same URLs they load once and share state (the language).
 // Dynamic imports (modules only some visits need) get the same version.
 for (const f of ['app.js', 'chat.js']) await rewrite(f, [[/(from |import\()'(\.\/[\w./-]+\.js)'/g, `$1'$2?v=${v}'`]]);
-await rewrite('app.js', [[/fetch\('catalog\.json'\)/, `fetch('catalog.json?v=${v}')`]]);
+await rewrite('app.js', [[/fetch\(`\$\{up\}catalog\.json`\)/, `fetch(\`\${up}catalog.json?v=${v}\`)`]]);
 // Without hints the browser finds the modules one level at a time (page, app.js, its imports, theirs)
 // and asks for the catalog only once they have all run. Announce the whole static graph and the
 // catalog up front so they download in parallel. The catalog preload matches the app's fetch()
@@ -76,8 +76,8 @@ await rewrite('index.html', [
   ],
 ]);
 
-// Offline cache: the worker precaches the shell and every versioned asset of this build.
-const precache = ['./', `catalog.json?v=${v}`, 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png', 'fonts/geist.woff2', 'fonts/geist-mono.woff2', ...data.practice.map((set) => `practice/${set._file}`), ...assets.map((f) => `${f}?v=${v}`)];
+// Offline cache: the worker precaches the shell, in both languages, and every versioned asset of this build.
+const precache = ['./', homePath('es'), `catalog.json?v=${v}`, 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png', 'fonts/geist.woff2', 'fonts/geist-mono.woff2', ...data.practice.map((set) => `practice/${set._file}`), ...assets.map((f) => `${f}?v=${v}`)];
 await rewrite('sw.js', [
   [/const VERSION = 'dev';/, `const VERSION = '${v}';`],
   [/const PRECACHE = \[[^\]]*\];/, `const PRECACHE = ${JSON.stringify(precache)};`],
@@ -86,14 +86,17 @@ await rewrite('sw.js', [
 // Search engines get no content from the app's single page, so every certification also gets a
 // plain HTML page per language (c/<id>/ and es/c/<id>/) with its facts and links into the app.
 // c/<id>/ is also the share link, so link previews keep their per-certification image. Curated
-// pairs get a comparison page (c/vs/<a>-vs-<b>/) and each study path its own (p/<id>/).
-const symbols = symbolsFrom(await readFile(join(dist, 'index.html'), 'utf8'));
+// pairs get a comparison page (c/vs/<a>-vs-<b>/) and each study path its own (p/<id>/). The app
+// itself, in English at the root, is written again in Spanish at es/, so it has a Spanish address.
+const home = await readFile(join(dist, 'index.html'), 'utf8');
+const symbols = symbolsFrom(home);
 const ogImages = new Set(await readdir(join(dist, 'og')).catch(() => []));
 const { comparisons } = data;
 const byId = new Map(catalog.certifications.map((c) => [c.id, c]));
 const pages = [];
 for (const lang of LANGS) {
   const common = { catalog, lang, site: SITE, v, symbols, comparisons };
+  if (lang === 'es') pages.push([homePath(lang), homePage({ html: home, site: SITE })]);
   pages.push([indexPath(lang), indexPage(common)]);
   for (const cert of catalog.certifications) pages.push([certPath(cert.id, lang), certPage({ ...common, cert, ogImages })]);
   for (const [a, b] of comparisons) pages.push([vsPath(a, b, lang), vsPage({ ...common, pair: [byId.get(a), byId.get(b)] })]);

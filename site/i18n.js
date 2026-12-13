@@ -883,10 +883,30 @@ export const STR = { en, es };
 // so browser globals are optional here.
 const page = globalThis.document?.documentElement;
 
+/** Which home an address is. The home has two: the site root, which follows the reader (a saved
+ *  choice, then the browser's language), and es/, which the build writes in Spanish (homePage in
+ *  scripts/pages.mjs) and is in Spanish for everyone. `rest` is the address after the root's:
+ *  "", "index.html", "es/"… `up` leads from the page back to the root, where the catalog, the
+ *  practice sets, the badges and the static pages are. */
+export function homeAt(rest) {
+  return /^es(?:\/(?:index\.html)?)?$/.test(rest) ? { lang: 'es', up: '../' } : { lang: null, up: '' };
+}
+
+// This module sits at the site root, so its own address says where the root is.
+let home = homeAt('');
+try {
+  home = homeAt(location.pathname.slice(new URL('./', import.meta.url).pathname.length));
+} catch {
+  /* no location */
+}
+/** The way from this page to the site root: '' at the root, '../' at the Spanish home. */
+export const up = home.up;
+
 function detect() {
+  if (home.lang) return home.lang;
   try {
-    // The Spanish static pages link into the app with ?lang=es. It is saved like a switch in the
-    // app and dropped from the address, so a later reload keeps whatever the visitor picks next.
+    // ?lang=es opens the root in Spanish. It is saved like a switch in the app and dropped from
+    // the address, so a later reload keeps whatever the visitor picks next.
     const query = new URLSearchParams(location.search);
     const asked = query.get('lang');
     if (asked === 'en' || asked === 'es') {

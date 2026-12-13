@@ -2,14 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { bundle, loadCatalog, validate } from '../scripts/catalog.mjs';
-import { LANGS, TEXT_KEYS, TITLE_MAX, certPage, certPath, differences, fullName, indexPage, llms, pathIndexPage, pathPage, pathPath, related, robots, shortName, sitemap, symbolsFrom, vsPage, vsPath } from '../scripts/pages.mjs';
+import { LANGS, TEXT_KEYS, TITLE_MAX, certPage, certPath, differences, fullName, homePage, homePath, indexPage, llms, pathIndexPage, pathPage, pathPath, related, robots, shortName, sitemap, symbolsFrom, vsPage, vsPath } from '../scripts/pages.mjs';
+import { DEFAULT_SITE } from '../scripts/site.mjs';
 import { STR } from '../site/i18n.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const site = 'https://example.test/sub/';
 const data = await loadCatalog(root);
 const catalog = bundle(data, '2026-11-17');
-const symbols = symbolsFrom(await readFile(new URL('../site/index.html', import.meta.url), 'utf8'));
+const source = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+const symbols = symbolsFrom(source);
 const ogImages = new Set(['aws-aif-c01.jpg']);
 const { comparisons } = data;
 const byId = new Map(catalog.certifications.map((c) => [c.id, c]));
@@ -60,7 +62,9 @@ test('the Spanish page is in Spanish and opens the app in Spanish', () => {
   assert.match(html, /<title>AWS Certified Cloud Practitioner \(CLF-C02\): preguntas de práctica<\/title>/);
   assert.match(html, /<meta property="og:locale" content="es_AR">/);
   assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/sub\/es\/c\/aws-clf-c02\/">/);
-  assert.match(html, /href="\.\.\/\.\.\/\.\.\/\?lang=es#practice\?cert=aws-clf-c02"/);
+  assert.match(html, /href="\.\.\/\.\.\/\.\.\/es\/#practice\?cert=aws-clf-c02"/);
+  assert.match(html, /<a class="brand" href="\.\.\/\.\.\/\.\.\/es\/">/);
+  assert.doesNotMatch(html, /\?lang=/);
   assert.match(html, /href="\.\.\/\.\.\/\.\.\/styles\.css\?v=test"/);
   assert.ok(html.includes('Dominios del examen'));
   assert.ok(html.includes('Verificado el '));
@@ -102,12 +106,13 @@ test('the index, sitemap and robots.txt list every page', () => {
   for (const p of catalog.paths) assert.ok(index.includes(`href="../p/${p.id}/"`), p.id);
   const xml = sitemap({ catalog, site, comparisons });
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 1 + LANGS.length * (1 + catalog.certifications.length + comparisons.length + 1 + catalog.paths.length));
+  assert.equal(locs.length, LANGS.length * (2 + catalog.certifications.length + comparisons.length + 1 + catalog.paths.length));
   for (const c of catalog.certifications) for (const lang of LANGS) assert.ok(locs.includes(site + certPath(c.id, lang)), `${c.id} ${lang}`);
   for (const [a, b] of comparisons) for (const lang of LANGS) assert.ok(locs.includes(site + vsPath(a, b, lang)), `${a} vs ${b} ${lang}`);
   for (const p of catalog.paths) for (const lang of LANGS) assert.ok(locs.includes(site + pathPath(p.id, lang)), `${p.id} ${lang}`);
-  // The app is one address for both languages: ?lang=es is not a page of its own.
-  assert.ok(locs.includes(site), 'the app');
+  // The home has an address per language, the root and es/, each naming the other. ?lang=es is not a page of its own.
+  for (const lang of LANGS) assert.ok(locs.includes(site + homePath(lang)), `the home ${lang}`);
+  assert.match(xml, new RegExp(`<loc>${site}es/</loc>\\s*<lastmod>[\\d-]+</lastmod>\\s*<xhtml:link rel="alternate" hreflang="en" href="${site}"/>\\s*<xhtml:link rel="alternate" hreflang="es" href="${site}es/"/>\\s*<xhtml:link rel="alternate" hreflang="x-default" href="${site}"/>`));
   assert.ok(!locs.some((u) => u.includes('?')), 'no address with a query string');
   assert.doesNotMatch(xml, /lang=es/);
   // Each comparison is as fresh as the newer of its two certifications.
@@ -129,6 +134,9 @@ test('llms.txt describes the site with counts and links from the catalog', () =>
   assert.ok(text.includes(`only for the ${comparisons.length} pairs listed below`));
   assert.ok(text.includes(`${site}c/<id>/ in English and ${site}es/c/<id>/ in Spanish`));
   assert.ok(text.includes(`${site}c/vs/<a>-vs-<b>/ and ${site}es/c/vs/<a>-vs-<b>/`));
+  assert.ok(text.includes(`${site} in English and ${site}es/ in Spanish`));
+  assert.ok(text.includes(`- [${STR.es['home.title']}](${site}es/): the same app in Spanish`));
+  assert.doesNotMatch(text, /\?lang=/);
   for (const c of catalog.certifications) assert.ok(text.includes(`](${site}${certPath(c.id)}): ${c.category} · ${c.code}`), c.id);
   for (const [a, b] of comparisons) assert.ok(text.includes(`](${site}${vsPath(a, b)})`), `${a} vs ${b}`);
   for (const p of catalog.paths) assert.ok(text.includes(`- [${p.title.en}](${site}${pathPath(p.id)}): ${p.summary.en}`), p.id);
@@ -138,6 +146,51 @@ test('llms.txt describes the site with counts and links from the catalog', () =>
   assert.ok(links.every((u) => u.startsWith(site) || u.startsWith('https://github.com/legiosai/pathfinder')));
   assert.doesNotMatch(text, /undefined|NaN|\[object Object\]|null/);
   assert.ok(text.endsWith('\n') && !text.endsWith('\n\n'));
+});
+
+test('the home in Spanish is the app\'s page with its head, its text and its links in Spanish', () => {
+  const html = homePage({ html: source.replaceAll(DEFAULT_SITE, site), site });
+  const attr = (re) => html.match(re)?.[1].replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITY[m]);
+  assert.match(html, /<html lang="es">/);
+  assert.equal(titleOf(html), STR.es['home.title']);
+  const description = attr(/<meta name="description" content="([^"]*)">/);
+  assert.match(description, /^Compará certificaciones de IT de AWS, .* Gratis y de código abierto\.$/);
+  // Its own address, and the same three alternates as the root.
+  assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/sub\/es\/">/);
+  assert.match(html, /hreflang="en" href="https:\/\/example\.test\/sub\/">/);
+  assert.match(html, /hreflang="es" href="https:\/\/example\.test\/sub\/es\/">/);
+  assert.match(html, /hreflang="x-default" href="https:\/\/example\.test\/sub\/">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/example\.test\/sub\/es\/">/);
+  assert.match(html, /<meta property="og:locale" content="es_AR">\n<meta property="og:locale:alternate" content="en_US">/);
+  assert.equal(attr(/<meta property="og:title" content="([^"]*)">/), STR.es['home.title']);
+  assert.equal(attr(/<meta property="og:description" content="([^"]*)">/), description);
+  const data = jsonLd(html);
+  assert.deepEqual([data['@type'], data.url, data.inLanguage, data.description], ['WebSite', `${site}es/`, 'es', description]);
+  assert.equal(data.publisher['@id'], 'https://legios.com.ar/#organization');
+  // The text: one h1, and no interface string left in English, in an element or in an attribute.
+  assert.deepEqual(html.match(/<h1[^>]*>([^<]*)<\/h1>/g), [`<h1 data-i18n="hero.title">${STR.es['hero.title']}</h1>`]);
+  for (const text of [STR.es.skip, STR.es.loading, STR.es['hero.lede'], STR.es['nav.paths'], STR.es['foot.index'], `aria-label="${STR.es['nav.aria']}"`, `placeholder="${STR.es['search.placeholder']}"`, `aria-label="${STR.es['theme.toLight']}"`, `<span>${STR.es.forMe}</span>`]) assert.ok(html.includes(text), text);
+  for (const [key, text] of Object.entries(STR.en)) {
+    if (typeof text !== 'string' || text === STR.es[key] || Object.values(STR.es).includes(text)) continue;
+    assert.ok(!html.includes(`>${text}<`) && !html.includes(`="${text}"`), `${key} is still in English: ${text}`);
+  }
+  assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/);
+  // The app still finds its marks, to change the language in place.
+  assert.equal(html.match(/\sdata-i18n(?:-html|-attr)?="/g).length, source.match(/\sdata-i18n(?:-html|-attr)?="/g).length);
+  // The switch leads to the root and the footer to the Spanish index. Everything else the page
+  // loads is at the site root, one folder up, so the page works under a subpath too.
+  assert.match(html, /<a class="lang" id="lang" href="\.\.\/" hreflang="en" lang="en" aria-label="View in English">EN<\/a>/);
+  assert.match(html, /<a href="\.\.\/es\/c\/" data-i18n="foot\.index">/);
+  for (const file of ['styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'fonts/geist.woff2']) assert.match(html, new RegExp(`(?:href|src)="\\.\\./${file.replace('.', '\\.')}"`), file);
+  for (const [, url] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) assert.match(url, /^(?:#|\.\.\/|https:\/\/)/, url);
+  // What only the root needs is gone: the script that turns its frame to Spanish and the one for ?lang=es.
+  assert.doesNotMatch(html, /pathfinder:lang|get\("lang"\)/);
+  // The root is the source, in English, and names the Spanish home.
+  assert.match(source, /<html lang="en">/);
+  assert.match(source, /<a class="lang" id="lang" href="es\/" hreflang="es" lang="es" aria-label="Ver en español">ES<\/a>/);
+  // A source that changes shape stops the build instead of leaving a part in English.
+  assert.throws(() => homePage({ html: source.replace('id="theme"', 'id="mode"'), site }), /the home's source/);
+  assert.throws(() => homePage({ html: source.replace('<h1 data-i18n="hero.title">', '<h1 data-i18n="hero.title"><b></b>'), site }), /the home's source/);
 });
 
 test('every interface string exists in English and Spanish', () => {
@@ -197,7 +250,7 @@ test('comparison pairs are validated and their pages state facts from both certi
   }
   const es = vsPage({ ...common, lang: 'es', pair: [a, b] });
   assert.ok(es.includes('En qué se diferencian') && es.includes('US$240 de diferencia'));
-  assert.match(es, /href="\.\.\/\.\.\/\.\.\/\.\.\/\?lang=es#compare\?ids=isc2-cc,comptia-security-plus"/);
+  assert.match(es, /href="\.\.\/\.\.\/\.\.\/\.\.\/es\/#compare\?ids=isc2-cc,comptia-security-plus"/);
   // A certification page links to the comparisons and study paths it is part of.
   const cert = page('comptia-security-plus', 'en');
   assert.ok(cert.includes('href="../../c/vs/isc2-cc-vs-comptia-security-plus/"'));

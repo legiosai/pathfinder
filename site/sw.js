@@ -82,13 +82,15 @@ self.addEventListener('fetch', (event) => {
   const scope = new URL(self.registration.scope);
   if (request.mode === 'navigate') {
     // Static pages (c/<id>/, c/vs/<a>-vs-<b>/, p/<id>/ and their es/ copies) load from the network;
-    // offline, the ones never saved open the matching view of the app instead.
+    // offline, the ones never saved open the matching view of the app instead: the root for the
+    // English pages and es/, the home in Spanish, for the Spanish ones. Both homes are precached.
     const home = scope.href;
     const path = url.pathname.slice(scope.pathname.length);
+    const isHome = path === '' || path === 'es/';
     event.respondWith(
-      networkFirst(event, { fallbackUrl: path ? null : home, timeout: PAGE_TIMEOUT_MS }).catch(() => {
-        if (!path) return caches.match(home);
-        const app = path.startsWith('es/') ? `${home}?lang=es` : home;
+      networkFirst(event, { fallbackUrl: isHome ? home + path : null, timeout: PAGE_TIMEOUT_MS }).catch(() => {
+        if (isHome) return caches.match(home + path);
+        const app = /^es(?:\/|$)/.test(path) ? `${home}es/` : home;
         if (/^(?:es\/)?p\/?$/.test(path)) return Response.redirect(`${app}#paths`, 302);
         const vs = path.match(/^(?:es\/)?c\/vs\/([\w.-]+?)-vs-([\w.-]+?)\/?$/);
         if (vs) return Response.redirect(`${app}#compare?ids=${vs[1]},${vs[2]}`, 302);

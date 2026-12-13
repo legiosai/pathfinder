@@ -1,7 +1,8 @@
 // Static pages for search engines and link previews: one per certification and language, a
 // certification index, comparisons of curated pairs (data/comparisons.json), the study paths
-// (data/paths.json), sitemap.xml, robots.txt and llms.txt. Everything on them comes from the catalog bundle;
-// the app at the site root stays the place to practise and compare.
+// (data/paths.json), the home in Spanish, sitemap.xml, robots.txt and llms.txt. Everything on them
+// comes from the catalog bundle; the app, at the site root and at es/, stays the place to practise
+// and compare.
 import { t, label, dates } from '../site/i18n.js';
 import { badge, donut, domainColor } from '../site/visuals.js';
 
@@ -13,10 +14,11 @@ export const indexPath = (lang = 'en') => `${prefix(lang)}c/`;
 export const vsPath = (a, b, lang = 'en') => `${prefix(lang)}c/vs/${a}-vs-${b}/`;
 export const pathPath = (id, lang = 'en') => `${prefix(lang)}p/${id}/`;
 export const pathIndexPath = (lang = 'en') => `${prefix(lang)}p/`;
+/** The home, which is the app: the site root in English and es/ in Spanish (homePage below). The
+ *  pages link into the app at the home of their language. */
+export const homePath = (lang = 'en') => prefix(lang);
 /** Search results cut titles past about 60 characters; every page title stays within this. */
 export const TITLE_MAX = 65;
-// The Spanish pages open the app in Spanish.
-const appQuery = (lang) => (lang === 'en' ? '' : `?lang=${lang}`);
 // Relative way back to the site root from a page, so the same files work under /pathfinder/ or at a domain root.
 const upFrom = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
 
@@ -261,13 +263,13 @@ function layout({ lang, path, title, description, alternates, image, jsonld, bod
   const other = LANGS.find((l) => l !== lang);
   const nav = [
     [`${up}${indexPath(lang)}`, `<span class="long">${t('nav.certs', {}, lang)}</span><span class="short">${t('nav.certsShort', {}, lang)}</span>`, inIndex],
-    [`${up}${appQuery(lang)}#about`, `<span>${esc(t('nav.about', {}, lang))}</span>`],
+    [`${up}${homePath(lang)}#about`, `<span>${esc(t('nav.about', {}, lang))}</span>`],
   ];
   const content = `<a class="skip" href="#main">${t('skip', {}, lang)}</a>
 
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="${up}${appQuery(lang)}">
+    <a class="brand" href="${up}${homePath(lang)}">
       ${MARK}
       pathfinder
     </a>
@@ -330,7 +332,7 @@ export function notFoundPage({ catalog, site, v }) {
   const base = new URL(site).pathname;
   const href = (path) => esc(base + path);
   const cards = LANGS.map((lang) => `<section class="not-found" lang="${lang}">
-  <a class="brand" href="${href(appQuery(lang))}">${MARK}pathfinder</a>
+  <a class="brand" href="${href(homePath(lang))}">${MARK}pathfinder</a>
   <h1>${esc(say('error.title', {}, lang))}</h1>
   <p class="hint">${esc(say('error.text', {}, lang))}</p>
   <a class="btn primary" href="${href(indexPath(lang))}">${esc(t('notFound.catalog', {}, lang))}</a>
@@ -375,11 +377,82 @@ ${cards}
 `;
 }
 
+/** The home in Spanish, at es/: the root's page (the app, which the source carries in English) with
+ *  its head, its text and its links in Spanish, so a search or answer engine, which never runs the
+ *  app, has a Spanish page to read. `html` is the root's index.html as built. The words are the
+ *  app's own, the ones applyStatic() in site/i18n.js writes when the app starts, and the app keeps
+ *  that address in Spanish (homeAt there). A source that changes shape fails the build here. */
+export function homePage({ html, site }) {
+  const [lang, other] = ['es', 'en'];
+  const path = homePath(lang);
+  const up = upFrom(path);
+  const tr = (key) => t(key, {}, lang);
+  const count = (re) => (html.match(re) || []).length;
+  const swap = (re, to, times = 1) => {
+    let n = 0;
+    html = html.replace(re, (...m) => (n++, typeof to === 'function' ? to(...m) : to));
+    if (n < times) throw new Error(`pages: the home's source has ${n} of ${times} ${re}`);
+  };
+
+  // The head. The Spanish description is the one index.html gives ?lang=es, in a script this page drops.
+  const asked = /<!--.*-->\n<script>if \(new URLSearchParams\(location\.search\)\.get\("lang"\) === "es"\) document\.querySelector\('meta\[name="description"\]'\)\.content = "([^"\\]+)";<\/script>\n/;
+  const title = tr('home.title');
+  const description = html.match(asked)?.[1];
+  swap(asked, '');
+  swap(/<html lang="en">/, `<html lang="${lang}">`);
+  swap(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  swap(/(<meta name="description" content=")[^"]*/, (m, a) => a + esc(description));
+  swap(/(<link rel="canonical" href=")[^"]*/, (m, a) => a + esc(site + path));
+  swap(/(<meta property="og:locale" content=")[^"]*/, (m, a) => a + OG_LOCALE[lang]);
+  swap(/(<meta property="og:locale:alternate" content=")[^"]*/, (m, a) => a + OG_LOCALE[other]);
+  swap(/(<meta property="og:title" content=")[^"]*/, (m, a) => a + esc(title));
+  swap(/(<meta property="og:description" content=")[^"]*/, (m, a) => a + esc(description));
+  swap(/(<meta property="og:url" content=")[^"]*/, (m, a) => a + esc(site + path));
+  swap(/(<script type="application\/ld\+json">)(.*?)(?=<\/script>)/s, (m, a, json) => a + jsonScript({ ...JSON.parse(json), url: site + path, description, inLanguage: lang }));
+  // The script that puts the frame in Spanish before the app loads has nothing left to do.
+  swap(/(<body>\n)<script>\n\/\/ Before the first paint[\s\S]*?<\/script>\n/, (m, a) => a);
+
+  // Links: the switch leads to the other home and the footer to this language's index. The rest
+  // (styles, modules, the catalog, icons) is at the site root, one folder up.
+  swap(/<a class="lang" id="lang"[^>]*>[^<]*<\/a>/, `<a class="lang" id="lang" href="${up}${homePath(other)}" hreflang="${other}" lang="${other}" aria-label="${esc(tr('lang.aria'))}">${esc(tr('lang.switch'))}</a>`);
+  swap(/(<a href=")c\/(" data-i18n="foot\.index">)/, (m, a, b) => a + up + indexPath(lang) + b);
+  swap(/\b((?:href|src)=")(?![#/.]|[a-z][a-z\d+.-]*:)/g, (m, a) => a + up);
+
+  // The text: every element the app translates by its data-i18n mark, and three labels it sets itself.
+  swap(/(<(\w+)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>)[^<]*(?=<\/\2>)/g, (m, open, tag, key) => open + esc(tr(key)), count(/\sdata-i18n="/g));
+  swap(
+    /(<(\w+)\b[^>]*\sdata-i18n-html="([^"]+)"[^>]*>)([\s\S]*?)(?=<\/\2>)/g,
+    (m, open, tag, key, old) => {
+      if (old.includes(`<${tag}`)) throw new Error(`pages: ${key} holds a <${tag}> inside a <${tag}>`);
+      return open + tr(key);
+    },
+    count(/\sdata-i18n-html="/g),
+  );
+  swap(
+    /<\w+\b[^>]*\sdata-i18n-attr="([^"]+)"[^>]*>/g,
+    (tag, pairs) => {
+      for (const pair of pairs.split(';')) {
+        const [attr, key] = pair.split(':').map((x) => x.trim());
+        const value = new RegExp(`(\\s${attr}=")[^"]*`);
+        if (!value.test(tag)) throw new Error(`pages: ${tag} has no ${attr}`);
+        tag = tag.replace(value, (m, a) => a + esc(tr(key)));
+      }
+      return tag;
+    },
+    count(/\sdata-i18n-attr="/g),
+  );
+  // The page opens dark, so the theme button offers the light one.
+  swap(/(<button [^>]*id="theme" aria-label=")[^"]*/, (m, a) => a + esc(tr('theme.toLight')));
+  swap(/(<button [^>]*id="for-me"[^>]*><span>)[^<]*/, (m, a) => a + esc(tr('forMe')));
+  swap(/(<button [^>]*id="chat-send" aria-label=")[^"]*/, (m, a) => a + esc(tr('chat.send')));
+  return html;
+}
+
 /** One certification's page, with the exam facts and links to practice and compare. */
 export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, comparisons = [] }) {
   const path = certPath(c.id, lang);
   const up = upFrom(path);
-  const app = `${up}${appQuery(lang)}`;
+  const app = `${up}${homePath(lang)}`;
   const tx = catalog.taxonomy;
   const sources = c.sources.map((id) => catalog.sources[id]).filter(Boolean);
   const reportsById = new Map(catalog.reports.map((r) => [r.id, r]));
@@ -624,7 +697,7 @@ export function differences(a, b, catalog, lang) {
 export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
   const path = vsPath(a.id, b.id, lang);
   const up = upFrom(path);
-  const app = `${up}${appQuery(lang)}`;
+  const app = `${up}${homePath(lang)}`;
   const tx = catalog.taxonomy;
   const [sa, sb] = [shortName(a), shortName(b)];
   const [fa, fb] = [fullName(a), fullName(b)];
@@ -698,7 +771,7 @@ export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
 export function pathPage({ path: p, catalog, lang, site, v, symbols, comparisons = [] }) {
   const path = pathPath(p.id, lang);
   const up = upFrom(path);
-  const app = `${up}${appQuery(lang)}`;
+  const app = `${up}${homePath(lang)}`;
   const byId = new Map(catalog.certifications.map((c) => [c.id, c]));
   const steps = p.steps.map((s) => ({ ...s, list: s.certs.map((id) => byId.get(id)).filter(Boolean) }));
   const name = p.title[lang];
@@ -818,27 +891,25 @@ export function indexPage({ catalog, lang, site, v, symbols, comparisons = [] })
   return layout({ lang, path, title, description, alternates: Object.fromEntries(LANGS.map((l) => [l, indexPath(l)])), image: 'og/home.jpg', jsonld, body, site, v, symbols });
 }
 
-/** sitemap.xml: the app, the indexes, every certification page, the comparisons and the study paths, with their language alternates. */
+/** sitemap.xml: the home, the indexes, every certification page, the comparisons and the study paths, each in both languages with its alternates. */
 export function sitemap({ catalog, site, comparisons = [] }) {
   const byId = new Map(catalog.certifications.map((c) => [c.id, c]));
   const newest = (ids) => ids.map((id) => byId.get(id)?.checked_on).filter(Boolean).sort().at(-1);
   const latest = catalog.certifications.map((c) => c.checked_on).sort().at(-1);
-  const entry = (paths, lastmod, langs = LANGS) =>
-    langs.map(
+  const entry = (paths, lastmod) =>
+    LANGS.map(
       (lang) => `  <url>
     <loc>${esc(site + paths[lang])}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}
-${langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(site + paths[l])}"/>`).join('\n')}
+${LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(site + paths[l])}"/>`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${esc(site + paths.en)}"/>
   </url>`,
     ).join('\n');
   const pathsOf = (fn) => Object.fromEntries(LANGS.map((l) => [l, fn(l)]));
   const pairs = comparisons.filter((pair) => pair.every((id) => byId.has(id)));
   const paths = catalog.paths || [];
-  // The app has one address for both languages (?lang=es opens it in Spanish), so it is listed once.
-  const home = { en: '' };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${entry(home, latest, ['en'])}
+${entry(pathsOf(homePath), latest)}
 ${entry(pathsOf(indexPath), latest)}
 ${catalog.certifications.map((c) => entry(pathsOf((l) => certPath(c.id, l)), c.checked_on)).join('\n')}
 ${pairs.map(([a, b]) => entry(pathsOf((l) => vsPath(a, b, l)), newest([a, b]))).join('\n')}
@@ -894,13 +965,14 @@ ${t('about.price', {}, 'en')} Comparison pages state the differences and give no
 - A comparison of two certifications: ${site}${vsPath('<a>', '<b>')} and ${site}${vsPath('<a>', '<b>', 'es')}, only for the ${pairs.length} pairs listed below
 - A study path: ${site}${pathPath('<id>')} and ${site}${pathPath('<id>', 'es')}
 - These pages are plain HTML that reads without JavaScript, with schema.org data, and each one names its other language with hreflang
-- The home, ${site}, is the app and needs JavaScript. It has one address for both languages; ${site}?lang=es opens it in Spanish
+- The home is the app and needs JavaScript: ${site} in English and ${site}${homePath('es')} in Spanish
 - Every page is in ${site}sitemap.xml
 
 ## Main pages
 
 ${[
   link('pathfinder', site, 'the app, with search, filters, compare, practice and a chat that recommends certifications'),
+  link(t('home.title', {}, 'es'), site + homePath('es'), 'the same app in Spanish'),
   link(t('foot.index', {}, 'en'), site + indexPath(), `the ${all.length} certifications by category`),
   link(t('foot.index', {}, 'es'), site + indexPath('es'), 'the same index in Spanish'),
   ...(paths.length ? [link(say('path.all', {}, 'en'), site + pathIndexPath(), `${paths.length} suggested orders of certifications by goal`), link(say('path.all', {}, 'es'), site + pathIndexPath('es'), 'the same paths in Spanish')] : []),

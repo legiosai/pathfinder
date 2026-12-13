@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { homeAt, up } from '../site/i18n.js';
 
 // A key written twice in an object literal silently keeps the last value, so the first meaning is
 // lost (the result filter once read "Not this time…" instead of "Only mistakes"). Read the source.
@@ -24,3 +25,11 @@ for (const name of ['en', 'es', 'ES_LABELS']) {
     assert.deepEqual(dupes(keys), []);
   });
 }
+
+test('es/ is the home in Spanish, however a host spells it, and anything else follows the reader', () => {
+  // The address after the site root's. The Spanish home sits one folder below what it loads.
+  for (const rest of ['es/', 'es', 'es/index.html']) assert.deepEqual(homeAt(rest), { lang: 'es', up: '../' }, rest);
+  for (const rest of ['', 'index.html', 'es/c/', 'es/c/aws-saa/', 'esp/', 'c/es/', 'es/index.htm']) assert.deepEqual(homeAt(rest), { lang: null, up: '' }, rest);
+  // With no address to read (the build, these tests) the module is at the root.
+  assert.equal(up, '');
+});
