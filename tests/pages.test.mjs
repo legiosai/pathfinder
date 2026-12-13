@@ -102,11 +102,14 @@ test('the index, sitemap and robots.txt list every page', () => {
   for (const p of catalog.paths) assert.ok(index.includes(`href="../p/${p.id}/"`), p.id);
   const xml = sitemap({ catalog, site, comparisons });
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, LANGS.length * (2 + catalog.certifications.length + comparisons.length + 1 + catalog.paths.length));
+  assert.equal(locs.length, 1 + LANGS.length * (1 + catalog.certifications.length + comparisons.length + 1 + catalog.paths.length));
   for (const c of catalog.certifications) for (const lang of LANGS) assert.ok(locs.includes(site + certPath(c.id, lang)), `${c.id} ${lang}`);
   for (const [a, b] of comparisons) for (const lang of LANGS) assert.ok(locs.includes(site + vsPath(a, b, lang)), `${a} vs ${b} ${lang}`);
   for (const p of catalog.paths) for (const lang of LANGS) assert.ok(locs.includes(site + pathPath(p.id, lang)), `${p.id} ${lang}`);
-  assert.ok(locs.includes(`${site}?lang=es`), 'the app in Spanish');
+  // The app is one address for both languages: ?lang=es is not a page of its own.
+  assert.ok(locs.includes(site), 'the app');
+  assert.ok(!locs.some((u) => u.includes('?')), 'no address with a query string');
+  assert.doesNotMatch(xml, /lang=es/);
   // Each comparison is as fresh as the newer of its two certifications.
   const [a, b] = comparisons[0];
   const newest = [byId.get(a).checked_on, byId.get(b).checked_on].sort().at(-1);

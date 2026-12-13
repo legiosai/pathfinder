@@ -58,7 +58,14 @@ test('index.html announces the module graph and the catalog the way the app asks
   assert.match(app, new RegExp(`fetch\\('catalog\\.json\\?v=${v}'\\)`));
   assert.match(await read('chat.js'), new RegExp(`import\\('\\./lib/intent\\.js\\?v=${v}'\\)`));
   assert.ok(!html.includes('pathfinder.legios.com.ar'), 'SITE_URL replaces the default address');
-  assert.match(html, /hreflang="es" href="https:\/\/example\.test\/\?lang=es"/);
+});
+
+test('the home is one page to a crawler', async () => {
+  const html = await read('index.html');
+  // The app has one address for both languages, so ?lang=es is neither canonical nor an alternate.
+  assert.equal(html.match(/<link rel="canonical" href="([^"]+)">/)?.[1], 'https://example.test/');
+  assert.doesNotMatch(html, /hreflang="es"/);
+  assert.match(html, /hreflang="x-default" href="https:\/\/example\.test\/"/);
 });
 
 test('every indexable page has a short title and structured data that parses', async () => {

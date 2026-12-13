@@ -823,22 +823,22 @@ export function sitemap({ catalog, site, comparisons = [] }) {
   const byId = new Map(catalog.certifications.map((c) => [c.id, c]));
   const newest = (ids) => ids.map((id) => byId.get(id)?.checked_on).filter(Boolean).sort().at(-1);
   const latest = catalog.certifications.map((c) => c.checked_on).sort().at(-1);
-  const entry = (paths, lastmod) =>
-    LANGS.map(
+  const entry = (paths, lastmod, langs = LANGS) =>
+    langs.map(
       (lang) => `  <url>
     <loc>${esc(site + paths[lang])}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}
-${LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(site + paths[l])}"/>`).join('\n')}
+${langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${esc(site + paths[l])}"/>`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${esc(site + paths.en)}"/>
   </url>`,
     ).join('\n');
   const pathsOf = (fn) => Object.fromEntries(LANGS.map((l) => [l, fn(l)]));
   const pairs = comparisons.filter((pair) => pair.every((id) => byId.has(id)));
   const paths = catalog.paths || [];
-  // The app has one address; ?lang=es opens it in Spanish.
-  const home = { en: '', es: '?lang=es' };
+  // The app has one address for both languages (?lang=es opens it in Spanish), so it is listed once.
+  const home = { en: '' };
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${entry(home, latest)}
+${entry(home, latest, ['en'])}
 ${entry(pathsOf(indexPath), latest)}
 ${catalog.certifications.map((c) => entry(pathsOf((l) => certPath(c.id, l)), c.checked_on)).join('\n')}
 ${pairs.map(([a, b]) => entry(pathsOf((l) => vsPath(a, b, l)), newest([a, b]))).join('\n')}
