@@ -499,6 +499,9 @@ describe('MOCK=1', () => {
     expect(events.map((e) => e.event).filter((k) => k !== 'text')).toEqual(['picks', 'roadmap', 'comparison', 'profile', 'replies', 'done']);
     const { picks } = events.find((e) => e.event === 'picks')!.data as { picks: { warning?: string }[] };
     expect(picks.some((p) => p.warning)).toBe(true);
+    // The step number shows beside each step, so the note says what the step gives instead.
+    const { steps } = events.find((e) => e.event === 'roadmap')!.data as { steps: { note: string }[] };
+    expect(steps.every((s) => s.note.length > 0 && !/\b(step|paso)\s*\d/i.test(s.note))).toBe(true);
   });
 
   it.each([
