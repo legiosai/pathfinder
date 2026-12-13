@@ -512,8 +512,8 @@ function renderPath(id) {
         (s, i) => `<li class="path-step">
           <span class="path-node" aria-hidden="true">${i + 1}</span>
           <div class="path-step-body">
-            <h2>${esc(t('paths.step', { n: i + 1 }))}</h2>
-            <p class="hint">${esc(pathText(s.note))}</p>
+            <h2 class="sr">${esc(t('paths.step', { n: i + 1 }))}</h2>
+            <p class="path-step-note">${esc(pathText(s.note))}</p>
             <div class="certs">${s.certs.map((c) => BY_ID.get(c)).filter(Boolean).map((c) => row(c)).join('')}</div>
           </div>
         </li>`,

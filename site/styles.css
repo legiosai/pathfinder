@@ -398,12 +398,12 @@ h2.result-count { margin: 0; font-size: var(--fs-base); line-height: 1.3; }
 .path-head { margin-bottom: 12px; }
 .path-lede { color: var(--text-2); max-width: 62ch; margin: 0 0 28px; font-size: 1.0625rem; line-height: 1.6; }
 .path-steps { list-style: none; margin: 0; padding: 0; }
-.path-step { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 16px; padding-bottom: 28px; }
-.path-step::before { content: ""; position: absolute; left: 11px; top: 34px; bottom: 6px; width: 1px; background: var(--line); }
+/* The step's number shows once, in the margin, on the line of its note; "Step n" is a title for screen readers only. */
+.path-step { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: first baseline; gap: 16px; padding-bottom: 28px; }
+.path-step::before { content: ""; position: absolute; left: 11px; top: 32px; bottom: 6px; width: 1px; background: var(--line); }
 .path-step:last-child::before { display: none; }
-.path-node { padding-top: 5px; color: var(--muted); font: 400 var(--fs-sm)/1.3 var(--mono); text-align: center; }
-.path-step h2 { font-size: var(--fs-base); margin: 2px 0 2px; }
-.path-step .hint { margin-bottom: 10px; }
+.path-node { color: var(--muted); font: 400 var(--fs-sm)/1.3 var(--mono); text-align: center; }
+.path-step-note { margin: 0 0 12px; color: var(--text); line-height: 1.5; }
 .path-step .certs { border-top: 1px solid var(--line); }
 
 /* A certification or path the address names but the catalog doesn't have. */
@@ -689,9 +689,8 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 .vs-actions { margin: 0 0 28px; }
 /* Study path pages (p/…). */
 .path-note { max-width: 70ch; margin: -8px 0 20px; }
-.panel.path-step { display: block; padding-bottom: 26px; }
-.panel.path-step::before { display: none; }
-.path-step .idx { margin: 10px 0 16px; }
+.path-step .idx { margin: 0 0 16px; border-top: 1px solid var(--line); }
+.path-step .idx li:first-child { border-top: 0; padding-top: 11px; }
 /* Narrow screens: each fact's name on its own line, the two values side by side under it. */
 @media (max-width: 640px) {
   .vs-table, .vs-table thead, .vs-table tbody { display: block; min-width: 0; }

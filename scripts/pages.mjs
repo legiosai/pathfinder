@@ -712,17 +712,23 @@ export function pathPage({ path: p, catalog, lang, site, v, symbols, comparisons
       s.list.length > 1 ? `<a class="btn" href="${esc(`${app}#compare?ids=${s.list.slice(0, 4).map((c) => c.id).join(',')}`)}">${icon('columns-3')}${esc(say('path.compare', {}, lang))}</a>` : '',
       ...pairs.map(([m, n]) => `<a class="btn" href="${esc(`${up}${vsPath(m, n, lang)}`)}">${icon('columns-3')}${esc(`${shortName(byId.get(m))} vs ${shortName(byId.get(n))}`)}</a>`),
     ].filter(Boolean);
-    return `<section class="panel path-step"><h2>${esc(say('path.step', { n: i + 1 }, lang))}</h2>
-    <p class="hint">${esc(s.note[lang])}</p>
+    return `<li class="path-step">
+    <span class="path-node" aria-hidden="true">${i + 1}</span>
+    <div class="path-step-body">
+    <h2 class="sr">${esc(say('path.step', { n: i + 1 }, lang))}</h2>
+    <p class="path-step-note">${esc(s.note[lang])}</p>
     <ul class="idx">${s.list.map((c) => indexRow(c, lang, `${up}${certPath(c.id, lang)}`)).join('')}</ul>
     ${actions.length ? `<div class="cert-actions">${actions.join('')}</div>` : ''}
-  </section>`;
+    </div>
+  </li>`;
   };
   const body = `  <a class="back" href="${esc(up + pathIndexPath(lang))}">${icon('arrow-left')}${esc(say('path.all', {}, lang))}</a>
   <div class="page-head"><h1>${esc(name)}</h1></div>
   <p class="page-lede">${esc(p.summary[lang])}</p>
   <p class="hint path-note">${esc(say('path.note', {}, lang))} ${esc(t('about.price', {}, lang))}</p>
-  ${steps.map(stepHtml).join('\n  ')}`;
+  <ol class="path-steps">
+  ${steps.map(stepHtml).join('\n  ')}
+  </ol>`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
