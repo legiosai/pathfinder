@@ -91,13 +91,13 @@ function ring(value, size = 40, cls = '', label = '') {
 
 function dbar(cert, big = false) {
   return `<div class="dbar${big ? ' lg' : ''}" role="img" aria-label="${esc(t('donut.aria'))}">${cert.domains
-    .map((d, i) => `<span style="flex:${d.weight};background:${domainColor(i)}" title="${esc(d.name)}: ${d.weight}%"></span>`)
+    .map((d, i, all) => `<span style="flex:${d.weight};background:${domainColor(i, all.length)}" title="${esc(d.name)}: ${d.weight}%"></span>`)
     .join('')}</div>`;
 }
 
 function legend(cert) {
   return `<ul class="legend">${cert.domains
-    .map((d, i) => `<li><span class="sw" style="background:${domainColor(i)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`)
+    .map((d, i, all) => `<li><span class="sw" style="background:${domainColor(i, all.length)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`)
     .join('')}</ul>`;
 }
 
@@ -512,8 +512,8 @@ function renderPath(id) {
         (s, i) => `<li class="path-step">
           <span class="path-node" aria-hidden="true">${i + 1}</span>
           <div class="path-step-body">
-            <h2>${esc(t('paths.step', { n: i + 1 }))}</h2>
-            <p class="hint">${esc(pathText(s.note))}</p>
+            <h2 class="sr">${esc(t('paths.step', { n: i + 1 }))}</h2>
+            <p class="path-step-note">${esc(pathText(s.note))}</p>
             <div class="certs">${s.certs.map((c) => BY_ID.get(c)).filter(Boolean).map((c) => row(c)).join('')}</div>
           </div>
         </li>`,
@@ -627,7 +627,7 @@ function renderCert(id) {
   // Dated changes: a version retiring, a new outline, a deadline.
   const timeline = (c.timeline || []).filter((e) => e && e.date && e.text);
   const timelineHtml = timeline.length
-    ? `<section class="panel"><h2>${icon('calendar-clock')}${t('cert.timeline')}</h2><ul class="timeline">${timeline
+    ? `<section class="panel"><h2>${t('cert.timeline')}</h2><ul class="timeline">${timeline
         .map(
           (e) => `<li class="${e.date < today ? 'past' : ''}"><span class="tl-date">${esc(when(e.date))}</span><span class="tl-body"><span class="tag${e.kind === 'retires' || e.kind === 'deadline' ? ' warn' : ''}">${esc(e.date < today ? t('timeline.past') : t(`timeline.${e.kind}`))}</span> ${esc(e.text)}</span></li>`,
         )
@@ -643,20 +643,20 @@ function renderCert(id) {
     ...(access.discounts || []).map((x) => accessItem('discounts', x)),
     ...['retake', 'accommodations'].filter((k) => access[k]).map((k) => accessItem(k, { text: access[k] })),
   ];
-  const accessHtml = accessRows.length ? `<section class="panel"><h2>${icon('badge-dollar-sign')}${t('cert.access')}</h2><ul class="access">${accessRows.join('')}</ul></section>` : '';
+  const accessHtml = accessRows.length ? `<section class="panel"><h2>${t('cert.access')}</h2><ul class="access">${accessRows.join('')}</ul></section>` : '';
 
   const left = [
     timelineHtml,
     c.domains.length
-      ? `<section class="panel"><h2>${icon('layers')}${t('cert.domains')}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label'), aria: t('donut.aria') })}${legend(c)}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
+      ? `<section class="panel"><h2>${t('cert.domains')}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label'), aria: t('donut.aria') })}${legend(c)}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
       : '',
     mine
-      ? `<section class="panel"><h2>${icon('sliders-horizontal')}${t('cert.why')}</h2><div class="for-you">${ring(mine.score, 76, 'lg', t('match.aria', { n: mine.score }))}<ul class="why">${mine.reasons
+      ? `<section class="panel"><h2>${t('cert.why')}</h2><div class="for-you">${ring(mine.score, 76, 'lg', t('match.aria', { n: mine.score }))}<ul class="why">${mine.reasons
           .map((r) => `<li>${icon('circle-check')}<span>${esc(lib(r))}</span></li>`)
           .join('')}${mine.warnings.map((w) => `<li class="warn">${icon('triangle-alert')}<span>${esc(lib(w))}</span></li>`).join('')}</ul></div></section>`
       : '',
     notes.length
-      ? `<section class="panel"><h2>${icon('info')}${t('cert.good')}</h2><ul class="notes">${notes.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul></section>`
+      ? `<section class="panel"><h2>${t('cert.good')}</h2><ul class="notes">${notes.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul></section>`
       : '',
     accessHtml,
   ].join('');
@@ -674,18 +674,18 @@ function renderCert(id) {
   const PREP_SHOWN = 5;
   const prep = [...(c.prep || [])].sort((a, b) => (getLang() === 'es' ? Number(/^es/i.test(b.lang || '')) - Number(/^es/i.test(a.lang || '')) : 0));
   const prepHtml = prep.length
-    ? `<section class="panel"><h2>${icon('graduation-cap')}${t('cert.prep')}</h2><div class="resources">${prep.slice(0, PREP_SHOWN).map(resource).join('')}</div>${
+    ? `<section class="panel"><h2>${t('cert.prep')}</h2><div class="resources">${prep.slice(0, PREP_SHOWN).map(resource).join('')}</div>${
         prep.length > PREP_SHOWN
           ? `<details class="more more-res"><summary>${t('cert.morePrep', { n: prep.length - PREP_SHOWN })}</summary><div class="resources">${prep.slice(PREP_SHOWN).map(resource).join('')}</div></details>`
           : ''
       }</section>`
     : '';
   const reportsHtml = reports.length
-    ? `<section class="panel"><h2>${icon('book-open')}${t('cert.reports')}</h2><p class="hint">${t('cert.reportsHint')}</p>${reports
+    ? `<section class="panel"><h2>${t('cert.reports')}</h2><p class="hint">${t('cert.reportsHint')}</p>${reports
         .map((r) => `<div class="report">${ext(r.url, esc(r.title))} <span class="muted">· ${esc(r.platform)}</span><p>${esc(r.summary)}</p></div>`)
         .join('')}</section>`
     : '';
-  const sourcesHtml = `<section class="panel"><h2>${icon('file-text')}${t('cert.sources')}</h2>
+  const sourcesHtml = `<section class="panel"><h2>${t('cert.sources')}</h2>
       <p class="hint">${esc(t('cert.checked', { d: when(c.checked_on) }))}</p>
       ${c.badge && c.badge.source ? `<p class="hint">${ext(c.badge.source, esc(t('cert.badgeFrom')))}</p>` : ''}
       <details class="more"><summary>${t('cert.nSources', { n: sources.length })}</summary>${sources
@@ -701,11 +701,11 @@ function renderCert(id) {
   const nextIds = next.flatMap((s) => s.certs);
   const near = similar(c, DATA.certifications, { exclude: nextIds });
   const nextHtml = next.length
-    ? `<section class="panel"><h2>${icon('route')}${t('cert.next')}</h2><div class="minis">${next
+    ? `<section class="panel"><h2>${t('cert.next')}</h2><div class="minis">${next
         .flatMap((s) => s.certs.map((x) => BY_ID.get(x)).filter(Boolean).map((x) => mini(x)))
         .join('')}</div><p class="hint next-in">${next.map((s) => `<a href="#path?id=${esc(s.path.id)}">${esc(t('cert.nextIn', { x: pathText(s.path.title) }))}</a>`).join(' · ')}</p></section>`
     : '';
-  const nearHtml = near.length ? `<section class="panel"><h2>${icon('layout-grid')}${t('cert.related')}</h2><div class="minis">${near.map((x) => mini(x)).join('')}</div></section>` : '';
+  const nearHtml = near.length ? `<section class="panel"><h2>${t('cert.related')}</h2><div class="minis">${near.map((x) => mini(x)).join('')}</div></section>` : '';
 
   // In Spanish, what paying from Argentina adds to a US dollar price.
   const ar = getLang() === 'es' && c.fee.usd !== 0 ? DATA.regions?.AR?.es : '';
@@ -775,8 +775,8 @@ function renderCompare() {
   }
   const link = `${location.origin}${location.pathname}#compare?ids=${certs.map((c) => c.id).join(',')}`;
   const dash = '<span class="muted">—</span>';
-  const row = (ic, label, value, cls = '') =>
-    `<div class="cmp-r${cls ? ` ${cls}` : ''}" role="row"><div class="cmp-label" role="rowheader">${icon(ic)}<span>${label}</span></div>${certs
+  const row = (label, value, cls = '') =>
+    `<div class="cmp-r${cls ? ` ${cls}` : ''}" role="row"><div class="cmp-label" role="rowheader">${label}</div>${certs
       .map((c) => `<div class="cmp-v" role="cell">${value(c) || dash}</div>`)
       .join('')}</div>`;
   const text = (s) => (s ? esc(s) : '');
@@ -793,23 +793,23 @@ function renderCompare() {
           (c) => `<div class="cmp-cert" role="columnheader">${badge(c, 40, { label: false })}<div><h2><a href="#cert?id=${esc(c.id)}"><span class="long">${esc(c.name)}</span><span class="short">${esc(shortName(c))}</span></a></h2><small>${esc(c.provider)} · ${esc(c.code)}</small></div></div>`,
         )
         .join('')}</div>
-      ${row('badge-dollar-sign', t('stat.price'), (c) => `${text(fee(c))}${sub(ex(c.fee.basis))}`)}
-      ${row('clock', t('stat.length'), (c) => text(duration(c)))}
-      ${row('list-checks', t('stat.questions'), (c) => text(ex(c.exam.questions)))}
-      ${row('target', t('stat.passing'), (c) => text(ex(c.exam.passing)))}
-      ${row('calendar-check', t('stat.valid'), (c) => text(ex(c.exam.validity)))}
-      ${row('gauge', t('stat.level'), (c) => lvl(c.level))}
-      ${row('book-open', t('stat.hours'), (c) => text(studyHours(c)))}
-      ${row('languages', t('stat.langs'), (c) => {
+      ${row(t('stat.price'), (c) => `${text(fee(c))}${sub(ex(c.fee.basis))}`)}
+      ${row(t('stat.length'), (c) => text(duration(c)))}
+      ${row(t('stat.questions'), (c) => text(ex(c.exam.questions)))}
+      ${row(t('stat.passing'), (c) => text(ex(c.exam.passing)))}
+      ${row(t('stat.valid'), (c) => text(ex(c.exam.validity)))}
+      ${row(t('stat.level'), (c) => lvl(c.level))}
+      ${row(t('stat.hours'), (c) => text(studyHours(c)))}
+      ${row(t('stat.langs'), (c) => {
         const langs = examLangs(c);
         return langs ? langsHtml(langs, 3) : '';
       })}
-      ${row('building-2', t('stat.delivery'), (c) => text(deliveryText(c)))}
-      ${row('pen-line', t('stat.format'), (c) => text(LABELS[c.exam.style]))}
-      ${row('dumbbell', t('stat.practice'), (c) => (c.practice_questions ? `<a href="#practice?cert=${esc(c.id)}">${esc(t('compare.practiceN', { n: c.practice_questions }))}</a>` : `<span class="muted">${esc(t('compare.noPractice'))}</span>`))}
-      ${row(certs.some((c) => c.status === 'restricted') ? 'lock' : 'clipboard-list', t('stat.registration'), (c) => text(LABELS[c.status]))}
-      ${row('layers', t('stat.domains'), (c) => (c.domains.length ? dbar(c) + legend(c) : ''), 'cmp-domains')}
-      ${row('bot', t('stat.ai'), (c) => text(c.ai_policy))}
+      ${row(t('stat.delivery'), (c) => text(deliveryText(c)))}
+      ${row(t('stat.format'), (c) => text(LABELS[c.exam.style]))}
+      ${row(t('stat.practice'), (c) => (c.practice_questions ? `<a href="#practice?cert=${esc(c.id)}">${esc(t('compare.practiceN', { n: c.practice_questions }))}</a>` : `<span class="muted">${esc(t('compare.noPractice'))}</span>`))}
+      ${row(t('stat.registration'), (c) => text(LABELS[c.status]))}
+      ${row(t('stat.domains'), (c) => (c.domains.length ? dbar(c) + legend(c) : ''), 'cmp-domains')}
+      ${row(t('stat.ai'), (c) => text(c.ai_policy))}
       <div class="cmp-r cmp-actions" role="row"><div class="cmp-label" role="rowheader"></div>${certs
         .map(
           (c) => `<div class="cmp-v" role="cell"><button type="button" class="link" data-act="compare" data-id="${esc(c.id)}">${t('compare.removeOne')}</button></div>`,
@@ -847,16 +847,6 @@ async function copyOrShare(text, button, spot) {
   const input = $('input', spot);
   input.focus();
   input.select();
-}
-
-function celebrate(count) {
-  if (reducedMotion()) return;
-  const css = getComputedStyle(document.documentElement);
-  const colors = ['--ink', '--ok', '--info', '--warn'].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
-  // Loaded on the first celebration, so the first visit doesn't wait for it.
-  import('./vendor/confetti.js')
-    .then(({ default: confetti }) => confetti({ particleCount: count, spread: 75, startVelocity: 38, origin: { y: 0.75 }, colors, disableForReducedMotion: true }))
-    .catch(() => {});
 }
 
 function effectiveTheme() {
@@ -988,7 +978,7 @@ const clock = (ms) => {
 const domainBars = (per, target = null) =>
   `<ul class="pa-domains">${per
     .map(
-      (d, i) => `<li><span>${esc(d.name)} <small>${d.weight}%</small></span><span class="hb-track"><i style="width:${d.pct ?? 0}%;background:${domainColor(i)}"></i>${target ? `<span class="pa-mark" style="left:${target}%"></span>` : ''}</span><b>${d.pct === null ? '—' : `${d.pct}%`}</b><small>${d.ok}/${d.n}</small></li>`,
+      (d) => `<li><span>${esc(d.name)} <small>${d.weight}%</small></span><span class="hb-track"><i style="width:${d.pct ?? 0}%"></i>${target ? `<span class="pa-mark" style="left:${target}%"></span>` : ''}</span><b>${d.pct === null ? '—' : `${d.pct}%`}</b><small>${d.ok}/${d.n}</small></li>`,
     )
     .join('')}</ul>`;
 
@@ -1002,7 +992,7 @@ function practiceMissing(c) {
   $('#practice-body').innerHTML = `${c ? `<a class="back" href="#cert?id=${esc(c.id)}">${icon('arrow-left')}${esc(c.name)}</a>` : ''}
     <div class="page-head"><h1>${t('practice.title')}</h1></div>
     <div class="status info">${icon('info')}<span>${esc(c ? t('practice.noSet', { x: c.name }) : t('practice.pickSet'))}${c ? ` <a href="#cert?id=${esc(c.id)}">${esc(t('practice.toCert'))}</a>` : ''}</span></div>
-    <section class="panel"><h2>${icon('dumbbell')}${t('practice.withSets')}</h2><ul class="choose-list">${sets
+    <section class="panel"><h2>${t('practice.withSets')}</h2><ul class="choose-list">${sets
       .map((x) => certRow(x, `#practice?cert=${x.id}`, `${x.provider} · ${x.code} · ${t('practice.count', { n: x.practice_questions })}`))
       .join('')}</ul></section>`;
 }
@@ -1088,8 +1078,8 @@ function practiceHome(ctx, run) {
     </section>
     ${hist.attempts.length
       ? `<div class="pa-stats">
-          <section class="panel"><h2>${icon('chart-bar')}${t('practice.overall')}</h2>${domainBars(totals(hist, c.domains))}<p class="hint">${esc(t('practice.notScore'))}</p></section>
-          <section class="panel"><h2>${icon('activity')}${t('practice.history')}</h2><ul class="pa-history">${past
+          <section class="panel"><h2>${t('practice.overall')}</h2>${domainBars(totals(hist, c.domains))}<p class="hint">${esc(t('practice.notScore'))}</p></section>
+          <section class="panel"><h2>${t('practice.history')}</h2><ul class="pa-history">${past
             .map((a) => `<li><span>${esc(when(a.when))}</span><b>${a.pct === null ? '—' : `${a.pct}%`}</b><small>${a.ok}/${a.n}</small><a href="#practice?cert=${esc(id)}&attempt=${esc(a.id)}">${t('practice.open')}</a></li>`)
             .join('')}</ul></section>
         </div>`
@@ -1327,7 +1317,6 @@ function finishPractice(ctx, run) {
   const review = ctx.review();
   store.set(keys.history, record(ctx.history(), result, answers, when, meta));
   store.set(keys.review, applyRun(review, result, run.marked || [], when));
-  if (result.pct >= 70) celebrate(90);
   location.hash = `#practice?cert=${id}&attempt=a${when}`;
 }
 
@@ -1371,7 +1360,7 @@ function practiceResult(ctx) {
         </dl>
         <p class="hint pa-note">${esc(t('practice.notScore'))} ${esc(t('practice.scaled'))}</p>
       </section>
-      <section class="panel"><h2>${icon('chart-bar')}${t('practice.byDomain')}</h2>${domainBars(a.per, TARGET)}<p class="hint pa-note">${esc(t('practice.targetLine', { p: TARGET }))}</p></section>
+      <section class="panel"><h2>${t('practice.byDomain')}</h2>${domainBars(a.per, TARGET)}<p class="hint pa-note">${esc(t('practice.targetLine', { p: TARGET }))}</p></section>
       <div class="pa-reviewhead"><h2>${t('practice.review')}</h2><div class="segmented"><label><input type="radio" name="pa-rev" value="all" ${onlyWrong ? '' : 'checked'}><span>${t('practice.reviewAll')}</span></label><label><input type="radio" name="pa-rev" value="wrong" ${onlyWrong ? 'checked' : ''}><span>${t('practice.reviewWrong')} (${missed.size})</span></label></div></div>
       ${list.map((q) => reviewCard(q, a.answers[q.id], missed.has(q.id) ? `<span class="tag warn">${icon('flag')}</span>` : '')).join('')}`;
     $$('input[name="pa-rev"]').forEach((r) => r.addEventListener('change', () => paint(r.value === 'wrong' && r.checked)));
@@ -1395,12 +1384,12 @@ function practiceReviewTab(ctx) {
   const row = (r) => `<li><span>${esc(pText(byId.get(r.id).prompt))}</span><small>${esc(r.due <= now ? t('practice.dueNow') : t('practice.dueIn', { n: daysUntil(r.due, now) }))}</small></li>`;
   $('#practice-body').innerHTML = `${practiceHead(ctx, 'review')}
     <section class="panel">
-      <h2>${icon('refresh-cw')}${t('practice.tabReview')}</h2>
+      <h2>${t('practice.tabReview')}</h2>
       <p>${esc(status)}</p>
       ${due.length ? `<div class="pa-setup">${go('due', 'primary', t('practice.reviewStart'))}</div>` : later.length ? `<div class="pa-setup">${go('early', '', t('practice.reviewEarly'))}</div>` : ''}
       <p class="hint pa-how">${esc(t('practice.reviewHow', { days: INTERVALS.join(', ') }))}</p>
     </section>
-    ${due.length || later.length ? `<section class="panel"><h2>${icon('calendar-clock')}${t('practice.reviewList')}</h2><ul class="pa-history">${[...due, ...later].map(row).join('')}</ul></section>` : ''}`;
+    ${due.length || later.length ? `<section class="panel"><h2>${t('practice.reviewList')}</h2><ul class="pa-history">${[...due, ...later].map(row).join('')}</ul></section>` : ''}`;
 }
 
 /** One question at a time with the answer right after each check. Every check updates the schedule. */
@@ -1432,7 +1421,6 @@ function practiceReview(ctx, early) {
           <a class="btn${left ? '' : ' primary'}" href="${esc(back)}">${t('practice.back')}</a>
         </section>`;
       $('#pa-again')?.addEventListener('click', () => practiceReview(ctx, false));
-      if (ok === ids.length) celebrate(60);
       return;
     }
     const q = byId.get(ids[cur]);

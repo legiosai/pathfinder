@@ -57,7 +57,7 @@ const VIEWS = [
   ['certification page in Spanish', 'es/c/aws-saa/', `document.documentElement.lang === 'es' && !!document.querySelector('main h1')`],
   ['certification index', 'c/', `document.querySelectorAll('.idx li').length > 20`],
   ['comparison page', 'c/vs/aws-saa-vs-microsoft-az-104/', `document.querySelectorAll('.vs-table tbody tr').length > 5`],
-  ['study path page', 'p/cloud-aws/', `document.querySelectorAll('main section').length >= 2`],
+  ['study path page', 'p/cloud-aws/', `document.querySelectorAll('main .path-step').length >= 2`],
 ];
 
 async function main() {

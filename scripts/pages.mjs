@@ -29,16 +29,8 @@ const jsonScript = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 // Same marks as app.js, so the static pages look like the app.
 const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-// Categories in the order the index lists them, each with the icon of its heading.
-const CATS = {
-  'AI engineering': 'bot',
-  'ML foundations': 'brain-circuit',
-  'AI security': 'shield-check',
-  'Cloud & platform': 'cloud',
-  Cybersecurity: 'lock-keyhole',
-  'Data & analytics': 'database',
-  Networking: 'network',
-};
+// Categories in the order the index lists them.
+const CATS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking'];
 /** A category's name; TEXT covers categories site/i18n.js doesn't know yet. */
 const catName = (cat, lang) => {
   const name = t(`cat.${cat}`, {}, lang);
@@ -413,7 +405,7 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
     c.ai_policy ? ['bot', t('cert.ai', { x: c.ai_policy }, lang)] : null,
     ...c.caveats.map((x) => ['info', x]),
   ].filter(Boolean);
-  const legend = `<ul class="legend">${c.domains.map((d, i) => `<li><span class="sw" style="background:${domainColor(i)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`).join('')}</ul>`;
+  const legend = `<ul class="legend">${c.domains.map((d, i, all) => `<li><span class="sw" style="background:${domainColor(i, all.length)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`).join('')}</ul>`;
   const resource = (r) =>
     ext(
       r.url,
@@ -422,12 +414,12 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
     );
   const left = [
     c.domains.length
-      ? `<section class="panel"><h2>${icon('layers')}${t('cert.domains', {}, lang)}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label', {}, lang), aria: t('donut.aria', {}, lang) })}${legend}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
+      ? `<section class="panel"><h2>${t('cert.domains', {}, lang)}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label', {}, lang), aria: t('donut.aria', {}, lang) })}${legend}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
       : '',
-    notes.length ? `<section class="panel"><h2>${icon('info')}${t('cert.good', {}, lang)}</h2><ul class="notes">${notes.map(([ic, x]) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '',
+    notes.length ? `<section class="panel"><h2>${t('cert.good', {}, lang)}</h2><ul class="notes">${notes.map(([ic, x]) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '',
   ].join('');
-  const prepHtml = c.prep && c.prep.length ? `<section class="panel"><h2>${icon('graduation-cap')}${t('cert.prep', {}, lang)}</h2><div class="resources">${c.prep.map(resource).join('')}</div></section>` : '';
-  const sourcesHtml = `<section class="panel"><h2>${icon('file-text')}${t('cert.sources', {}, lang)}</h2>
+  const prepHtml = c.prep && c.prep.length ? `<section class="panel"><h2>${t('cert.prep', {}, lang)}</h2><div class="resources">${c.prep.map(resource).join('')}</div></section>` : '';
+  const sourcesHtml = `<section class="panel"><h2>${t('cert.sources', {}, lang)}</h2>
       <p class="hint">${esc(t('cert.checked', { d: day(c.checked_on, lang) }, lang))} ${esc(t('about.price', {}, lang))}</p>
       ${c.badge && c.badge.source ? `<p class="hint">${ext(c.badge.source, esc(t('cert.badgeFrom', {}, lang)))}</p>` : ''}
       <div class="sources">${sources.map((s) => ext(s.url, `${esc(s.title)}${s.note ? `<small>${esc(s.note)}</small>` : ''}`, 'src')).join('')}</div>
@@ -441,7 +433,7 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   const byId = new Map(catalog.certifications.map((x) => [x.id, x]));
   const pairs = comparisons.filter((pair) => pair.includes(c.id) && pair.every((id) => byId.has(id)));
   const pairsHtml = pairs.length
-    ? `<section class="panel"><h2>${icon('columns-3')}${say('vs.list', {}, lang)}</h2><ul class="idx">${pairs
+    ? `<section class="panel"><h2>${say('vs.list', {}, lang)}</h2><ul class="idx">${pairs
         .map(([a, b]) => {
           const other = byId.get(a === c.id ? b : a);
           return `<li><a href="${esc(`${up}${vsPath(a, b, lang)}`)}">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a><small>${esc(fullName(other))}</small></li>`;
@@ -481,9 +473,9 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
     ${stat(t('stat.registration', {}, lang), taxonomyLabel(tx, 'statuses', c.status, lang))}
   </div>
   <div class="cols cert-cols"><div>${left}</div><div class="col-side">${right}</div>${tail}</div>
-  ${similar.length ? `<section class="panel"><h2>${icon('columns-3')}${t('page.related', {}, lang)}</h2><ul class="idx">${similar.map((x) => indexRow(x, lang, `../${x.id}/`)).join('')}</ul></section>` : ''}
+  ${similar.length ? `<section class="panel"><h2>${t('page.related', {}, lang)}</h2><ul class="idx">${similar.map((x) => indexRow(x, lang, `../${x.id}/`)).join('')}</ul></section>` : ''}
   ${pairsHtml}
-  ${inPaths.length ? `<section class="panel"><h2>${icon('route')}${say('path.list', {}, lang)}</h2><ul class="idx">${inPaths.map(({ p, n }) => `<li><a href="${esc(`${up}${pathPath(p.id, lang)}`)}">${esc(p.title[lang])}</a><small>${esc(say('path.step', { n }, lang))}</small></li>`).join('')}</ul></section>` : ''}`;
+  ${inPaths.length ? `<section class="panel"><h2>${say('path.list', {}, lang)}</h2><ul class="idx">${inPaths.map(({ p, n }) => `<li><a href="${esc(`${up}${pathPath(p.id, lang)}`)}">${esc(p.title[lang])}</a><small>${esc(say('path.step', { n }, lang))}</small></li>`).join('')}</ul></section>` : ''}`;
 
   const credential = {
     '@type': 'EducationalOccupationalCredential',
@@ -675,9 +667,9 @@ export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
   <div class="cert-actions vs-actions">
     <a class="btn primary" href="${esc(`${app}#compare?ids=${a.id},${b.id}`)}">${icon('columns-3')}${esc(say('vs.app', {}, lang))}</a>
   </div>
-  <section class="panel"><h2>${icon('list-checks')}${esc(say('vs.table', {}, lang))}</h2><div class="vs-scroll">${table}</div></section>
-  <section class="panel"><h2>${icon('info')}${esc(say('vs.diff', {}, lang))}</h2><ul class="notes">${differences(a, b, catalog, lang).map((x) => `<li>${icon('arrow-right')}<span>${esc(x)}</span></li>`).join('')}</ul></section>
-  <section class="panel"><h2>${icon('file-text')}${t('cert.sources', {}, lang)}</h2>${sources.join('')}${lang === 'en' ? '' : `<p class="hint">${esc(t('about.langNote', {}, lang))}</p>`}</section>`;
+  <section class="panel"><h2>${esc(say('vs.table', {}, lang))}</h2><div class="vs-scroll">${table}</div></section>
+  <section class="panel"><h2>${esc(say('vs.diff', {}, lang))}</h2><ul class="notes">${differences(a, b, catalog, lang).map((x) => `<li>${icon('arrow-right')}<span>${esc(x)}</span></li>`).join('')}</ul></section>
+  <section class="panel"><h2>${t('cert.sources', {}, lang)}</h2>${sources.join('')}${lang === 'en' ? '' : `<p class="hint">${esc(t('about.langNote', {}, lang))}</p>`}</section>`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -720,17 +712,23 @@ export function pathPage({ path: p, catalog, lang, site, v, symbols, comparisons
       s.list.length > 1 ? `<a class="btn" href="${esc(`${app}#compare?ids=${s.list.slice(0, 4).map((c) => c.id).join(',')}`)}">${icon('columns-3')}${esc(say('path.compare', {}, lang))}</a>` : '',
       ...pairs.map(([m, n]) => `<a class="btn" href="${esc(`${up}${vsPath(m, n, lang)}`)}">${icon('columns-3')}${esc(`${shortName(byId.get(m))} vs ${shortName(byId.get(n))}`)}</a>`),
     ].filter(Boolean);
-    return `<section class="panel path-step"><h2>${icon('flag')}${esc(say('path.step', { n: i + 1 }, lang))}</h2>
-    <p class="hint">${esc(s.note[lang])}</p>
+    return `<li class="path-step">
+    <span class="path-node" aria-hidden="true">${i + 1}</span>
+    <div class="path-step-body">
+    <h2 class="sr">${esc(say('path.step', { n: i + 1 }, lang))}</h2>
+    <p class="path-step-note">${esc(s.note[lang])}</p>
     <ul class="idx">${s.list.map((c) => indexRow(c, lang, `${up}${certPath(c.id, lang)}`)).join('')}</ul>
     ${actions.length ? `<div class="cert-actions">${actions.join('')}</div>` : ''}
-  </section>`;
+    </div>
+  </li>`;
   };
   const body = `  <a class="back" href="${esc(up + pathIndexPath(lang))}">${icon('arrow-left')}${esc(say('path.all', {}, lang))}</a>
   <div class="page-head"><h1>${esc(name)}</h1></div>
   <p class="page-lede">${esc(p.summary[lang])}</p>
   <p class="hint path-note">${esc(say('path.note', {}, lang))} ${esc(t('about.price', {}, lang))}</p>
-  ${steps.map(stepHtml).join('\n  ')}`;
+  <ol class="path-steps">
+  ${steps.map(stepHtml).join('\n  ')}
+  </ol>`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -788,7 +786,7 @@ export function indexPage({ catalog, lang, site, v, symbols, comparisons = [] })
   const all = catalog.certifications;
   const byId = new Map(all.map((c) => [c.id, c]));
   const providers = new Set(all.map((c) => c.provider)).size;
-  const cats = [...Object.keys(CATS), ...new Set(all.map((c) => c.category).filter((x) => !CATS[x]))];
+  const cats = [...CATS, ...new Set(all.map((c) => c.category).filter((x) => !CATS.includes(x)))];
   const title = fit([`${t('page.indexTitle', {}, lang)} · pathfinder`, t('page.indexTitle', {}, lang), say('index.titleShort', {}, lang)]);
   const pairs = comparisons.filter((pair) => pair.every((id) => byId.has(id)));
   const paths = catalog.paths || [];
@@ -799,11 +797,11 @@ export function indexPage({ catalog, lang, site, v, symbols, comparisons = [] })
     .map((cat) => {
       const list = all.filter((c) => c.category === cat).sort((a, b) => fullName(a).localeCompare(fullName(b)));
       if (!list.length) return '';
-      return `<section class="panel"><h2>${icon(CATS[cat] || 'layers')}${esc(catName(cat, lang))}</h2><ul class="idx">${list.map((c) => indexRow(c, lang, `${c.id}/`)).join('')}</ul></section>`;
+      return `<section class="panel"><h2>${esc(catName(cat, lang))}</h2><ul class="idx">${list.map((c) => indexRow(c, lang, `${c.id}/`)).join('')}</ul></section>`;
     })
     .join('\n  ')}
-  ${paths.length ? `<section class="panel"><h2>${icon('route')}${esc(say('path.all', {}, lang))}</h2><ul class="idx">${paths.map((p) => `<li><a href="${esc(`../${pathPath(p.id)}`)}">${esc(p.title[lang])}</a><small>${esc(p.summary[lang])}</small></li>`).join('')}</ul></section>` : ''}
-  ${pairs.length ? `<section class="panel"><h2>${icon('columns-3')}${esc(say('vs.all', {}, lang))}</h2><ul class="idx">${pairs.map(([a, b]) => `<li><a href="vs/${a}-vs-${b}/">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a></li>`).join('')}</ul></section>` : ''}`;
+  ${paths.length ? `<section class="panel"><h2>${esc(say('path.all', {}, lang))}</h2><ul class="idx">${paths.map((p) => `<li><a href="${esc(`../${pathPath(p.id)}`)}">${esc(p.title[lang])}</a><small>${esc(p.summary[lang])}</small></li>`).join('')}</ul></section>` : ''}
+  ${pairs.length ? `<section class="panel"><h2>${esc(say('vs.all', {}, lang))}</h2><ul class="idx">${pairs.map(([a, b]) => `<li><a href="vs/${a}-vs-${b}/">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a></li>`).join('')}</ul></section>` : ''}`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',

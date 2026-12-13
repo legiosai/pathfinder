@@ -96,11 +96,16 @@ export function badge(cert, size = 64, { label = true, eager = false } = {}) {
   </svg>`;
 }
 
-// Eight categorical hues in a fixed order. A ninth domain onward gets a neutral grey rather than a
-// repeated hue, so no two domains look related; names and weights stay in the legend as text.
-export const domainColor = (i) => (i < 8 ? `var(--d${i + 1})` : 'var(--d-rest)');
+// Exam domains in one grey scale, in the issuer's order: the first in the ink, each next one a step
+// closer to the page. The steps spread over the n domains a certification has and are even in
+// lightness (mixed in Lab), so neighbours stay apart in both themes; the last, at 45% ink, still
+// stands at least 3.7:1 off the page. Names and weights stay in the legend as text.
+export function domainColor(i, n) {
+  const ink = n > 1 ? Math.round((100 - (55 * i) / (n - 1)) * 10) / 10 : 100;
+  return `color-mix(in lab, var(--ink) ${ink}%, var(--bg))`;
+}
 
-/** Donut of domain weights with a centre label. Colours follow the --dN categorical order. */
+/** Donut of domain weights with a centre label, in the domainColor grey scale. */
 export function donut(domains, size = 168, { label = 'domains', aria = 'Exam domain weights' } = {}) {
   const r = 62;
   const c = 2 * Math.PI * r;
@@ -110,7 +115,7 @@ export function donut(domains, size = 168, { label = 'domains', aria = 'Exam dom
   const segs = domains
     .map((d, i) => {
       const len = (d.weight / total) * c;
-      const seg = `<circle class="seg" data-i="${i}" cx="80" cy="80" r="${r}" stroke="${domainColor(i)}" stroke-dasharray="${Math.max(0, len - gap)} ${c}" stroke-dashoffset="${-offset}"><title>${esc(d.name)}: ${d.weight}%</title></circle>`;
+      const seg = `<circle class="seg" data-i="${i}" cx="80" cy="80" r="${r}" style="stroke:${domainColor(i, domains.length)}" stroke-dasharray="${Math.max(0, len - gap)} ${c}" stroke-dashoffset="${-offset}"><title>${esc(d.name)}: ${d.weight}%</title></circle>`;
       offset += len;
       return seg;
     })

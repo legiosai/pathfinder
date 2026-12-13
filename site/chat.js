@@ -218,7 +218,7 @@ export function mountChat({ data, helpers, onRefine }) {
       })
       .join('');
     const sum = total ? `<p class="c-road-total">${icon('calendar-clock')}<span>${esc(t('chat.roadTotal', { n: total }))}${hpw ? ` · ${esc(t('chat.perWeek', { h: hpw }))}` : ''}</span></p>` : '';
-    return `<div class="c-road"><p class="c-block-title">${icon('route')}<span>${esc(t('chat.roadmap'))}</span></p><ol class="c-steps" aria-label="${esc(t('chat.roadmap'))}">${rows}</ol>${sum}</div>`;
+    return `<div class="c-road"><p class="c-block-title">${esc(t('chat.roadmap'))}</p><ol class="c-steps" aria-label="${esc(t('chat.roadmap'))}">${rows}</ol>${sum}</div>`;
   }
 
   const LANG_NAMES = {};
@@ -257,7 +257,7 @@ export function mountChat({ data, helpers, onRefine }) {
     const body = rows.map(([name, cell]) => `<tr><th scope="row">${esc(name)}</th>${list.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('');
     const ids = list.filter((c) => inApp.has(c.id)).map((c) => c.id);
     const open = ids.length >= 2 ? `<a class="c-more" href="#compare?ids=${esc(ids.join(','))}">${icon('columns-3')}<span>${esc(t('chat.openCompare'))}</span></a>` : '';
-    return `<div class="c-compare" style="--n:${list.length}"><p class="c-block-title">${icon('columns-3')}<span>${esc(t('chat.compare'))}</span></p><table><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>${open}</div>`;
+    return `<div class="c-compare" style="--n:${list.length}"><p class="c-block-title">${esc(t('chat.compare'))}</p><table><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>${open}</div>`;
   }
 
   function chips(list, act, labelKey) {

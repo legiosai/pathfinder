@@ -41,7 +41,7 @@ test('every file the offline cache asks for is in the build', async () => {
   assert.ok(precache.length > 10);
   for (const url of precache) assert.ok(await exists(url === './' ? 'index.html' : url.split('?')[0]), url);
   // Every module and stylesheet the page can load is cached, with this build's version.
-  for (const f of ['app.js', 'chat.js', 'styles.css', 'lib/intent.js', 'vendor/confetti.js']) assert.ok(precache.includes(`${f}?v=${version}`), f);
+  for (const f of ['app.js', 'chat.js', 'styles.css', 'lib/intent.js', 'vendor/fuse.js']) assert.ok(precache.includes(`${f}?v=${version}`), f);
 });
 
 test('index.html announces the module graph and the catalog the way the app asks for them', async () => {
@@ -49,14 +49,13 @@ test('index.html announces the module graph and the catalog the way the app asks
   const v = html.match(/src="app\.js\?v=(\w+)"/)[1];
   const preloads = [...html.matchAll(/<link rel="modulepreload" href="([^"?]+)\?v=(\w+)">/g)].map((m) => (assert.equal(m[2], v), m[1]));
   for (const f of ['i18n.js', 'visuals.js', 'chat.js', 'lib/match.js', 'lib/chat.js']) assert.ok(preloads.includes(f), f);
-  // Only what the first view needs: the on-device matcher and confetti load later, by import().
-  for (const f of ['lib/intent.js', 'vendor/confetti.js', 'app.js']) assert.ok(!preloads.includes(f), f);
+  // Only what the first view needs: the on-device matcher loads later, by import().
+  for (const f of ['lib/intent.js', 'app.js']) assert.ok(!preloads.includes(f), f);
   for (const f of preloads) assert.ok(await exists(f), f);
   assert.match(html, new RegExp(`<link rel="preload" href="catalog\\.json\\?v=${v}" as="fetch" crossorigin>`));
   // The preload is only used if the app's fetch() asks for the same URL with the default mode, credentials and cache.
   const app = await read('app.js');
   assert.match(app, new RegExp(`fetch\\('catalog\\.json\\?v=${v}'\\)`));
-  assert.match(app, new RegExp(`import\\('\\./vendor/confetti\\.js\\?v=${v}'\\)`));
   assert.match(await read('chat.js'), new RegExp(`import\\('\\./lib/intent\\.js\\?v=${v}'\\)`));
   assert.ok(!html.includes('pathfinder.legios.com.ar'), 'SITE_URL replaces the default address');
   assert.match(html, /hreflang="es" href="https:\/\/example\.test\/\?lang=es"/);
