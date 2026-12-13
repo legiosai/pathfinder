@@ -42,7 +42,8 @@ const SIGN = {
   professional: '<svg viewBox="0 0 14 14" aria-hidden="true"><path class="professional" d="M7 .5 13.5 7 7 13.5.5 7z"/></svg>',
   expert: '<svg class="two" viewBox="0 0 26 14" aria-hidden="true"><path class="expert" d="M7 .5 13.5 7 7 13.5.5 7zM19 .5 25.5 7 19 13.5 12.5 7z"/></svg>',
 };
-const PREP_ICON = { 'official-guide': 'book-open', course: 'graduation-cap', docs: 'file-text', practice: 'dumbbell' };
+// Kinds of study resource with a translated name; any other kind shows as written.
+const PREP_KINDS = new Set(['official-guide', 'course', 'docs', 'practice']);
 const FLAGGED = ['restricted', 'upcoming'];
 
 // Words only these pages use. They live here rather than in site/i18n.js, which every visitor of
@@ -399,24 +400,24 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   const stat = (lbl, value, sub) =>
     value ? `<div class="stat"><div><small>${esc(lbl)}</small><b>${esc(value)}</b>${sub ? `<small class="sub">${esc(sub)}</small>` : ''}</div></div>` : '';
   const notes = [
-    c.requirements && c.status === 'restricted' ? ['lock', c.requirements] : null,
-    c.exam.format ? ['pen-line', c.exam.format] : null,
-    c.fee.note ? ['badge-dollar-sign', c.fee.note] : null,
-    c.ai_policy ? ['bot', t('cert.ai', { x: c.ai_policy }, lang)] : null,
-    ...c.caveats.map((x) => ['info', x]),
+    c.requirements && c.status === 'restricted' ? c.requirements : null,
+    c.exam.format,
+    c.fee.note,
+    c.ai_policy ? t('cert.ai', { x: c.ai_policy }, lang) : null,
+    ...c.caveats,
   ].filter(Boolean);
   const legend = `<ul class="legend">${c.domains.map((d, i, all) => `<li><span class="sw" style="background:${domainColor(i, all.length)}"></span><span>${esc(d.name)}</span><b>${d.weight}%</b></li>`).join('')}</ul>`;
   const resource = (r) =>
     ext(
       r.url,
-      `${icon(PREP_ICON[r.kind] || 'file-text')}<span><b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(PREP_ICON[r.kind] ? t(`prep.${r.kind}`, {}, lang) : r.kind)} · ${t(r.cost === 'paid' ? 'paid' : 'free', {}, lang)}</span></span>`,
+      `<b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(PREP_KINDS.has(r.kind) ? t(`prep.${r.kind}`, {}, lang) : r.kind)} · ${t(r.cost === 'paid' ? 'paid' : 'free', {}, lang)}</span>`,
       'res',
     );
   const left = [
     c.domains.length
       ? `<section class="panel"><h2>${t('cert.domains', {}, lang)}</h2><div class="donut-wrap">${donut(c.domains, 168, { label: t('donut.label', {}, lang), aria: t('donut.aria', {}, lang) })}${legend}</div>${c.domains_note ? `<p class="hint domains-note">${esc(c.domains_note)}</p>` : ''}</section>`
       : '',
-    notes.length ? `<section class="panel"><h2>${t('cert.good', {}, lang)}</h2><ul class="notes">${notes.map(([ic, x]) => `<li>${icon(ic)}<span>${esc(x)}</span></li>`).join('')}</ul></section>` : '',
+    notes.length ? `<section class="panel"><h2>${t('cert.good', {}, lang)}</h2><ul class="notes">${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` : '',
   ].join('');
   const prepHtml = c.prep && c.prep.length ? `<section class="panel"><h2>${t('cert.prep', {}, lang)}</h2><div class="resources">${c.prep.map(resource).join('')}</div></section>` : '';
   const sourcesHtml = `<section class="panel"><h2>${t('cert.sources', {}, lang)}</h2>
@@ -668,7 +669,7 @@ export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
     <a class="btn primary" href="${esc(`${app}#compare?ids=${a.id},${b.id}`)}">${icon('columns-3')}${esc(say('vs.app', {}, lang))}</a>
   </div>
   <section class="panel"><h2>${esc(say('vs.table', {}, lang))}</h2><div class="vs-scroll">${table}</div></section>
-  <section class="panel"><h2>${esc(say('vs.diff', {}, lang))}</h2><ul class="notes">${differences(a, b, catalog, lang).map((x) => `<li>${icon('arrow-right')}<span>${esc(x)}</span></li>`).join('')}</ul></section>
+  <section class="panel"><h2>${esc(say('vs.diff', {}, lang))}</h2><ul class="notes">${differences(a, b, catalog, lang).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
   <section class="panel"><h2>${t('cert.sources', {}, lang)}</h2>${sources.join('')}${lang === 'en' ? '' : `<p class="hint">${esc(t('about.langNote', {}, lang))}</p>`}</section>`;
   const jsonld = {
     '@context': 'https://schema.org',

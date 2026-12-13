@@ -72,13 +72,9 @@ const SIGN = {
 };
 const lvl = (level) => `<span class="lvl">${SIGN[level] || ''}${esc(LABELS[level])}</span>`;
 
-const PREP = {
-  'official-guide': { icon: 'book-open' },
-  course: { icon: 'graduation-cap' },
-  docs: { icon: 'file-text' },
-  practice: { icon: 'dumbbell' },
-};
-const prepKind = (r) => ({ icon: (PREP[r.kind] || { icon: 'file-text' }).icon, label: PREP[r.kind] ? t(`prep.${r.kind}`) : r.kind });
+// Kinds of study resource with a translated name; any other kind shows as written.
+const PREP_KINDS = new Set(['official-guide', 'course', 'docs', 'practice']);
+const prepKind = (r) => (PREP_KINDS.has(r.kind) ? t(`prep.${r.kind}`) : r.kind);
 const catName = (cat) => t(`cat.${cat}`);
 
 function ring(value, size = 40, cls = '', label = '') {
@@ -614,11 +610,11 @@ function renderCert(id) {
       ? `<div class="stat"${title ? ` title="${esc(title)}"` : ''}><div><small>${label}</small><b>${html ? value : esc(value)}</b>${sub ? `<small class="sub">${esc(sub)}</small>` : ''}</div></div>`
       : '';
   const notes = [
-    c.requirements && c.status === 'restricted' ? ['lock', c.requirements] : null,
-    c.exam.format ? ['pen-line', c.exam.format] : null,
-    c.fee.note ? ['badge-dollar-sign', c.fee.note] : null,
-    c.ai_policy ? ['bot', t('cert.ai', { x: c.ai_policy })] : null,
-    ...c.caveats.map((x) => ['info', x]),
+    c.requirements && c.status === 'restricted' ? c.requirements : null,
+    c.exam.format,
+    c.fee.note,
+    c.ai_policy ? t('cert.ai', { x: c.ai_policy }) : null,
+    ...c.caveats,
   ].filter(Boolean);
   const langs = examLangs(c);
   const when = (d) => day(d, { weekday: false, year: true });
@@ -656,16 +652,15 @@ function renderCert(id) {
           .join('')}${mine.warnings.map((w) => `<li class="warn">${icon('triangle-alert')}<span>${esc(lib(w))}</span></li>`).join('')}</ul></div></section>`
       : '',
     notes.length
-      ? `<section class="panel"><h2>${t('cert.good')}</h2><ul class="notes">${notes.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul></section>`
+      ? `<section class="panel"><h2>${t('cert.good')}</h2><ul class="notes">${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`
       : '',
     accessHtml,
   ].join('');
   const resource = (r) => {
-    const k = prepKind(r);
     const spanish = /^es(-|$)/i.test(r.lang || '');
     return ext(
       r.url,
-      `${icon(k.icon)}<span><b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(k.label)} · ${r.cost === 'paid' ? t('paid') : t('free')}${spanish ? ` · <mark class="es">${esc(t('res.spanish'))}</mark>` : ''}</span></span>`,
+      `<b>${esc(r.title)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}<span class="res-kind">${esc(prepKind(r))} · ${r.cost === 'paid' ? t('paid') : t('free')}${spanish ? ` · <mark class="es">${esc(t('res.spanish'))}</mark>` : ''}</span>`,
       'res',
     );
   };
