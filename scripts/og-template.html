@@ -5,12 +5,17 @@
 <title>og</title>
 <style>
 @font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; }
 * { box-sizing: border-box; }
 :root { --ink: #fff; --bg: #000; }
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
 body { font-family: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; background: #000; position: relative; }
 .card { position: absolute; inset: 64px 72px 64px 72px; display: grid; grid-template-columns: 300px 1fr; gap: 56px; align-items: center; }
 .badge-box { display: grid; place-items: center; }
+/* The generated badge in the dark theme's greys (site/styles.css has the same three rules on tokens). */
+.badge-line { fill: none; stroke: #3d3d3d; stroke-linejoin: round; }
+.badge-mark { fill: #fff; }
+.badge-code { fill: #8f8f8f; font-family: "Geist Mono", ui-monospace, monospace; }
 .who { font-size: 28px; color: #a1a1a1; }
 h1 { font-weight: 600; font-size: 62px; line-height: 1.04; letter-spacing: -0.04em; margin: 18px 0 30px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 h1.long { font-size: 52px; }
@@ -63,6 +68,8 @@ if (!id) {
       ${c.domains.length ? `<div class="dbar">${c.domains.map((d, i, all) => `<span style="flex:${d.weight};background:${domainColor(i, all.length)}"></span>`).join('')}</div>` : ''}
     </div>`;
 }
+// The exam code under a generated badge is the only Geist Mono text: load it before the screenshot.
+await document.fonts.load('10px "Geist Mono"');
 await document.fonts.ready;
 document.title = 'ready';
 </script>

@@ -374,6 +374,11 @@ h2.result-count { margin: 0; font-size: var(--fs-base); line-height: 1.3; }
 
 /* ---------- badges ---------- */
 .badge { display: block; flex-shrink: 0; }
+/* A generated badge, for a certification without an official picture: the strong line, the issuer's mark in the
+   ink and the exam code in grey, the same order as a row. */
+.badge-line { fill: none; stroke: var(--line-strong); stroke-linejoin: round; }
+.badge-mark { fill: var(--ink); }
+.badge-code { fill: var(--muted); font-family: var(--mono); }
 
 /* ---------- study paths ---------- */
 .paths-head { align-items: flex-start; }
@@ -452,10 +457,8 @@ h2.result-count { margin: 0; font-size: var(--fs-base); line-height: 1.3; }
 .why .warn .i { color: var(--warn); }
 .for-you { display: flex; gap: 20px; align-items: center; }
 .resources { display: grid; }
-.res { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.res { display: block; min-width: 0; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .res:first-child { border-top: 0; padding-top: 0; }
-.res > .i { width: 16px; height: 16px; margin-top: 3px; color: var(--muted); }
-.res > span { display: block; min-width: 0; }
 .res b { display: block; color: var(--ink); font-weight: 500; line-height: 1.4; }
 .res:hover b { text-decoration: underline; }
 .res small { display: block; color: var(--text-2); font-size: var(--fs-md); margin-top: 2px; }
@@ -463,9 +466,10 @@ h2.result-count { margin: 0; font-size: var(--fs-base); line-height: 1.3; }
 .more-res { margin-top: 4px; }
 .more-res > .resources { margin-top: 4px; }
 .more-res > .resources .res:first-child { border-top: 1px solid var(--line); padding-top: 12px; }
-.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.notes li { display: flex; gap: 10px; color: var(--text-2); font-size: 0.94rem; line-height: 1.55; }
-.notes .i { width: 16px; height: 16px; margin-top: 3px; color: var(--faint); }
+/* Short facts, one per row with a line between, like the resources beside them. */
+.notes { list-style: none; margin: 0; padding: 0; }
+.notes li { padding: 12px 0; border-top: 1px solid var(--line); color: var(--text-2); font-size: 0.94rem; line-height: 1.55; }
+.notes li:first-child { border-top: 0; padding-top: 0; }
 details.more { margin-top: 8px; }
 details.more > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: var(--fs-md); font-weight: 500; padding: 6px 0; list-style: none; }
 details.more > summary::-webkit-details-marker { display: none; }
@@ -538,6 +542,8 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 .cmp-v .lvl { color: var(--ink); }
 .cmp-v .legend { margin-top: 10px; }
 .cmp-v .legend li { font-size: var(--fs-sm); padding: 7px 0; }
+/* The certification a domain list belongs to, needed only when the columns stack on a phone. */
+.cmp-v .cmp-of { display: none; }
 .cmp-actions .cmp-v { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .cmp-actions .link { font-size: var(--fs-md); }
 
@@ -763,7 +769,10 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
   .cmp-cert .long { display: none; }
   .cmp-cert .short { display: inline; }
   .cmp-cert small { font-size: var(--fs-xs); }
-  .cmp-domains .legend { display: none; }
+  /* Domain names need the width: each certification's bar and legend take the whole row, under its short name. */
+  .cmp-domains .cmp-v { grid-column: 1 / -1; }
+  .cmp-domains .cmp-v + .cmp-v { margin-top: 18px; }
+  .cmp-domains .cmp-of { display: block; margin-bottom: 8px; color: var(--ink); font-size: var(--fs-sm); font-weight: 500; }
   .cmp-actions .cmp-v { flex-direction: column; align-items: stretch; }
   .timeline li { grid-template-columns: 1fr; }
   /* Keep practice within reach after the main certification actions scroll away. */
@@ -853,9 +862,8 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 .c-warn .i { flex: none; width: 15px; height: 15px; margin-top: 2px; }
 .c-links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 0 -8px 0 0; }
 /* 44px tall to tap, drawn compact. */
-.c-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 8px; color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.c-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .c-links a:hover { color: var(--ink); text-decoration: underline; }
-.c-links .i { width: 14px; height: 14px; }
 
 .msg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 10px; color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; }
 .msg-note { display: inline-flex; align-items: flex-start; gap: 6px; }
@@ -883,8 +891,7 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 .c-step .c-meta { grid-area: auto; margin: 0; }
 .c-step-note { font-size: var(--fs-md); line-height: 1.45; }
 .c-weeks { align-self: center; color: var(--text-2); font-size: var(--fs-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.c-road-total { display: flex; align-items: center; gap: 7px; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-sm); }
-.c-road-total .i { width: 15px; height: 15px; }
+.c-road-total { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-sm); }
 
 .c-compare table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--fs-md); line-height: 1.4; }
 .c-compare th, .c-compare td { padding: 7px 8px 7px 0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
@@ -898,9 +905,8 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 .c-compare tbody tr { border-top: 1px solid var(--line); }
 .c-compare .lvl { white-space: normal; }
 .c-none { color: var(--faint); }
-.c-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -6px; color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; }
+.c-more { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -6px; color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; text-decoration: none; }
 .c-more:hover { color: var(--ink); text-decoration: underline; }
-.c-more .i { width: 14px; height: 14px; }
 
 /* Suggested replies: tap to send. */
 .c-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

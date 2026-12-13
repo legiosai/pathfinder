@@ -64,6 +64,13 @@ export function mockPicks(message: string, catalog: CompiledCatalog, lang: Lang)
   }));
 }
 
+// What each roadmap step gives, in a few words as the model is asked to write them. The step's
+// number already shows beside it, so the note never repeats it.
+const STEP_NOTES: Record<Lang, string[]> = {
+  en: ['The basics the rest builds on', 'The core skills of the role', 'Depth in one area'],
+  es: ['La base para lo demás', 'Lo central del rol', 'Profundidad en un área'],
+};
+
 export function planMock(request: ChatRequest, catalog: CompiledCatalog): MockPlan {
   const last = request.messages[request.messages.length - 1].content.trim();
   const text = TEXT[request.lang];
@@ -87,7 +94,7 @@ export function planMock(request: ChatRequest, catalog: CompiledCatalog): MockPl
         chunks: text.reply,
         picks,
         extras: {
-          roadmap: { hours_per_week: 5, steps: ids.map((id, i) => ({ id, weeks: 3 + i, note: request.lang === 'es' ? `Paso ${i + 1}` : `Step ${i + 1}` })) },
+          roadmap: { hours_per_week: 5, steps: ids.map((id, i) => ({ id, weeks: 3 + i, note: STEP_NOTES[request.lang][i] ?? '' })) },
           comparison: ids.slice(0, 2),
           profile: { role: 'mock', hours_per_week: 5 },
           replies: request.lang === 'es' ? ['¿Algo más barato?', 'Armame el camino'] : ['Anything cheaper?', 'Plan the path'],

@@ -196,8 +196,8 @@ export function mountChat({ data, helpers, onRefine }) {
       <p class="c-meta"><span>${esc(c.provider)} · ${esc(c.code)}</span>${lvl(c.level)}<span>${esc(fee(c))}</span>${flag(c)}</p>
       ${why ? `<p class="c-why">${esc(why)}</p>` : ''}
       ${p.warning ? `<p class="c-warn">${icon('triangle-alert')}<span><span class="sr">${esc(t('chat.warning'))}: </span>${esc(p.warning)}</span></p>` : ''}
-      <p class="c-links"><a href="${certHref(c)}">${icon('info')}${t('chat.details')}${name}</a>${
-        own && c.practice_questions ? `<a href="#practice?cert=${id}">${icon('dumbbell')}${t('chat.practice')}${name}</a>` : ''
+      <p class="c-links"><a href="${certHref(c)}">${t('chat.details')}${name}</a>${
+        own && c.practice_questions ? `<a href="#practice?cert=${id}">${t('chat.practice')}${name}</a>` : ''
       }</p>
     </li>`;
   }
@@ -217,7 +217,7 @@ export function mountChat({ data, helpers, onRefine }) {
         </li>`;
       })
       .join('');
-    const sum = total ? `<p class="c-road-total">${icon('calendar-clock')}<span>${esc(t('chat.roadTotal', { n: total }))}${hpw ? ` · ${esc(t('chat.perWeek', { h: hpw }))}` : ''}</span></p>` : '';
+    const sum = total ? `<p class="c-road-total">${esc(t('chat.roadTotal', { n: total }))}${hpw ? ` · ${esc(t('chat.perWeek', { h: hpw }))}` : ''}</p>` : '';
     return `<div class="c-road"><p class="c-block-title">${esc(t('chat.roadmap'))}</p><ol class="c-steps" aria-label="${esc(t('chat.roadmap'))}">${rows}</ol>${sum}</div>`;
   }
 
@@ -256,7 +256,7 @@ export function mountChat({ data, helpers, onRefine }) {
     const head = list.map((c) => `<th scope="col"><a href="${certHref(c)}">${badge(c, 28, { label: false })}<span>${esc(c.name)}</span></a></th>`).join('');
     const body = rows.map(([name, cell]) => `<tr><th scope="row">${esc(name)}</th>${list.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('');
     const ids = list.filter((c) => inApp.has(c.id)).map((c) => c.id);
-    const open = ids.length >= 2 ? `<a class="c-more" href="#compare?ids=${esc(ids.join(','))}">${icon('columns-3')}<span>${esc(t('chat.openCompare'))}</span></a>` : '';
+    const open = ids.length >= 2 ? `<a class="c-more" href="#compare?ids=${esc(ids.join(','))}">${esc(t('chat.openCompare'))}</a>` : '';
     return `<div class="c-compare" style="--n:${list.length}"><p class="c-block-title">${esc(t('chat.compare'))}</p><table><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>${open}</div>`;
   }
 
