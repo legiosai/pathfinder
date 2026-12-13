@@ -542,6 +542,8 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 .cmp-v .lvl { color: var(--ink); }
 .cmp-v .legend { margin-top: 10px; }
 .cmp-v .legend li { font-size: var(--fs-sm); padding: 7px 0; }
+/* The certification a domain list belongs to, needed only when the columns stack on a phone. */
+.cmp-v .cmp-of { display: none; }
 .cmp-actions .cmp-v { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .cmp-actions .link { font-size: var(--fs-md); }
 
@@ -767,7 +769,10 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
   .cmp-cert .long { display: none; }
   .cmp-cert .short { display: inline; }
   .cmp-cert small { font-size: var(--fs-xs); }
-  .cmp-domains .legend { display: none; }
+  /* Domain names need the width: each certification's bar and legend take the whole row, under its short name. */
+  .cmp-domains .cmp-v { grid-column: 1 / -1; }
+  .cmp-domains .cmp-v + .cmp-v { margin-top: 18px; }
+  .cmp-domains .cmp-of { display: block; margin-bottom: 8px; color: var(--ink); font-size: var(--fs-sm); font-weight: 500; }
   .cmp-actions .cmp-v { flex-direction: column; align-items: stretch; }
   .timeline li { grid-template-columns: 1fr; }
   /* Keep practice within reach after the main certification actions scroll away. */

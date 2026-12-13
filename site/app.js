@@ -803,7 +803,7 @@ function renderCompare() {
       ${row(t('stat.format'), (c) => text(LABELS[c.exam.style]))}
       ${row(t('stat.practice'), (c) => (c.practice_questions ? `<a href="#practice?cert=${esc(c.id)}">${esc(t('compare.practiceN', { n: c.practice_questions }))}</a>` : `<span class="muted">${esc(t('compare.noPractice'))}</span>`))}
       ${row(t('stat.registration'), (c) => text(LABELS[c.status]))}
-      ${row(t('stat.domains'), (c) => (c.domains.length ? dbar(c) + legend(c) : ''), 'cmp-domains')}
+      ${row(t('stat.domains'), (c) => `<small class="cmp-of">${esc(shortName(c))}</small>${c.domains.length ? dbar(c) + legend(c) : dash}`, 'cmp-domains')}
       ${row(t('stat.ai'), (c) => text(c.ai_policy))}
       <div class="cmp-r cmp-actions" role="row"><div class="cmp-label" role="rowheader"></div>${certs
         .map(
