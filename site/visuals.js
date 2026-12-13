@@ -1,14 +1,17 @@
 // Visual building blocks: generated certification badges and small SVG charts.
-// Logos come from Simple Icons (CC0) and are inlined in index.html as #b-* symbols.
+// Logos are inlined in index.html as #b-* symbols, from Simple Icons (CC0; the release of each is noted
+// there), except Microsoft's four squares, drawn as plain geometry. Each symbol's viewBox is cropped to its mark.
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
-// The mark each issuer gets on a generated badge: a Simple Icons `logo`, or `mono` text when there is none.
+// The mark each issuer gets on a generated badge: its `logo` symbol in one colour, or `mono` text when there is
+// no clean one. `scale` evens out the weight of solid or compact marks; `small` names a simpler cut for badges
+// under 64 px, `smallWidth` the width it may take there (Cisco's bars alone, as its wordmark would not read).
 export const PROVIDERS = {
   Anthropic: { logo: 'anthropic' },
-  AWS: { mono: 'aws' },
-  NVIDIA: { logo: 'nvidia' },
+  AWS: { logo: 'amazonwebservices' },
+  NVIDIA: { logo: 'nvidia', scale: 0.92 },
   Databricks: { logo: 'databricks' },
   GitHub: { logo: 'github' },
   'Google Cloud': { logo: 'googlecloud' },
@@ -16,15 +19,15 @@ export const PROVIDERS = {
   'Linux Foundation': { logo: 'linuxfoundation' },
   'Red Hat': { logo: 'redhat' },
   LangChain: { logo: 'langchain' },
-  Microsoft: { mono: 'MS' },
-  Oracle: { mono: 'ORA' },
+  Microsoft: { logo: 'microsoft', scale: 0.76 },
+  Oracle: { logo: 'oracle', scale: 0.86 },
   OffSec: { mono: 'OS' },
   GIAC: { mono: 'GIAC' },
   IAPP: { mono: 'IAPP' },
   'Cloud Security Alliance': { mono: 'CSA' },
   Securiti: { mono: 'S' },
   'TCM Security': { mono: 'TCM' },
-  Cisco: { mono: 'CSCO' },
+  Cisco: { logo: 'cisco', small: 'cisco-bridge', smallWidth: 70 },
   Snowflake: { mono: 'SNOW' },
   CompTIA: { mono: 'CT' },
   ISC2: { mono: 'ISC2' },
@@ -43,16 +46,26 @@ function initials(name) {
 }
 const providerOf = (name) => PROVIDERS[name] || { mono: initials(String(name || '')) };
 
-function markContent(p, { x, y, size }) {
-  if (p.logo) return `<use class="badge-mark" href="#b-${p.logo}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
+const r2 = (n) => Math.round(n * 100) / 100;
+
+/** The issuer's mark in the middle of the hexagon, higher when the code goes under it. A logo is fitted into one
+ *  box with its proportions kept; letters fill a square. */
+function markContent(p, big) {
+  if (p.logo) {
+    const id = big ? p.logo : p.small || p.logo;
+    const s = p.scale || 1;
+    const [w, h, cy] = big ? [50, 30, 45] : [p.smallWidth || 58, 40, 56];
+    return `<use class="badge-mark" href="#b-${id}" x="${r2(50 - (w * s) / 2)}" y="${r2(cy - (h * s) / 2)}" width="${r2(w * s)}" height="${r2(h * s)}"/>`;
+  }
+  const { x, y, size } = big ? { x: 31, y: 24, size: 38 } : { x: 25, y: 31, size: 50 };
   const fs = size * (p.mono.length <= 1 ? 0.8 : p.mono.length <= 2 ? 0.62 : p.mono.length === 3 ? 0.5 : p.mono.length === 4 ? 0.4 : 0.33);
   return `<text class="badge-mark" x="${x + size / 2}" y="${y + size / 2}" dy="0.35em" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="600" font-size="${fs.toFixed(1)}">${esc(p.mono)}</text>`;
 }
 
 /** The issuer's official badge when the catalog has one, otherwise a generated one in the site's greys: a hexagon in
- *  the strong line around the issuer's mark in the ink. From 64 px up the exam code sits under the mark in grey; below
- *  that it would be a few pixels tall, so a small badge shows the mark alone, larger (rows print the code beside it).
- *  Official images load lazily; pass `eager` for the few that are visible as the page opens. */
+ *  the strong line around the issuer's logo (or letters) in the ink. From 64 px up the exam code sits under the mark
+ *  in grey; below that it would be a few pixels tall, so a small badge shows the mark alone, larger (rows print the
+ *  code beside it). Official images load lazily; pass `eager` for the few that are visible as the page opens. */
 export function badge(cert, size = 64, { label = true, eager = false } = {}) {
   if (cert.badge && cert.badge.src) {
     const alt = label ? `${esc(cert.provider)} ${esc(cert.code)} badge` : '';
@@ -64,7 +77,7 @@ export function badge(cert, size = 64, { label = true, eager = false } = {}) {
   const fit = code.length > 12 ? ' textLength="70" lengthAdjust="spacingAndGlyphs"' : '';
   return `<svg class="badge" width="${size}" height="${(size * 112) / 100}" viewBox="0 0 100 112" ${label ? `role="img" aria-label="${esc(cert.provider)} ${esc(cert.code)} badge"` : 'aria-hidden="true"'}>
     <path class="badge-line" d="M50 4 93 29v54L50 108 7 83V29z" vector-effect="non-scaling-stroke" stroke-width="${Math.max(1.25, size / 90).toFixed(2)}"/>
-    ${big ? markContent(p, { x: 31, y: 24, size: 38 }) : markContent(p, { x: 25, y: 31, size: 50 })}
+    ${markContent(p, big)}
     ${big ? `<text class="badge-code" x="50" y="80" text-anchor="middle" font-size="9.5"${fit}>${esc(code)}</text>` : ''}
   </svg>`;
 }

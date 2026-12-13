@@ -1,7 +1,7 @@
 Third-party code bundled with pathfinder
 
 - vendor/fuse.js: Fuse.js 7.5.0 basic build (Apache-2.0)
-- Icons in index.html: Lucide 1.59.0 (ISC) and Simple Icons 16.35.0 (CC0-1.0). Brand logos are trademarks of their owners and are used only to identify each certification's issuer.
+- Icons in index.html: Lucide 1.59.0 (ISC) and Simple Icons (CC0-1.0): 16.35.0, Cisco from 16.41.0, Amazon Web Services from 14.15.0 and Oracle from 13.21.0 (the last releases that carried them). Microsoft's four squares are drawn as plain geometry. Brand logos are trademarks of their owners and are used only to identify each certification's issuer.
 
 == Fuse.js license ==
                                  Apache License
