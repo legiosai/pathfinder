@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { bundle, loadCatalog, validate } from '../scripts/catalog.mjs';
-import { LANGS, TEXT_KEYS, TITLE_MAX, certPage, certPath, differences, fullName, indexPage, pathIndexPage, pathPage, pathPath, related, robots, shortName, sitemap, symbolsFrom, vsPage, vsPath } from '../scripts/pages.mjs';
+import { LANGS, TEXT_KEYS, TITLE_MAX, certPage, certPath, differences, fullName, indexPage, llms, pathIndexPage, pathPage, pathPath, related, robots, shortName, sitemap, symbolsFrom, vsPage, vsPath } from '../scripts/pages.mjs';
 import { STR } from '../site/i18n.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -102,11 +102,14 @@ test('the index, sitemap and robots.txt list every page', () => {
   for (const p of catalog.paths) assert.ok(index.includes(`href="../p/${p.id}/"`), p.id);
   const xml = sitemap({ catalog, site, comparisons });
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, LANGS.length * (2 + catalog.certifications.length + comparisons.length + 1 + catalog.paths.length));
+  assert.equal(locs.length, 1 + LANGS.length * (1 + catalog.certifications.length + comparisons.length + 1 + catalog.paths.length));
   for (const c of catalog.certifications) for (const lang of LANGS) assert.ok(locs.includes(site + certPath(c.id, lang)), `${c.id} ${lang}`);
   for (const [a, b] of comparisons) for (const lang of LANGS) assert.ok(locs.includes(site + vsPath(a, b, lang)), `${a} vs ${b} ${lang}`);
   for (const p of catalog.paths) for (const lang of LANGS) assert.ok(locs.includes(site + pathPath(p.id, lang)), `${p.id} ${lang}`);
-  assert.ok(locs.includes(`${site}?lang=es`), 'the app in Spanish');
+  // The app is one address for both languages: ?lang=es is not a page of its own.
+  assert.ok(locs.includes(site), 'the app');
+  assert.ok(!locs.some((u) => u.includes('?')), 'no address with a query string');
+  assert.doesNotMatch(xml, /lang=es/);
   // Each comparison is as fresh as the newer of its two certifications.
   const [a, b] = comparisons[0];
   const newest = [byId.get(a).checked_on, byId.get(b).checked_on].sort().at(-1);
@@ -114,6 +117,27 @@ test('the index, sitemap and robots.txt list every page', () => {
   assert.equal(new Set(locs).size, locs.length);
   assert.ok(locs.every((u) => u.startsWith(site)));
   assert.match(robots({ site }), /^Sitemap: https:\/\/example\.test\/sub\/sitemap\.xml$/m);
+  assert.match(robots({ site }), /^User-agent: \*\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: \/$/m);
+});
+
+test('llms.txt describes the site with counts and links from the catalog', () => {
+  const text = llms({ catalog, site, comparisons, description: 'Compare A &amp; B.' });
+  assert.match(text, /^# pathfinder\n\n> Compare A & B\.\n\n/);
+  for (const heading of ['When to use it', 'How the URLs are built', 'Main pages', 'Certifications', 'Comparisons', 'Study paths']) assert.ok(text.includes(`\n## ${heading}\n\n`), heading);
+  const issuers = new Set(catalog.certifications.map((c) => c.provider)).size;
+  assert.ok(text.includes(`${catalog.certifications.length} certifications from ${issuers} issuers`));
+  assert.ok(text.includes(`only for the ${comparisons.length} pairs listed below`));
+  assert.ok(text.includes(`${site}c/<id>/ in English and ${site}es/c/<id>/ in Spanish`));
+  assert.ok(text.includes(`${site}c/vs/<a>-vs-<b>/ and ${site}es/c/vs/<a>-vs-<b>/`));
+  for (const c of catalog.certifications) assert.ok(text.includes(`](${site}${certPath(c.id)}): ${c.category} · ${c.code}`), c.id);
+  for (const [a, b] of comparisons) assert.ok(text.includes(`](${site}${vsPath(a, b)})`), `${a} vs ${b}`);
+  for (const p of catalog.paths) assert.ok(text.includes(`- [${p.title.en}](${site}${pathPath(p.id)}): ${p.summary.en}`), p.id);
+  // Every link is an absolute address, on the site or in its repository.
+  const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(links.length > catalog.certifications.length);
+  assert.ok(links.every((u) => u.startsWith(site) || u.startsWith('https://github.com/legiosai/pathfinder')));
+  assert.doesNotMatch(text, /undefined|NaN|\[object Object\]|null/);
+  assert.ok(text.endsWith('\n') && !text.endsWith('\n\n'));
 });
 
 test('every interface string exists in English and Spanish', () => {

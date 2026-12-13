@@ -58,7 +58,31 @@ test('index.html announces the module graph and the catalog the way the app asks
   assert.match(app, new RegExp(`fetch\\('catalog\\.json\\?v=${v}'\\)`));
   assert.match(await read('chat.js'), new RegExp(`import\\('\\./lib/intent\\.js\\?v=${v}'\\)`));
   assert.ok(!html.includes('pathfinder.legios.com.ar'), 'SITE_URL replaces the default address');
-  assert.match(html, /hreflang="es" href="https:\/\/example\.test\/\?lang=es"/);
+});
+
+test('the home is one page to a crawler', async () => {
+  const html = await read('index.html');
+  // The app has one address for both languages, so ?lang=es is neither canonical nor an alternate.
+  assert.equal(html.match(/<link rel="canonical" href="([^"]+)">/)?.[1], 'https://example.test/');
+  assert.doesNotMatch(html, /hreflang="es"/);
+  assert.match(html, /hreflang="x-default" href="https:\/\/example\.test\/"/);
+  // Only the home's title is an h1 in the source; the other views' titles are h2.
+  assert.equal(html.match(/<h1[\s>]/g).length, 1);
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(data['@type'], 'WebSite');
+  assert.equal(data.publisher['@id'], 'https://legios.com.ar/#organization');
+});
+
+test('robots.txt and llms.txt are written for the site address', async () => {
+  const robots = await read('robots.txt');
+  assert.match(robots, /^Content-Signal: search=yes, ai-input=yes, ai-train=yes$/m);
+  assert.match(robots, /^Sitemap: https:\/\/example\.test\/sitemap\.xml$/m);
+  const llms = await read('llms.txt');
+  // It opens with the home's own description.
+  const description = (await read('index.html')).match(/<meta name="description" content="([^"]*)">/)[1].replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITY[m]);
+  assert.ok(llms.startsWith(`# pathfinder\n\n> ${description}\n`));
+  assert.ok(llms.includes('](https://example.test/c/aws-saa/)'));
+  assert.ok(!llms.includes('pathfinder.legios.com.ar'), 'SITE_URL replaces the default address');
 });
 
 test('every indexable page has a short title and structured data that parses', async () => {

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare IT certifications · pathfinder</title>
 <meta name="description" content="Compare IT certifications from AWS, Microsoft, Google Cloud, CompTIA, ISC2 and more: exam prices, formats, domains, study resources and practice questions. Free and open source.">
+<link rel="canonical" href="https://pathfinder.legios.com.ar/">
 <link rel="alternate" hreflang="en" href="https://pathfinder.legios.com.ar/">
-<link rel="alternate" hreflang="es" href="https://pathfinder.legios.com.ar/?lang=es">
 <link rel="alternate" hreflang="x-default" href="https://pathfinder.legios.com.ar/">
-<!-- ?lang=es is the Spanish alternate: it gets its own canonical address and description. -->
-<script>(() => { const es = new URLSearchParams(location.search).get("lang") === "es"; document.head.append(Object.assign(document.createElement("link"), { rel: "canonical", href: "https://pathfinder.legios.com.ar/" + (es ? "?lang=es" : "") })); if (es) document.querySelector('meta[name="description"]').content = "Compará certificaciones de IT de AWS, Microsoft, Google Cloud, CompTIA, ISC2 y más: precios, formatos, dominios, materiales de estudio y preguntas de práctica. Gratis y de código abierto."; })();</script>
+<!-- The app has one address for both languages. ?lang=es opens it in Spanish, with its description, and is not a page of its own. -->
+<script>if (new URLSearchParams(location.search).get("lang") === "es") document.querySelector('meta[name="description"]').content = "Compará certificaciones de IT de AWS, Microsoft, Google Cloud, CompTIA, ISC2 y más: precios, formatos, dominios, materiales de estudio y preguntas de práctica. Gratis y de código abierto.";</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="pathfinder">
 <meta property="og:locale" content="en_US">
@@ -31,7 +31,7 @@
 <script>try { const t = JSON.parse(localStorage.getItem("pathfinder:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#ffffff"; } catch {}</script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; if (/(^|\.)pathfinder\.legios\.com\.ar$|\.vercel\.app$/.test(location.hostname)) { const s = document.createElement("script"); s.defer = true; s.src = "/_vercel/insights/script.js"; s.dataset.disableAutoTrack = "1"; document.head.append(s); }</script>
 <script type="module" src="app.js"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"pathfinder","url":"https://pathfinder.legios.com.ar/","description":"Compare IT certifications by exam price, format and domains. Find study resources and practice questions. Free and open source.","inLanguage":["en","es"],"isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"pathfinder","url":"https://pathfinder.legios.com.ar/","description":"Compare IT certifications by exam price, format and domains. Find study resources and practice questions. Free and open source.","inLanguage":["en","es"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","@id":"https://legios.com.ar/#organization","name":"Legios","url":"https://legios.com.ar/","sameAs":["https://github.com/legiosai"]}}</script>
 </head>
 <body>
 <script>
@@ -229,7 +229,7 @@
   <section id="view-ask" class="view" hidden>
     <div class="ask-wrap">
       <div class="page-head ask-head">
-        <h1 id="chat-title" data-i18n="chat.title">Ask for a recommendation</h1>
+        <h2 id="chat-title" aria-level="1" data-i18n="chat.title">Ask for a recommendation</h2>
         <button type="button" class="chat-new" id="chat-new" hidden><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="chat.new">New chat</span></button>
       </div>
       <!-- The chat: filled by chat.js, styled in the "chat" block of styles.css -->
@@ -253,7 +253,7 @@
   <section id="view-paths" class="view" aria-labelledby="paths-title" hidden>
     <div class="page-head paths-head">
       <div>
-        <h1 id="paths-title" data-i18n="paths.title">Where to start</h1>
+        <h2 id="paths-title" aria-level="1" data-i18n="paths.title">Where to start</h2>
         <p class="hint" data-i18n="paths.lede">Certification paths by goal.</p>
       </div>
     </div>
@@ -263,7 +263,7 @@
 
   <section id="view-compare" class="view" hidden>
     <div class="page-head">
-      <h1 data-i18n="compare.title">Compare</h1>
+      <h2 aria-level="1" data-i18n="compare.title">Compare</h2>
     </div>
     <div id="compare-body"></div>
   </section>
@@ -274,7 +274,7 @@
 
   <section id="view-about" class="view" hidden>
     <div class="page-head">
-      <h1 data-i18n="about.title">About</h1>
+      <h2 aria-level="1" data-i18n="about.title">About</h2>
     </div>
     <div class="about-grid">
       <article class="about-card">
