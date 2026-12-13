@@ -68,6 +68,9 @@ test('the home is one page to a crawler', async () => {
   assert.match(html, /hreflang="x-default" href="https:\/\/example\.test\/"/);
   // Only the home's title is an h1 in the source; the other views' titles are h2.
   assert.equal(html.match(/<h1[\s>]/g).length, 1);
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(data['@type'], 'WebSite');
+  assert.equal(data.publisher['@id'], 'https://legios.com.ar/#organization');
 });
 
 test('every indexable page has a short title and structured data that parses', async () => {
