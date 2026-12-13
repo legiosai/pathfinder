@@ -5,7 +5,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle, loadCatalog, validate } from './catalog.mjs';
-import { LANGS, certPage, certPath, indexPage, indexPath, notFoundPage, pathIndexPage, pathIndexPath, pathPage, pathPath, robots, sitemap, symbolsFrom, vsPage, vsPath } from './pages.mjs';
+import { LANGS, certPage, certPath, indexPage, indexPath, llms, notFoundPage, pathIndexPage, pathIndexPath, pathPage, pathPath, robots, sitemap, symbolsFrom, vsPage, vsPath } from './pages.mjs';
 import { CHAT_API, DEFAULT_CHAT_API, DEFAULT_SITE, SITE } from './site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -107,6 +107,10 @@ for (const [path, html] of pages) {
 await writeFile(join(dist, '404.html'), notFoundPage({ catalog, site: SITE, v }));
 await writeFile(join(dist, 'sitemap.xml'), sitemap({ catalog, site: SITE, comparisons }));
 await writeFile(join(dist, 'robots.txt'), robots({ site: SITE }));
+// llms.txt opens with the home's own description, so the two never drift apart.
+const description = (await readFile(join(dist, 'index.html'), 'utf8')).match(/<meta name="description" content="([^"]*)">/)?.[1];
+if (!description) throw new Error('build: index.html has no meta description for llms.txt');
+await writeFile(join(dist, 'llms.txt'), llms({ catalog, site: SITE, comparisons, description }));
 console.log(`${pages.length} static pages for ${SITE}`);
 
 /** Every module the entry point imports statically, directly or through others (not import() calls). */

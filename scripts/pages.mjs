@@ -1,6 +1,6 @@
 // Static pages for search engines and link previews: one per certification and language, a
 // certification index, comparisons of curated pairs (data/comparisons.json), the study paths
-// (data/paths.json), sitemap.xml and robots.txt. Everything on them comes from the catalog bundle;
+// (data/paths.json), sitemap.xml, robots.txt and llms.txt. Everything on them comes from the catalog bundle;
 // the app at the site root stays the place to practise and compare.
 import { t, label, dates } from '../site/i18n.js';
 import { badge, donut, domainColor } from '../site/visuals.js';
@@ -848,9 +848,67 @@ ${paths.map((p) => entry(pathsOf((l) => pathPath(p.id, l)), newest(p.steps.flatM
 `;
 }
 
-/** robots.txt. Crawlers only read it at the root of a host, which the site's own domain gives it. */
+/** robots.txt. Crawlers only read it at the root of a host, which the site's own domain gives it.
+ *  Content-Signal says what the pages may be used for: search, answers written by AI and training. */
 export const robots = ({ site }) => `User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: ${site}sitemap.xml
 `;
+
+const REPO = 'https://github.com/legiosai/pathfinder';
+/** llms.txt: what the site is and where its pages are, as Markdown for AI agents. `description` is
+ *  the home's meta description; the counts and the lists come from the catalog. */
+export function llms({ catalog, site, comparisons = [], description }) {
+  const all = catalog.certifications;
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const paths = catalog.paths || [];
+  const pairs = comparisons.filter((pair) => pair.every((id) => byId.has(id)));
+  const issuers = new Set(all.map((c) => c.provider)).size;
+  const practice = all.filter((c) => c.practice_questions).length;
+  // The order of the index: by category, then by name.
+  const cats = [...CATS, ...new Set(all.map((c) => c.category).filter((x) => !CATS.includes(x)))];
+  const listed = cats.flatMap((cat) => all.filter((c) => c.category === cat).sort((a, b) => fullName(a).localeCompare(fullName(b))));
+  // Square brackets in a name would end the link's text early.
+  const link = (title, url, note) => `- [${String(title).replace(/[[\]]/g, '\\$&')}](${url})${note ? `: ${note}` : ''}`;
+  const facts = (c) => [c.category, c.code, fee(c, 'en'), duration(c, 'en')].filter(Boolean).join(' · ');
+  const example = byId.has('aws-saa') ? 'aws-saa' : all[0].id;
+  // The description comes out of an HTML attribute, entities included.
+  const plain = (x) => x.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => Object.keys(ESC).find((k) => ESC[k] === m));
+  return `# pathfinder
+
+> ${plain(description)}
+
+pathfinder is a free, open source tool by Legios to choose and prepare for IT certifications. Its catalog has ${all.length} certifications from ${issuers} issuers. Each one has a page with what its issuer publishes (price, exam length, questions, passing score, validity and exam domains with their weights), study resources, the issuer pages those facts come from and the date they were checked. ${practice} certifications have original practice questions. The site is in English and Spanish; catalog details stay in English, as the issuers publish them. The source is on GitHub under the MIT license: ${REPO}
+
+## When to use it
+
+Use pathfinder when someone asks what an IT certification exam costs, how long it lasts, how many questions it has, what score passes it, how long it stays valid or which domains it covers; when they want two certifications compared on those facts; or when they want an order of certifications for a goal.
+
+${t('about.price', {}, 'en')} Comparison pages state the differences and give no verdict. The study paths are an order suggested by pathfinder, not an official path from any issuer. The practice questions are original, never real or recalled exam questions. Certification names and codes belong to their issuers; pathfinder is not affiliated with any of them.
+
+## How the URLs are built
+
+- A certification: ${site}${certPath('<id>')} in English and ${site}${certPath('<id>', 'es')} in Spanish, for example ${site}${certPath(example)}
+- A comparison of two certifications: ${site}${vsPath('<a>', '<b>')} and ${site}${vsPath('<a>', '<b>', 'es')}, only for the ${pairs.length} pairs listed below
+- A study path: ${site}${pathPath('<id>')} and ${site}${pathPath('<id>', 'es')}
+- These pages are plain HTML that reads without JavaScript, with schema.org data, and each one names its other language with hreflang
+- The home, ${site}, is the app and needs JavaScript. It has one address for both languages; ${site}?lang=es opens it in Spanish
+- Every page is in ${site}sitemap.xml
+
+## Main pages
+
+${[
+  link('pathfinder', site, 'the app, with search, filters, compare, practice and a chat that recommends certifications'),
+  link(t('foot.index', {}, 'en'), site + indexPath(), `the ${all.length} certifications by category`),
+  link(t('foot.index', {}, 'es'), site + indexPath('es'), 'the same index in Spanish'),
+  ...(paths.length ? [link(say('path.all', {}, 'en'), site + pathIndexPath(), `${paths.length} suggested orders of certifications by goal`), link(say('path.all', {}, 'es'), site + pathIndexPath('es'), 'the same paths in Spanish')] : []),
+  link('Source code and data', REPO),
+].join('\n')}
+
+## Certifications
+
+${listed.map((c) => link(fullName(c), site + certPath(c.id), facts(c))).join('\n')}
+${pairs.length ? `\n## Comparisons\n\n${pairs.map(([a, b]) => link(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`, site + vsPath(a, b))).join('\n')}\n` : ''}${paths.length ? `\n## Study paths\n\n${paths.map((p) => link(p.title.en, site + pathPath(p.id), p.summary.en)).join('\n')}\n` : ''}`;
+}

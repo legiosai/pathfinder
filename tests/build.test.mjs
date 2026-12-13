@@ -73,6 +73,18 @@ test('the home is one page to a crawler', async () => {
   assert.equal(data.publisher['@id'], 'https://legios.com.ar/#organization');
 });
 
+test('robots.txt and llms.txt are written for the site address', async () => {
+  const robots = await read('robots.txt');
+  assert.match(robots, /^Content-Signal: search=yes, ai-input=yes, ai-train=yes$/m);
+  assert.match(robots, /^Sitemap: https:\/\/example\.test\/sitemap\.xml$/m);
+  const llms = await read('llms.txt');
+  // It opens with the home's own description.
+  const description = (await read('index.html')).match(/<meta name="description" content="([^"]*)">/)[1].replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITY[m]);
+  assert.ok(llms.startsWith(`# pathfinder\n\n> ${description}\n`));
+  assert.ok(llms.includes('](https://example.test/c/aws-saa/)'));
+  assert.ok(!llms.includes('pathfinder.legios.com.ar'), 'SITE_URL replaces the default address');
+});
+
 test('every indexable page has a short title and structured data that parses', async () => {
   const files = (await htmlFiles()).filter((file) => file !== '404.html');
   assert.ok(files.length > 200);
