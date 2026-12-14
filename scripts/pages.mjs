@@ -5,6 +5,7 @@
 // and compare.
 import { t, label, dates } from '../site/i18n.js';
 import { badge, donut, domainColor } from '../site/visuals.js';
+import { FAQ } from './faq.mjs';
 
 export const LANGS = ['en', 'es'];
 const prefix = (lang) => (lang === 'en' ? '' : `${lang}/`);
@@ -111,6 +112,7 @@ const TEXT = {
     'path.indexDesc': ({ n }) => `${n} suggested orders of IT certifications by goal, from a first exam to senior roles, with the facts of each certification.`,
     'path.all': 'Study paths',
     'index.titleShort': 'IT certifications: prices and exam domains',
+    'faq.title': 'Frequently asked questions',
     'error.title': 'Page not found',
     'error.text': 'Check the address or browse the catalog to find a certification.',
     'cat.Networking': 'Networking',
@@ -175,6 +177,7 @@ const TEXT = {
     'path.indexDesc': ({ n }) => `${n} órdenes sugeridos de certificaciones de IT por objetivo, desde un primer examen hasta roles senior, con los datos de cada certificación.`,
     'path.all': 'Rutas de estudio',
     'index.titleShort': 'Certificaciones de IT: precios y dominios del examen',
+    'faq.title': 'Preguntas frecuentes',
     'error.title': 'Página no encontrada',
     'error.text': 'Revisá la dirección o buscá una certificación en el catálogo.',
     'cat.Networking': 'Redes',
@@ -230,6 +233,31 @@ function cut(text, max) {
   if (text.length <= max) return text;
   return `${text.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[,;:.]$/, '')}…`;
 }
+
+/** A page's questions and answers from scripts/faq.mjs in `lang`, with their {placeholders} filled
+ *  from `vars`; none for a page that has none. */
+export function faqFor(entry, lang, vars = {}) {
+  return (entry?.[lang] || []).map(({ q, a }) => ({
+    q,
+    a: a.replace(/\{(\w+)\}/g, (m, k) => {
+      if (!(k in vars)) throw new Error(`pages: no value for ${m} in a question's answer`);
+      return String(vars[k]);
+    }),
+  }));
+}
+/** The questions as plain rows, the question over its answer, in a section that #faq points to. */
+const faqHtml = (items, lang) =>
+  items.length
+    ? `<section class="panel" id="faq"><h2>${esc(say('faq.title', {}, lang))}</h2><ul class="notes faq">${items.map(({ q, a }) => `<li><h3>${esc(q)}</h3><p>${esc(a)}</p></li>`).join('')}</ul></section>`
+    : '';
+/** The same questions for structured data, with the same text as the page shows. */
+const faqData = (items, url, lang) => ({
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  url,
+  inLanguage: lang,
+  mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
 
 /** Other certifications worth a look: same category first, then the most shared skills, then the same issuer. */
 export function related(cert, all, n = 6) {
@@ -514,6 +542,7 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
         })
         .join('')}</ul></section>`
     : '';
+  const faq = faqFor(FAQ.cert[c.id], lang);
   const inPaths = (catalog.paths || []).flatMap((p) => {
     const i = p.steps.findIndex((s) => s.certs.includes(c.id));
     return i < 0 ? [] : [{ p, n: i + 1 }];
@@ -546,6 +575,7 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
     ${stat(t('stat.format', {}, lang), taxonomyLabel(tx, 'styles', c.exam.style, lang))}
     ${stat(t('stat.registration', {}, lang), taxonomyLabel(tx, 'statuses', c.status, lang))}
   </div>
+  ${faqHtml(faq, lang)}
   <div class="cols cert-cols"><div>${left}</div><div class="col-side">${right}</div>${tail}</div>
   ${similar.length ? `<section class="panel"><h2>${t('page.related', {}, lang)}</h2><ul class="idx">${similar.map((x) => indexRow(x, lang, `../${x.id}/`)).join('')}</ul></section>` : ''}
   ${pairsHtml}
@@ -578,6 +608,7 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
           { '@type': 'ListItem', position: 3, name: c.name, item: site + path },
         ],
       },
+      ...(faq.length ? [faqData(faq, site + path, lang)] : []),
     ],
   };
   return layout({
@@ -731,6 +762,7 @@ export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
         ${row(t('stat.domains', {}, lang), (c) => (c.domains.length ? `<ol>${c.domains.map((d) => `<li>${esc(d.name)} <b>${d.weight}%</b></li>`).join('')}</ol>` : ''))}
       </tbody>
     </table>`;
+  const faq = faqFor(FAQ.vs[`${a.id}-vs-${b.id}`], lang);
   const sources = both.map((c) => {
     const s = catalog.sources[c.sources[0]];
     return `<p class="hint">${s ? ext(s.url, esc(s.title)) : esc(fullName(c))} · ${esc(t('cert.checked', { d: day(c.checked_on, lang) }, lang))}</p>`;
@@ -743,6 +775,7 @@ export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
   </div>
   <section class="panel"><h2>${esc(say('vs.table', {}, lang))}</h2><div class="vs-scroll">${table}</div></section>
   <section class="panel"><h2>${esc(say('vs.diff', {}, lang))}</h2><ul class="notes">${differences(a, b, catalog, lang).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
+  ${faqHtml(faq, lang)}
   <section class="panel"><h2>${t('cert.sources', {}, lang)}</h2>${sources.join('')}${lang === 'en' ? '' : `<p class="hint">${esc(t('about.langNote', {}, lang))}</p>`}</section>`;
   const jsonld = {
     '@context': 'https://schema.org',
@@ -762,6 +795,7 @@ export function vsPage({ pair: [a, b], catalog, lang, site, v, symbols }) {
           { '@type': 'ListItem', position: 3, name: `${sa} vs ${sb}`, item: site + path },
         ],
       },
+      ...(faq.length ? [faqData(faq, site + path, lang)] : []),
     ],
   };
   return layout({ lang, path, title, description, alternates: Object.fromEntries(LANGS.map((l) => [l, vsPath(a.id, b.id, l)])), image: 'og/home.jpg', jsonld, body, site, v, symbols });
@@ -865,6 +899,7 @@ export function indexPage({ catalog, lang, site, v, symbols, comparisons = [] })
   const pairs = comparisons.filter((pair) => pair.every((id) => byId.has(id)));
   const paths = catalog.paths || [];
   const description = t('page.indexDesc', { n: all.length, p: providers }, lang);
+  const faq = faqFor(FAQ.index, lang, { certs: all.length, issuers: providers });
   const body = `  <div class="page-head"><h1>${t('cert.back', {}, lang)}</h1></div>
   <p class="page-lede">${esc(description)} ${esc(t('about.price', {}, lang))}</p>
   ${cats
@@ -875,9 +910,9 @@ export function indexPage({ catalog, lang, site, v, symbols, comparisons = [] })
     })
     .join('\n  ')}
   ${paths.length ? `<section class="panel"><h2>${esc(say('path.all', {}, lang))}</h2><ul class="idx">${paths.map((p) => `<li><a href="${esc(`../${pathPath(p.id)}`)}">${esc(p.title[lang])}</a><small>${esc(p.summary[lang])}</small></li>`).join('')}</ul></section>` : ''}
-  ${pairs.length ? `<section class="panel"><h2>${esc(say('vs.all', {}, lang))}</h2><ul class="idx">${pairs.map(([a, b]) => `<li><a href="vs/${a}-vs-${b}/">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a></li>`).join('')}</ul></section>` : ''}`;
-  const jsonld = {
-    '@context': 'https://schema.org',
+  ${pairs.length ? `<section class="panel"><h2>${esc(say('vs.all', {}, lang))}</h2><ul class="idx">${pairs.map(([a, b]) => `<li><a href="vs/${a}-vs-${b}/">${esc(`${shortName(byId.get(a))} vs ${shortName(byId.get(b))}`)}</a></li>`).join('')}</ul></section>` : ''}
+  ${faqHtml(faq, lang)}`;
+  const collection = {
     '@type': 'CollectionPage',
     name: t('page.indexTitle', {}, lang),
     url: site + path,
@@ -888,6 +923,7 @@ export function indexPage({ catalog, lang, site, v, symbols, comparisons = [] })
       itemListElement: all.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: site + certPath(c.id, lang), name: c.name })),
     },
   };
+  const jsonld = { '@context': 'https://schema.org', '@graph': [collection, ...(faq.length ? [faqData(faq, site + path, lang)] : [])] };
   return layout({ lang, path, title, description, alternates: Object.fromEntries(LANGS.map((l) => [l, indexPath(l)])), image: 'og/home.jpg', jsonld, body, site, v, symbols });
 }
 
