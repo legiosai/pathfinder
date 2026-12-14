@@ -53,6 +53,25 @@ const VIEWS = [
   // The chat page only: nothing is sent, so the test never reaches the chat's endpoint.
   ['ask', '#ask', `!document.querySelector('#view-ask').hidden && document.querySelectorAll('#chat-log > li').length > 0 && !!document.querySelector('#chat-input')`],
   ['home in Spanish', '?lang=es', `document.documentElement.lang === 'es' && document.querySelectorAll('#certs > *').length > 10`],
+  // The home in Spanish at its own address: in Spanish whatever the browser's language, with the
+  // catalog, the badges and the practice sets loaded from the site root.
+  ['Spanish home', 'es/', `document.documentElement.lang === 'es' && document.title === 'Compará certificaciones de IT · pathfinder'
+    && document.querySelectorAll('#certs > *').length > 10 && document.querySelector('#hero-badges img')?.naturalWidth > 0
+    && document.querySelector('#lang').getAttribute('href') === '../' && document.querySelector('.foot a[data-i18n="foot.index"]').pathname.endsWith('/es/c/')`],
+  ['certification in the Spanish home', 'es/#cert?id=aws-saa', `document.documentElement.lang === 'es' && !document.querySelector('#view-cert').hidden
+    && /Solutions Architect/.test(document.querySelector('#cert-body h1')?.textContent || '') && document.querySelector('#cert-body img.badge')?.naturalWidth > 0`],
+  ['practice in the Spanish home', 'es/#practice?cert=aws-clf-c02', `document.documentElement.lang === 'es' && !document.querySelector('#view-practice').hidden && !!document.querySelector('#practice-body button')`],
+  // A plain click on the switch changes the language in place, at either home, and its link follows.
+  ['language switch', 'es/#about', `(() => {
+    const link = document.querySelector('#lang');
+    if (document.querySelector('#view-about').hidden || document.querySelector('#loading')) return false;
+    link.click();
+    const english = document.documentElement.lang === 'en' && link.textContent === 'ES' && link.getAttribute('href') === '../es/'
+      && document.querySelector('#view-about h2').textContent === 'About' && location.pathname.endsWith('/es/') && location.hash === '#about';
+    link.click();
+    return english && document.documentElement.lang === 'es' && link.textContent === 'EN' && link.getAttribute('href') === '../'
+      && document.querySelector('#view-about h2').textContent === 'Acerca de';
+  })()`],
   ['certification page', 'c/aws-saa/', `!!document.querySelector('main h1') && document.querySelectorAll('.stat').length > 3`],
   ['certification page in Spanish', 'es/c/aws-saa/', `document.documentElement.lang === 'es' && !!document.querySelector('main h1')`],
   ['certification index', 'c/', `document.querySelectorAll('.idx li').length > 20`],

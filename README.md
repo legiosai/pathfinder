@@ -10,7 +10,7 @@ Find and compare IT certifications. Prepare with exam guides and practice questi
 - **Compare:** up to four side by side, with a shareable link.
 - **Practice:** original questions for some certifications (CompTIA Security+, ISC2 CC, AWS Cloud Practitioner, AWS AI Practitioner, AWS Solutions Architect Associate, Microsoft Azure Fundamentals, Microsoft Security Fundamentals and Claude Architect Foundations for now), picked by exam domain, in exam mode (a timer you can pause, results at the end) or study mode (the answer and its explanation after each question), with keyboard keys, marked questions, accuracy by domain next to the exam's passing score, review with explanations and a list of your mistakes. Questions you miss or mark come back in **Review**, spaced out further each time you get them right.
 - **Study backup** in About lets you move practice history and reviews between browsers. Backups also include any previously saved plans, completed sessions, topic ratings and reschedules.
-- **English and Spanish**, light and dark, installable and usable offline. When a new version is out, a notice offers to refresh instead of swapping files under an open page.
+- **English and Spanish**, light and dark, installable and usable offline. The home has an address in each language: the root follows your browser and the language you pick with the switch, and `es/` is always in Spanish. When a new version is out, a notice offers to refresh instead of swapping files under an open page.
 - **A page per certification** (`c/<id>/`, and `es/c/<id>/` in Spanish) with its facts as plain HTML, readable without JavaScript and by search engines, with links to practice and compare. It is also the certification's share link, with its own preview image. `c/` lists them all, and the build writes `sitemap.xml`, `robots.txt` and `llms.txt` (what the site is and where its pages are, for AI agents).
 - **Comparison pages** (`c/vs/<a>-vs-<b>/`) for pairs people often weigh against each other, listed in `data/comparisons.json`: a table of both certifications' facts, the differences in plain sentences built from the same data (no verdicts) and a link to compare in the app.
 - **Paths** shows the suggested certification orders in `data/paths.json` by goal. Each path also has a shareable page (`p/<id>/`, index at `p/`) linked from the certifications it mentions.
@@ -59,7 +59,7 @@ node scripts/chat-mock.mjs 8813                # then open http://127.0.0.1:8080
 
 `?chat=<url>` is remembered by that browser (`?chat=default` forgets it) and only accepts a loopback address, unless the page itself is served from loopback.
 
-The interface text lives in `site/i18n.js`. Catalog details stay in English, as the issuers publish them.
+The interface text lives in `site/i18n.js`. Catalog details stay in English, as the issuers publish them. `site/index.html` is the home in English; the build writes it again in Spanish at `es/` with those strings (`homePage` in `scripts/pages.mjs`), so search and answer engines have a Spanish page to read. `?lang=es` still opens the root in Spanish.
 
 ## Contribute
 

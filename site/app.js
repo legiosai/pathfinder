@@ -3,7 +3,7 @@ import { buildRun, emptyHistory, grade, isCorrect, minutesFor, mistakes, mistake
 import { INTERVALS, answer as answerReview, applyRun, daysUntil, loadReview, queue } from './lib/review.js';
 import { badge, donut, domainColor } from './visuals.js';
 import Fuse from './vendor/fuse.js';
-import { t, getLang, setLang, dates, label, hoursNote, lib, applyStatic } from './i18n.js';
+import { t, getLang, setLang, dates, label, hoursNote, lib, applyStatic, up } from './i18n.js';
 import { examText } from './lib/examtext.js';
 import { createSearch } from './lib/search.js';
 import { SORTS, activeFilters, emptyFilters, examInSpanish, examOnline, filterCerts, filtersFromParams, filtersToParams, sortCerts } from './lib/listing.js';
@@ -930,7 +930,12 @@ function bind() {
     setThemeButton();
   });
 
-  $('#lang').addEventListener('click', () => {
+  // The switch is a link to the home in the other language, for a crawler or a reader without
+  // JavaScript. A plain click changes the language in place, as it always did; a click that asks
+  // for a new tab or window gets the other address.
+  $('#lang').addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
     setLang(getLang() === 'es' ? 'en' : 'es');
     localize();
     renderRoute();
@@ -957,7 +962,7 @@ const stopPracticeTimer = () => {
 
 async function loadPractice(id) {
   if (!PRACTICE.has(id)) {
-    const res = await fetch(`practice/${id}.json`);
+    const res = await fetch(`${up}practice/${id}.json`);
     if (!res.ok) throw new Error(`practice ${res.status}`);
     PRACTICE.set(id, await res.json());
   }
@@ -1583,7 +1588,7 @@ function bindStudyBackup() {
 async function share(id) {
   const c = BY_ID.get(id);
   // The static page in the current language: c/<id>/ or es/c/<id>/.
-  const url = `${location.origin}${location.pathname.replace(/index\.html$/, '')}${getLang() === 'en' ? '' : `${getLang()}/`}c/${id}/`;
+  const url = new URL(`${up}${getLang() === 'en' ? '' : `${getLang()}/`}c/${id}/`, location.href).href;
   const button = $(`#cert-body [data-act="share"]`);
   if (navigator.share) {
     try {
@@ -1762,8 +1767,12 @@ function renderSiteText() {
   $('#hours-note').textContent = `${hoursNote(tx.hours_note)} ${t('about.ranges', { x: tx.levels.map((l) => `${label('levels', l).toLowerCase()} ${l.hours[0]}–${l.hours[1]} h`).join(', ') })}`;
   $('#data-note').textContent = t('about.dataNote', { n: all.length, p: providers, s: Object.keys(DATA.sources).length, r: Object.keys(DATA.reports).length, checked });
   $('#foot-data').textContent = t('foot.catalog', { d: fmt(DATA.generated_on) });
-  $('#lang').textContent = t('lang.switch');
-  $('#lang').setAttribute('aria-label', t('lang.aria'));
+  const other = getLang() === 'es' ? 'en' : 'es';
+  const link = $('#lang');
+  link.textContent = t('lang.switch');
+  link.setAttribute('aria-label', t('lang.aria'));
+  link.setAttribute('href', other === 'es' ? `${up}es/` : up || './');
+  link.hreflang = link.lang = other;
 }
 
 function localize() {
@@ -1782,7 +1791,7 @@ function localize() {
 async function init() {
   applyStatic();
   try {
-    const res = await fetch('catalog.json'); // the build adds ?v=<build>, like index.html's preload
+    const res = await fetch(`${up}catalog.json`); // the build adds ?v=<build>, like index.html's preload
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     DATA = await res.json();
   } catch (err) {
@@ -1790,6 +1799,8 @@ async function init() {
     return;
   }
   DATA.reports = Object.fromEntries(DATA.reports.map((r) => [r.id, r]));
+  // The catalog names its badge images from the site root.
+  if (up) for (const c of DATA.certifications) if (c.badge) c.badge.src = up + c.badge.src;
   BY_ID = new Map(DATA.certifications.map((c) => [c.id, c]));
   buildLabels();
   const all = DATA.certifications;
@@ -1853,7 +1864,7 @@ function registerWorker() {
   };
   const start = () =>
     sw
-      .register('sw.js')
+      .register(`${up}sw.js`)
       .then((reg) => {
         offer(reg.waiting);
         reg.addEventListener('updatefound', () => {

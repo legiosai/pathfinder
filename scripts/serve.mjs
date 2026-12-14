@@ -22,7 +22,8 @@ const TYPES = {
 };
 
 createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  const url = new URL(req.url, 'http://x');
+  const path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
   const file = join(dist, path.endsWith('/') ? `${path}index.html` : path);
   if (!file.startsWith(dist)) {
     res.writeHead(403).end();
@@ -31,7 +32,9 @@ createServer(async (req, res) => {
   try {
     const body = await readFile(file);
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }).end(body);
-  } catch {
+  } catch (err) {
+    // A folder asked for without its slash (/es): send it there, so the page's relative links work.
+    if (err.code === 'EISDIR') return res.writeHead(301, { location: `${url.pathname}/${url.search}` }).end();
     const body = await readFile(join(dist, '404.html')).catch(() => 'Not found');
     res.writeHead(404, { 'content-type': TYPES['.html'] }).end(body);
   }

@@ -7,8 +7,9 @@
 <meta name="description" content="Compare IT certifications from AWS, Microsoft, Google Cloud, CompTIA, ISC2 and more: exam prices, formats, domains, study resources and practice questions. Free and open source.">
 <link rel="canonical" href="https://pathfinder.legios.com.ar/">
 <link rel="alternate" hreflang="en" href="https://pathfinder.legios.com.ar/">
+<link rel="alternate" hreflang="es" href="https://pathfinder.legios.com.ar/es/">
 <link rel="alternate" hreflang="x-default" href="https://pathfinder.legios.com.ar/">
-<!-- The app has one address for both languages. ?lang=es opens it in Spanish, with its description, and is not a page of its own. -->
+<!-- The home in Spanish is es/: the build writes it from this file (homePage in scripts/pages.mjs), with the description below. ?lang=es still opens this address in Spanish, with that description, and is not a page of its own. -->
 <script>if (new URLSearchParams(location.search).get("lang") === "es") document.querySelector('meta[name="description"]').content = "Compará certificaciones de IT de AWS, Microsoft, Google Cloud, CompTIA, ISC2 y más: precios, formatos, dominios, materiales de estudio y preguntas de práctica. Gratis y de código abierto.";</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="pathfinder">
@@ -31,7 +32,7 @@
 <script>try { const t = JSON.parse(localStorage.getItem("pathfinder:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#ffffff"; } catch {}</script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; if (/(^|\.)pathfinder\.legios\.com\.ar$|\.vercel\.app$/.test(location.hostname)) { const s = document.createElement("script"); s.defer = true; s.src = "/_vercel/insights/script.js"; s.dataset.disableAutoTrack = "1"; document.head.append(s); }</script>
 <script type="module" src="app.js"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"pathfinder","url":"https://pathfinder.legios.com.ar/","description":"Compare IT certifications by exam price, format and domains. Find study resources and practice questions. Free and open source.","inLanguage":["en","es"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","@id":"https://legios.com.ar/#organization","name":"Legios","url":"https://legios.com.ar/","sameAs":["https://github.com/legiosai"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"pathfinder","url":"https://pathfinder.legios.com.ar/","description":"Compare IT certifications by exam price, format and domains. Find study resources and practice questions. Free and open source.","inLanguage":"en","isAccessibleForFree":true,"publisher":{"@type":"Organization","@id":"https://legios.com.ar/#organization","name":"Legios","url":"https://legios.com.ar/","sameAs":["https://github.com/legiosai"]}}</script>
 </head>
 <body>
 <script>
@@ -141,7 +142,7 @@
       <a href="#compare" data-route="compare" id="nav-compare" hidden><span data-i18n="nav.compare">Compare</span><b id="compare-count"></b></a>
       <a href="#about" data-route="about"><span class="long" data-i18n="nav.about">About</span><span class="short" data-i18n="nav.aboutShort">About</span></a>
     </nav>
-    <button type="button" class="lang" id="lang" aria-label="Ver en español">ES</button>
+    <a class="lang" id="lang" href="es/" hreflang="es" lang="es" aria-label="Ver en español">ES</a>
     <button type="button" class="theme" id="theme" aria-label="Switch theme"><svg class="i"><use href="#i-sun"/></svg></button>
   </div>
 </header>

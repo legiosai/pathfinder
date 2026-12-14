@@ -563,6 +563,8 @@ mark.es { padding: 0; background: none; color: var(--ok); font-weight: 500; }
 /* ---------- language and theme switches ---------- */
 .lang, .theme { display: inline-flex; align-items: center; width: auto; height: auto; min-height: 0; padding: 8px 0; border: 0; background: none; color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; line-height: 1; text-decoration: none; cursor: pointer; transition: color var(--t-fast); }
 .lang:hover, .theme:hover { background: none; color: var(--ink); }
+/* The app's switch is a link to the home in the other language. Its focus ring keeps the corners it had as a button. */
+#lang { border-radius: var(--r); }
 .lang + .theme { margin-left: -10px; }
 .theme .i { width: 16px; height: 16px; stroke-width: 1.7; }
 

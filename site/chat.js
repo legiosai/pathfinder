@@ -39,7 +39,7 @@ import {
 } from './lib/chat.js';
 import { json, readEvents } from './lib/sse.js';
 import { estimateHours, rank } from './lib/match.js';
-import { t, getLang, label, lib } from './i18n.js';
+import { t, getLang, label, lib, up } from './i18n.js';
 import { badge } from './visuals.js';
 
 // The build writes CHAT_API from scripts/site.mjs here.
@@ -132,10 +132,15 @@ export function mountChat({ data, helpers, onRefine }) {
   // newer one). The catalog is fetched again once per visit; what is still unknown is left out.
   let refreshed = null;
   const refreshCatalog = () =>
-    (refreshed ??= fetch('catalog.json', { cache: 'no-cache' })
+    (refreshed ??= fetch(`${up}catalog.json`, { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
       .then((fresh) => {
-        for (const c of fresh?.certifications || []) if (!byId.has(c.id)) byId.set(c.id, c);
+        for (const c of fresh?.certifications || []) {
+          if (byId.has(c.id)) continue;
+          // Like app.js: the catalog names its badge images from the site root.
+          if (up && c.badge) c.badge.src = up + c.badge.src;
+          byId.set(c.id, c);
+        }
       })
       .catch(() => {}));
   const has = (id) => byId.has(id);
@@ -181,7 +186,7 @@ export function mountChat({ data, helpers, onRefine }) {
   // ---------- rendering ----------
 
   // A certification only a newer catalog has links to its static page; the app can't open it yet.
-  const certHref = (c) => (inApp.has(c.id) ? `#cert?id=${esc(c.id)}` : `${getLang() === 'es' ? 'es/' : ''}c/${esc(c.id)}/`);
+  const certHref = (c) => (inApp.has(c.id) ? `#cert?id=${esc(c.id)}` : `${up}${getLang() === 'es' ? 'es/' : ''}c/${esc(c.id)}/`);
 
   function pickRow(p, local) {
     const c = byId.get(p.id);
