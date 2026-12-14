@@ -4,6 +4,7 @@ import { access, readFile } from 'node:fs/promises';
 import { bundle, loadCatalog, validate } from '../scripts/catalog.mjs';
 import { LANGS, TEXT_KEYS, TITLE_MAX, certPage, certPath, differences, fullName, homePage, homePath, indexPage, llms, pathIndexPage, pathPage, pathPath, related, robots, shortName, sitemap, symbolsFrom, vsPage, vsPath } from '../scripts/pages.mjs';
 import { DEFAULT_SITE } from '../scripts/site.mjs';
+import { FAQ } from '../scripts/faq.mjs';
 import { STR } from '../site/i18n.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -285,4 +286,76 @@ test('every certification has its share image', async () => {
     }
   }
   assert.deepEqual(missing, [], `no share image for ${missing.join(', ')}: run npm run og -- ${missing.join(' ')}`);
+});
+
+/** A page's questions as shown ([question, answer], entities decoded) and its FAQPage node. */
+function faqOf(html) {
+  const section = html.match(/<section class="panel" id="faq">([\s\S]*?)<\/section>/)?.[1];
+  const decode = (x) => x.replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITY[m]);
+  const shown = section ? [...section.matchAll(/<li><h3>(.*?)<\/h3><p>(.*?)<\/p><\/li>/g)].map(([, q, a]) => [decode(q), decode(a)]) : [];
+  const data = jsonLd(html);
+  return { shown, node: (data['@graph'] || [data]).find((n) => n['@type'] === 'FAQPage') };
+}
+
+test('the index, one certification and one comparison answer questions, with the same text on the page and in structured data', () => {
+  const pair = [byId.get('aws-saa'), byId.get('microsoft-az-104')];
+  const pages = [
+    ['index', FAQ.index, (lang) => indexPage({ ...common, lang }), (lang) => `${site}${lang === 'en' ? '' : 'es/'}c/`],
+    ['aws-aif-c01', FAQ.cert['aws-aif-c01'], (lang) => page('aws-aif-c01', lang), (lang) => site + certPath('aws-aif-c01', lang)],
+    ['aws-saa vs microsoft-az-104', FAQ.vs['aws-saa-vs-microsoft-az-104'], (lang) => vsPage({ ...common, lang, pair }), (lang) => site + vsPath('aws-saa', 'microsoft-az-104', lang)],
+  ];
+  for (const [label, entry, render, url] of pages) {
+    assert.equal(entry.en.length, entry.es.length, `${label}: as many questions in Spanish as in English`);
+    for (const lang of LANGS) {
+      const { shown, node } = faqOf(render(lang));
+      assert.equal(shown.length, entry[lang].length, `${label} ${lang}`);
+      assert.deepEqual(shown.map(([q]) => q), entry[lang].map((x) => x.q), `${label} ${lang}`);
+      assert.equal(node['@id'], `${url(lang)}#faq`, `${label} ${lang}`);
+      assert.equal(node.inLanguage, lang);
+      assert.deepEqual(
+        node.mainEntity.map((x) => [x['@type'], x.name, x.acceptedAnswer['@type'], x.acceptedAnswer.text]),
+        shown.map(([q, a]) => ['Question', q, 'Answer', a]),
+        `${label} ${lang}: structured data says what the page shows`,
+      );
+      for (const [, a] of shown) assert.doesNotMatch(a, /\{\w+\}/, `${label} ${lang}: a placeholder left in an answer`);
+    }
+  }
+  // Only those pages: the other certifications and comparisons have no questions.
+  const withFaq = allPages().filter(([, html]) => html.includes('id="faq"') || html.includes('FAQPage')).map(([label]) => label);
+  assert.deepEqual(withFaq.sort(), LANGS.flatMap((l) => [`index ${l}`, `aws-aif-c01 ${l}`, `aws-saa vs microsoft-az-104 ${l}`]).sort());
+});
+
+test('the answers quote the catalog as it is', () => {
+  const when = (c, lang) => new Date(`${c.checked_on}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const has = (text, parts, label) => {
+    for (const part of parts) assert.ok(text.includes(part), `${label}: "${part}" is not in the answer; update it in scripts/faq.mjs`);
+  };
+  const years = (c) => c.exam.validity.match(/^(\d+) years?/)[1];
+  // The certification page, against its own facts.
+  const aif = byId.get('aws-aif-c01');
+  const scored = aif.exam.questions.match(/\((\d+) scored\)/)[1];
+  const passing = aif.exam.passing.match(/^(\d+)/)[1];
+  has(FAQ.cert['aws-aif-c01'].en[0].a, [`US$${aif.fee.usd}`, `${aif.exam.question_count} questions, ${scored} of them scored`, `${aif.exam.minutes} minutes`, `at ${passing} on a scale of 100 to 1,000`, `valid for ${years(aif)} years`, when(aif, 'en')], 'aws-aif-c01 en');
+  has(FAQ.cert['aws-aif-c01'].es[0].a, [`US$${aif.fee.usd}`, `${aif.exam.question_count} preguntas, de las que puntúan ${scored}`, `${aif.exam.minutes} minutos`, `con ${passing} en una escala de 100 a 1.000`, `vigencia de ${years(aif)} años`, when(aif, 'es')], 'aws-aif-c01 es');
+  // The comparison: the same step of one path, each after the fundamentals of its own cloud, and their figures.
+  const [saa, az] = [byId.get('aws-saa'), byId.get('microsoft-az-104')];
+  const step = (p, id) => p.steps.findIndex((s) => s.certs.includes(id));
+  const both = catalog.paths.filter((p) => step(p, saa.id) >= 0 && step(p, az.id) >= 0);
+  assert.ok(both.length && both.every((p) => step(p, saa.id) === step(p, az.id)), 'SAA-C03 and AZ-104 are alternatives for the same step');
+  for (const [first, then] of [['aws-clf-c02', saa.id], ['microsoft-az-900', az.id]]) assert.ok(catalog.paths.some((p) => step(p, first) >= 0 && step(p, then) === step(p, first) + 1), `${then} after ${first}`);
+  assert.equal(saa.level, 'associate');
+  assert.equal(az.level, 'associate');
+  assert.equal(az.fee.usd, null);
+  has(az.fee.note, ['US price USD 165', 'USD 99 in Argentina'], 'the AZ-104 price note');
+  assert.equal(az.exam.validity, '1 year; renewable free online');
+  has(FAQ.vs['aws-saa-vs-microsoft-az-104'].en[0].a, [`US$${saa.fee.usd}`, `${saa.exam.question_count} questions in ${saa.exam.minutes} minutes`, `valid for ${years(saa)} years`, 'US$165', 'US$99', `lasts ${az.exam.minutes} minutes`], 'aws-saa vs microsoft-az-104 en');
+  has(FAQ.vs['aws-saa-vs-microsoft-az-104'].es[0].a, [`US$${saa.fee.usd}`, `${saa.exam.question_count} preguntas en ${saa.exam.minutes} minutos`, `vigencia de ${years(saa)} años`, 'US$165', 'US$99', `dura ${az.exam.minutes} minutos`], 'aws-saa vs microsoft-az-104 es');
+  // The index: the counts come from the catalog, and the practice answer names every set there is.
+  const n = catalog.certifications.length;
+  const issuers = new Set(catalog.certifications.map((c) => c.provider)).size;
+  const index = (lang) => indexPage({ ...common, lang });
+  assert.ok(faqOf(index('en')).shown.some(([, a]) => a.includes(`The catalog has ${n} certifications from ${issuers} issuers.`)));
+  assert.ok(faqOf(index('es')).shown.some(([, a]) => a.includes(`El catálogo tiene ${n} certificaciones de ${issuers} emisores.`)));
+  const practice = catalog.certifications.filter((c) => c.practice_questions).map((c) => c.id).sort();
+  assert.deepEqual(practice, ['aws-aif-c01', 'aws-clf-c02', 'aws-saa', 'claude-architect-foundations', 'comptia-security-plus', 'isc2-cc', 'microsoft-az-900', 'microsoft-sc-900'], 'the practice answer in scripts/faq.mjs names these eight certifications; update it');
 });
