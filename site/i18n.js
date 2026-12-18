@@ -218,6 +218,7 @@ const en = {
   'access.discounts': 'Discount',
   'access.retake': 'Retake',
   'access.accommodations': 'Accommodations',
+  'access.expired': 'Expired',
   'access.until': 'until {d}',
   'stat.price': 'Price',
   'stat.length': 'Exam length',
@@ -610,6 +611,7 @@ const es = {
   'access.discounts': 'Descuento',
   'access.retake': 'Si no aprobás',
   'access.accommodations': 'Adaptaciones',
+  'access.expired': 'Vencida',
   'access.until': 'hasta el {d}',
   'stat.price': 'Precio',
   'stat.length': 'Duración',
@@ -975,4 +977,22 @@ export function applyStatic(root = document) {
       el.setAttribute(attr.trim(), t(key.trim()));
     }
   }
+}
+
+export function fee(cert, lang) {
+  const usd = cert.fee.usd;
+  if (usd == null) return t('fee.varies', {}, lang);
+  if (usd === 0) return t('fee.free', {}, lang);
+  return `US$${usd % 1 ? usd.toFixed(2) : usd}`;
+}
+
+export function formatMinutes(m) {
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`;
+}
+
+export function duration(cert, lang, missing = '') {
+  const { minutes, style } = cert.exam;
+  if (minutes) return formatMinutes(minutes);
+  return style === 'practical' ? t('dur.practical', {}, lang) : missing;
 }
