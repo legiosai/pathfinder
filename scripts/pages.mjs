@@ -3,7 +3,7 @@
 // (data/paths.json), the home in Spanish, sitemap.xml, robots.txt and llms.txt. Everything on them
 // comes from the catalog bundle; the app, at the site root and at es/, stays the place to practise
 // and compare.
-import { t, label, dates } from '../site/i18n.js';
+import { t, label, dates, fee, duration, formatMinutes as len } from '../site/i18n.js';
 import { badge, donut, domainColor } from '../site/visuals.js';
 import { FAQ } from './faq.mjs';
 
@@ -197,14 +197,6 @@ function fit(candidates, max = TITLE_MAX) {
 }
 const OG_LOCALE = { en: 'en_US', es: 'es_AR' };
 
-const len = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
-function fee(c, lang) {
-  const usd = c.fee.usd;
-  if (usd == null) return t('fee.varies', {}, lang);
-  if (usd === 0) return t('fee.free', {}, lang);
-  return `US$${usd % 1 ? usd.toFixed(2) : usd}`;
-}
-const duration = (c, lang) => (c.exam.minutes ? len(c.exam.minutes) : c.exam.style === 'practical' ? t('dur.practical', {}, lang) : '');
 function day(s, lang) {
   const [y, m, d] = s.split('-').map(Number);
   return `${d} ${dates(lang).months[m - 1]} ${y}`;

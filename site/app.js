@@ -3,7 +3,8 @@ import { buildRun, emptyHistory, grade, isCorrect, minutesFor, mistakes, mistake
 import { INTERVALS, answer as answerReview, applyRun, daysUntil, loadReview, queue } from './lib/review.js';
 import { badge, donut, domainColor } from './visuals.js';
 import Fuse from './vendor/fuse.js';
-import { t, getLang, setLang, dates, label, hoursNote, lib, applyStatic, up } from './i18n.js';
+import { accessRowsFor, localDay } from './lib/access.js';
+import { fee as formatFee, duration as formatDuration, t, getLang, setLang, dates, label, hoursNote, lib, applyStatic, up } from './i18n.js';
 import { examText } from './lib/examtext.js';
 import { createSearch } from './lib/search.js';
 import { SORTS, activeFilters, emptyFilters, examInSpanish, examOnline, filterCerts, filtersFromParams, filtersToParams, sortCerts } from './lib/listing.js';
@@ -110,26 +111,11 @@ function day(s, { weekday = true, year = false } = {}) {
   return `${weekday ? `${D.days[d.getUTCDay()]} ` : ''}${d.getUTCDate()} ${D.months[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ''}`;
 }
 
-function len(m) {
-  if (m < 60) return `${m} min`;
-  return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`;
-}
-
-function fee(cert) {
-  const usd = cert.fee.usd;
-  if (usd == null) return t('fee.varies');
-  if (usd === 0) return t('fee.free');
-  return `US$${usd % 1 ? usd.toFixed(2) : usd}`;
-}
+const fee = (cert) => formatFee(cert, getLang());
+const duration = (cert) => formatDuration(cert, getLang(), '—');
 
 /** An exam or fee fact as the issuer writes it, in the interface language when its shape is known. */
 const ex = (text) => examText(text, getLang());
-
-function duration(cert) {
-  const m = cert.exam.minutes;
-  if (!m) return cert.exam.style === 'practical' ? t('dur.practical') : '—';
-  return len(m);
-}
 
 /** A certification you can't just sign up for says so, in the colour of a warning. */
 const FLAGGED = ['restricted', 'upcoming'];
@@ -631,14 +617,11 @@ function renderCert(id) {
     : '';
 
   // Free routes, discounts, retakes and accommodations, as the issuer publishes them.
-  const access = c.access || {};
-  const accessItem = (kind, x) =>
-    `<li><span class="tag${kind === 'free_routes' ? ' good' : ''}">${esc(t(`access.${kind}`))}</span> <span>${esc(x.text)}${x.until ? ` <span class="muted">(${esc(t('access.until', { d: when(x.until) }))})</span>` : ''}${x.url ? ` ${ext(x.url, `${icon('external-link')}<span class="sr">${esc(t('cert.issuer'))}</span>`, 'ext-ic')}` : ''}</span></li>`;
-  const accessRows = [
-    ...(access.free_routes || []).map((x) => accessItem('free_routes', x)),
-    ...(access.discounts || []).map((x) => accessItem('discounts', x)),
-    ...['retake', 'accommodations'].filter((k) => access[k]).map((k) => accessItem(k, { text: access[k] })),
-  ];
+  const accessRows = accessRowsFor(c.access, today).map(({ kind, offer: x, expired }) => {
+    const style = expired ? ' warn' : kind === 'free_routes' ? ' good' : '';
+    const status = expired ? `${t('access.expired')} · ` : '';
+    return `<li><span class="tag${style}">${esc(status + t(`access.${kind}`))}</span> <span>${esc(x.text)}${x.until ? ` <span class="muted">(${esc(t('access.until', { d: when(x.until) }))})</span>` : ''}${x.url ? ` ${ext(x.url, `${icon('external-link')}<span class="sr">${esc(t('cert.issuer'))}</span>`, 'ext-ic')}` : ''}</span></li>`;
+  });
   const accessHtml = accessRows.length ? `<section class="panel"><h2>${t('cert.access')}</h2><ul class="access">${accessRows.join('')}</ul></section>` : '';
 
   const left = [
@@ -1369,10 +1352,6 @@ function practiceResult(ctx) {
 }
 
 /** Local calendar day of a timestamp, as YYYY-MM-DD for day(). */
-const localDay = (ms) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 function practiceReviewTab(ctx) {
   const { id, set } = ctx;
