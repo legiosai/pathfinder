@@ -2644,5 +2644,101 @@
     "kind": "Issuer course page",
     "note": "Checked 2026-11-17: the page loads but renders only in a browser, so its contents could not be read directly. Linked as Oracle's free learning path for the 1Z0-1157-26 exam.",
     "checked_on": "2026-11-17"
+  },
+  {
+    "id": "M01",
+    "title": "MikroTik · Certified training programs and FAQ",
+    "url": "https://mikrotik.com/training/about",
+    "kind": "Issuer FAQ",
+    "note": "Read 2026-12-24. Ten certifications: MTCNA (basic); MTCRE, MTCWE, MTCTCE, MTCUME, MTCIPv6E, MTCSE, MTCSWE and MTCEWE (advanced, need the MTCNA certificate); MTCINE (extended, needs MTCRE). Each test has 25 single or multiple choice questions, 60 minutes and a 60% pass score. A training session has to take place before the test, and the trainer sets its price. 50–59% allows a second chance right away; below that, the course again and at least 30 days. Certificates last 3 years; renewals can be done online, new certificates in the classroom.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M02",
+    "title": "MikroTik · Test and training sessions (MTCNA example test, account needed)",
+    "url": "https://mikrotik.com/client/trainingSessions",
+    "kind": "Issuer page",
+    "note": "Checked 2026-12-24: the page asks for a free MikroTik account, so its contents were not read. The MTCNA outline points here for the example test.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M03",
+    "title": "MikroTik · MTCNA training outline (PDF)",
+    "url": "https://cdn.mikrotik.com/web-assets/training/course_outlines/MTCNA_course_outline.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited September 29, 2026. 3 days, nine modules; expects a good understanding of TCP/IP, subnetting and OSI layers 1 to 3.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M04",
+    "title": "MikroTik · MTCRE training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcre_outline_2019181161836.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited July 10, 2015. 2 days, four modules; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M05",
+    "title": "MikroTik · MTCWE training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcwe_outline_2019181161836.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited March 16, 2011. Wireless topics up to 802.11n; gives no course length; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M06",
+    "title": "MikroTik · MTCTCE training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtctce_outline_2020154113204.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited May 10, 2011. 2 days, six modules; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M07",
+    "title": "MikroTik · MTCUME training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcume_outline_2019181161836.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited May 10, 2011. 2 days, seven modules; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M08",
+    "title": "MikroTik · MTCIPv6E training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcipv6e_outline_2019181161836.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited August 26, 2016. 2 days, six modules; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M09",
+    "title": "MikroTik · MTCSE training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcse_outline_2019181161836.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited March 22, 2019. 2 days, six modules; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M10",
+    "title": "MikroTik · MTCSWE training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcswe_outline_202083141326.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited February 19, 2020. 3 days, eleven modules; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M11",
+    "title": "MikroTik · MTCEWE training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcewe_outline_202083141141.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited March 10, 2020. 3 days, nine modules; needs the MTCNA certificate.",
+    "checked_on": "2026-12-24"
+  },
+  {
+    "id": "M12",
+    "title": "MikroTik · MTCINE training outline (PDF)",
+    "url": "https://i.mt.lv/cdn/training_pdf/mtcine_outline_2020154114220.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-24. Last edited February 2, 2012. 2 days, three modules; needs the MTCNA and MTCRE certificates.",
+    "checked_on": "2026-12-24"
   }
 ]

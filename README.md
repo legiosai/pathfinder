@@ -21,7 +21,7 @@ No cookies and no personal data. The site counts visits with Vercel Web Analytic
 
 ## The catalog
 
-The catalog lists 94 certifications in AI engineering, ML foundations, AI security, cybersecurity, cloud platforms, DevOps and Kubernetes, Linux, networking, and data and analytics, from Anthropic, AWS, Microsoft, Google Cloud, NVIDIA, CompTIA, ISC2, ISACA, the Linux Foundation, Databricks, Snowflake, Cisco, GitHub and others.
+The catalog lists 104 certifications in AI engineering, ML foundations, AI security, cybersecurity, cloud platforms, DevOps and Kubernetes, Linux, networking, and data and analytics, from Anthropic, AWS, Microsoft, Google Cloud, NVIDIA, CompTIA, ISC2, ISACA, the Linux Foundation, Databricks, Snowflake, Cisco, MikroTik, GitHub and others.
 
 - `data/certifications/<id>.json`: one file per certification. Provider facts only (fee, format, domains, requirements), each with its sources and the date they were checked.
 - `data/practice/<id>.json`: original practice questions for a certification, in English and Spanish, under CC BY 4.0. They are never real or recalled exam questions.
@@ -31,7 +31,7 @@ The catalog lists 94 certifications in AI engineering, ML foundations, AI securi
 - `data/paths.json`: suggested study paths by goal, an editorial order rather than any issuer's official path.
 - `data/comparisons.json`: the pairs that get a comparison page. Both ids must exist in the catalog.
 
-Provider facts were checked in November 2026; exam domain weights for 75 of the 94 come from the issuers' own guides. Prices change and vary by country: confirm with the issuer before paying or booking. Certification names and codes belong to their issuers; pathfinder is not affiliated with any of them.
+Provider facts were checked between November and December 2026; exam domain weights for 75 of the 104 come from the issuers' own guides. Prices change and vary by country: confirm with the issuer before paying or booking. Certification names and codes belong to their issuers; pathfinder is not affiliated with any of them.
 
 ## Run it locally
 

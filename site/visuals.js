@@ -28,6 +28,7 @@ export const PROVIDERS = {
   Securiti: { mono: 'S' },
   'TCM Security': { mono: 'TCM' },
   Cisco: { logo: 'cisco', small: 'cisco-bridge', smallWidth: 70 },
+  MikroTik: { logo: 'mikrotik' },
   Snowflake: { mono: 'SNOW' },
   CompTIA: { mono: 'CT' },
   ISC2: { mono: 'ISC2' },

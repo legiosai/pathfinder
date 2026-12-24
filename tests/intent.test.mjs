@@ -235,6 +235,8 @@ test('certification codes from the catalog are recognized', () => {
   assert.equal(read('el 200-201', { certs }).profile.budget, null);
   assert.deepEqual(read('certificado de ciberseguridad de Google', { certs }).providers, ['Google']);
   assert.deepEqual(read('Google Cloud', { certs }).providers, ['Google Cloud']);
+  for (const text of ['algo de Mikrotik', 'quiero aprender RouterOS', 'MikroTik']) assert.deepEqual(read(text, { certs }).providers, ['MikroTik'], text);
+  assert.deepEqual(values(read('quiero sacar la MTCNA', { certs }), 'cert'), ['mikrotik-mtcna']);
 });
 
 // ---------- budget ----------
