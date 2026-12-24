@@ -1,0 +1,65 @@
+{
+  "id": "mikrotik-mtcwe",
+  "name": "MikroTik Certified Wireless Engineer",
+  "provider": "MikroTik",
+  "code": "MTCWE",
+  "type": "certification",
+  "category": "Networking",
+  "level": "professional",
+  "status": "available",
+  "fee": {
+    "usd": null,
+    "basis": "Training + exam",
+    "note": "MikroTik publishes no price. The test comes after a course, and each certified trainer sets the price of the training: ask a training center near you what it includes."
+  },
+  "exam": {
+    "minutes": 60,
+    "style": "knowledge",
+    "format": "25 single or multiple choice questions in 60 minutes, taken after a course with a MikroTik certified trainer; you cannot take the test on its own. The exam for a new certificate is in the classroom; renewals can be done online.",
+    "questions": "25",
+    "question_count": 25,
+    "passing": "60%",
+    "validity": "3 years",
+    "delivery": [
+      "test-center"
+    ]
+  },
+  "scope": "Build and troubleshoot RouterOS wireless links: 802.11 a/b/g/n bands and channels, the scan and analysis tools, signal and data-rate problems, wireless security and RADIUS, WDS and mesh, wireless bridging, and MikroTik's Nstreme and Nv2 protocols.",
+  "requirements": "You need the MTCNA certificate to take the course; it can be expired.",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "Its outline stops at 802.11n. MTCEWE, from 2020, covers 802.11ac and centrally managed access points (CAPsMAN).",
+    "The outline MikroTik links was last edited on March 16, 2011. Ask the training center which RouterOS version and topics its course covers.",
+    "Training centers are independent companies: MikroTik says they use their own materials and are responsible for the courses they sell."
+  ],
+  "access": {
+    "retake": "With 50% to 59% the trainer can offer a second chance right away. Below that, or after failing the second chance, you have to attend the course again and wait at least 30 days."
+  },
+  "skills": [
+    "networking"
+  ],
+  "roles": [
+    "platform"
+  ],
+  "domains": [],
+  "sources": [
+    "M01",
+    "M05"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-24",
+  "prep": [
+    {
+      "title": "MTCWE training outline",
+      "url": "https://i.mt.lv/cdn/training_pdf/mtcwe_outline_2019181161836.pdf",
+      "kind": "official-guide",
+      "cost": "free"
+    },
+    {
+      "title": "RouterOS manual: Wireless",
+      "url": "https://manual.mikrotik.com/docs/wireless/",
+      "kind": "docs",
+      "cost": "free"
+    }
+  ]
+}

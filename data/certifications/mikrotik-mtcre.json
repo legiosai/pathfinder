@@ -1,0 +1,70 @@
+{
+  "id": "mikrotik-mtcre",
+  "name": "MikroTik Certified Routing Engineer",
+  "provider": "MikroTik",
+  "code": "MTCRE",
+  "type": "certification",
+  "category": "Networking",
+  "level": "professional",
+  "status": "available",
+  "fee": {
+    "usd": null,
+    "basis": "Training + exam",
+    "note": "MikroTik publishes no price. The test comes after a course, and each certified trainer sets the price of the training: ask a training center near you what it includes."
+  },
+  "exam": {
+    "minutes": 60,
+    "style": "knowledge",
+    "format": "25 single or multiple choice questions in 60 minutes, taken after a course with a MikroTik certified trainer; you cannot take the test on its own. The outline suggests a 2-day course; the trainer can shorten or extend it. The exam for a new certificate is in the classroom; renewals can be done online.",
+    "questions": "25",
+    "question_count": 25,
+    "passing": "60%",
+    "validity": "3 years",
+    "delivery": [
+      "test-center"
+    ]
+  },
+  "scope": "Plan, build and debug routed networks with RouterOS: static routing, ECMP and routing policies, point-to-point addressing, site-to-site tunnels (IPIP, EoIP, PPTP, SSTP, L2TP, PPPoE), VLAN and QinQ, and OSPF areas, neighbors, costs and filters.",
+  "requirements": "You need the MTCNA certificate to take the course; it can be expired.",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "The outline MikroTik links was last edited on July 10, 2015. Ask the training center which RouterOS version and topics its course covers.",
+    "Training centers are independent companies: MikroTik says they use their own materials and are responsible for the courses they sell."
+  ],
+  "access": {
+    "retake": "With 50% to 59% the trainer can offer a second chance right away. Below that, or after failing the second chance, you have to attend the course again and wait at least 30 days."
+  },
+  "skills": [
+    "networking"
+  ],
+  "roles": [
+    "platform"
+  ],
+  "domains": [],
+  "sources": [
+    "M01",
+    "M04"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-24",
+  "prep": [
+    {
+      "title": "MTCRE training outline",
+      "url": "https://i.mt.lv/cdn/training_pdf/mtcre_outline_2019181161836.pdf",
+      "kind": "official-guide",
+      "cost": "free"
+    },
+    {
+      "title": "RouterOS manual: OSPF",
+      "url": "https://manual.mikrotik.com/docs/user-guides/routing-and-networking-protocols/unicast/ospf/",
+      "kind": "docs",
+      "cost": "free"
+    },
+    {
+      "title": "RouterOS manual: Policy routing",
+      "url": "https://manual.mikrotik.com/docs/user-guides/routing-and-networking-protocols/policy-routing/",
+      "kind": "docs",
+      "cost": "free"
+    }
+  ]
+}

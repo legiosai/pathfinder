@@ -1,0 +1,70 @@
+{
+  "id": "mikrotik-mtcine",
+  "name": "MikroTik Certified Inter-Networking Engineer",
+  "provider": "MikroTik",
+  "code": "MTCINE",
+  "type": "certification",
+  "category": "Networking",
+  "level": "professional",
+  "status": "available",
+  "fee": {
+    "usd": null,
+    "basis": "Training + exam",
+    "note": "MikroTik publishes no price. The test comes after a course, and each certified trainer sets the price of the training: ask a training center near you what it includes."
+  },
+  "exam": {
+    "minutes": 60,
+    "style": "knowledge",
+    "format": "25 single or multiple choice questions in 60 minutes, taken after a course with a MikroTik certified trainer; you cannot take the test on its own. The outline suggests a 2-day course; the trainer can shorten or extend it. The exam for a new certificate is in the classroom; renewals can be done online.",
+    "questions": "25",
+    "question_count": 25,
+    "passing": "60%",
+    "validity": "3 years",
+    "delivery": [
+      "test-center"
+    ]
+  },
+  "scope": "Networks across an organization or a provider: internal and external BGP, path selection, attributes, route reflectors and confederations, MPLS with LDP, VPLS and layer 3 VPNs with VRF, and traffic engineering with RSVP.",
+  "requirements": "You need the MTCNA and MTCRE certificates first; MikroTik calls it an extended program, one step above the other engineer certifications.",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "The outline MikroTik links was last edited on February 2, 2012. Ask the training center which RouterOS version and topics its course covers.",
+    "Training centers are independent companies: MikroTik says they use their own materials and are responsible for the courses they sell."
+  ],
+  "access": {
+    "retake": "With 50% to 59% the trainer can offer a second chance right away. Below that, or after failing the second chance, you have to attend the course again and wait at least 30 days."
+  },
+  "skills": [
+    "networking"
+  ],
+  "roles": [
+    "platform"
+  ],
+  "domains": [],
+  "sources": [
+    "M01",
+    "M12"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-24",
+  "prep": [
+    {
+      "title": "MTCINE training outline",
+      "url": "https://i.mt.lv/cdn/training_pdf/mtcine_outline_2020154114220.pdf",
+      "kind": "official-guide",
+      "cost": "free"
+    },
+    {
+      "title": "RouterOS manual: BGP",
+      "url": "https://manual.mikrotik.com/docs/user-guides/routing-and-networking-protocols/unicast/bgp/",
+      "kind": "docs",
+      "cost": "free"
+    },
+    {
+      "title": "RouterOS manual: MPLS",
+      "url": "https://manual.mikrotik.com/docs/user-guides/routing-and-networking-protocols/mpls/",
+      "kind": "docs",
+      "cost": "free"
+    }
+  ]
+}

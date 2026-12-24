@@ -1,0 +1,73 @@
+{
+  "id": "mikrotik-mtcna",
+  "name": "MikroTik Certified Network Associate",
+  "provider": "MikroTik",
+  "code": "MTCNA",
+  "type": "certification",
+  "category": "Networking",
+  "level": "associate",
+  "status": "available",
+  "fee": {
+    "usd": null,
+    "basis": "Training + exam",
+    "note": "MikroTik publishes no price. The test comes after a course, and each certified trainer sets the price of the training: ask a training center near you what it includes."
+  },
+  "exam": {
+    "minutes": 60,
+    "style": "knowledge",
+    "format": "25 single or multiple choice questions in 60 minutes, taken after a course with a MikroTik certified trainer; you cannot take the test on its own. The outline suggests a 3-day course; the trainer can shorten or extend it. The exam for a new certificate is in the classroom; renewals can be done online.",
+    "questions": "25",
+    "question_count": 25,
+    "passing": "60%",
+    "validity": "3 years",
+    "delivery": [
+      "test-center"
+    ]
+  },
+  "scope": "First steps with RouterOS and RouterBOARD: WinBox and the command line, upgrades and backups, bridging, DHCP, ARP and DNS, static routing, wireless basics, firewall and NAT, simple queues, PPPoE and L2TP tunnels, and the monitoring and support tools.",
+  "requirements": "No certificate needed. MikroTik expects a good understanding of TCP/IP, subnetting and OSI layers 1 to 3 before the course. It is the base for every other MikroTik certification.",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "Passing an engineer-level course and test does not renew MTCNA. An expired MTCNA still lets you take an engineer-level course.",
+    "Training centers are independent companies: MikroTik says they use their own materials and are responsible for the courses they sell."
+  ],
+  "access": {
+    "retake": "With 50% to 59% the trainer can offer a second chance right away. Below that, or after failing the second chance, you have to attend the course again and wait at least 30 days."
+  },
+  "skills": [
+    "networking"
+  ],
+  "roles": [
+    "platform"
+  ],
+  "domains": [],
+  "sources": [
+    "M01",
+    "M03",
+    "M02"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-24",
+  "prep": [
+    {
+      "title": "MTCNA training outline",
+      "url": "https://cdn.mikrotik.com/web-assets/training/course_outlines/MTCNA_course_outline.pdf",
+      "kind": "official-guide",
+      "cost": "free"
+    },
+    {
+      "title": "RouterOS manual: Getting Started",
+      "url": "https://manual.mikrotik.com/docs/getting-started/",
+      "kind": "docs",
+      "cost": "free",
+      "note": "The outline suggests reading it before the course."
+    },
+    {
+      "title": "MTCNA example test",
+      "url": "https://mikrotik.com/client/trainingSessions",
+      "kind": "practice",
+      "cost": "free",
+      "note": "MikroTik's own example test; it needs a MikroTik account."
+    }
+  ]
+}

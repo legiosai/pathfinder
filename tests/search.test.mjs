@@ -33,6 +33,7 @@ test('codes, nicknames and spellings of a code find the one certification', () =
     cka: 'lf-cka',
     ckad: 'lf-ckad',
     ccna: 'cisco-ccna',
+    mtcna: 'mikrotik-mtcna',
     oscp: 'offsec-oscp',
     'pen-200': 'offsec-oscp',
     ceh: 'ec-council-ceh',

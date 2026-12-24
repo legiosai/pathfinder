@@ -129,6 +129,7 @@ const TOPICS = [
   [{ skills: ['security'], provider: 'Cisco', code: true }, 'ccna cybersecurity', 'ccna ciberseguridad', 'ccna cyber', 'ccna cyberops', 'cyberops', 'cyber ops', 'cyberops associate', 'cbrops', 'ccnacbr'],
   [{ skills: ['security', 'networking'], provider: 'Fortinet' }, 'fortinet', 'fortigate', 'fortios', 'nse', 'fortinet nse'],
   [{ skills: ['security', 'networking'], provider: 'Fortinet', code: true }, 'fcf', 'fca', 'fcp', 'fcss'],
+  [{ skills: ['networking'], provider: 'MikroTik' }, 'mikrotik', 'micro tik', 'mikro tik', 'mikrotic', 'microtik', 'routeros', 'router os', 'routerboard', 'winbox'],
   [{ provider: 'LPI' }, 'lpi', 'linux professional institute'],
   [{ skills: ['linux'], provider: 'LPI', code: true }, 'linux essentials', 'lpic', 'lpic 1', 'lpic1'],
   [{ skills: ['security'], provider: 'Google' }, 'google cybersecurity', 'google cybersecurity certificate', 'google cybersecurity professional certificate', 'ciberseguridad de google', 'certificado de ciberseguridad de google', 'certificado profesional de ciberseguridad de google'],
