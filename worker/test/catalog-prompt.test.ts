@@ -99,12 +99,12 @@ describe('compactCatalog', () => {
 });
 
 describe('system prompt and tool', () => {
-  it('puts the instructions first and the catalog after them, with nothing volatile', () => {
+  it('puts the instructions first, then the date and the catalog, with nothing volatile', () => {
     const compiled = compileCatalog(fixture);
-    expect(compiled.system.startsWith(INSTRUCTIONS)).toBe(true);
-    expect(compiled.system).toContain('<catalog>\nlevels: ');
-    expect(compiled.system.endsWith('\n</catalog>')).toBe(true);
-    expect(compileCatalog(clone(fixture)).system).toBe(compiled.system);
+    const system = compiled.system('2026-12-24');
+    expect(system.startsWith(`${INSTRUCTIONS}\n\nToday is 2026-12-24.\n\n<catalog>\nlevels: `)).toBe(true);
+    expect(system.endsWith('\n</catalog>')).toBe(true);
+    expect(compileCatalog(clone(fixture)).system('2026-12-24')).toBe(system);
     expect(compiled.count).toBe(5);
     expect(compiled.ids.has('aws-aif-c01')).toBe(true);
   });
@@ -112,7 +112,7 @@ describe('system prompt and tool', () => {
   it('is comfortably above the 512-token minimum cacheable prefix', () => {
     // About 4 characters per token in English prose; the instructions alone clear the bar.
     expect(INSTRUCTIONS.length / 4).toBeGreaterThan(512);
-    expect(buildSystemPrompt('').length).toBeGreaterThan(INSTRUCTIONS.length);
+    expect(buildSystemPrompt('', '2026-12-24').length).toBeGreaterThan(INSTRUCTIONS.length);
   });
 
   it('covers the rules the owner asked for', () => {
@@ -129,6 +129,8 @@ describe('system prompt and tool', () => {
       'even when you also ask a question',
       'never call something over it cheap',
       'free routes and discounts',
+      'are the ones open today',
+      'never make up another offer',
       'languages include Spanish',
       'exam dumps',
       'out of scope',

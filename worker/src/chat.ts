@@ -20,7 +20,7 @@ export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
 export type Log = (entry: Record<string, unknown>) => void;
 
-export function buildParams(config: Config, catalog: CompiledCatalog, request: ChatRequest): BetaMessageStreamParams {
+export function buildParams(config: Config, catalog: CompiledCatalog, request: ChatRequest, today: string): BetaMessageStreamParams {
   return {
     model: config.model,
     max_tokens: MAX_TOKENS,
@@ -28,9 +28,9 @@ export function buildParams(config: Config, catalog: CompiledCatalog, request: C
     fallbacks: 'default',
     // Thinking is left at the model default (adaptive); effort keeps it short for chat.
     output_config: { effort: config.effort },
-    // Tools and system are byte-identical across requests: the breakpoint on the system block
-    // caches them for every visitor. The top-level marker caches the conversation so far.
-    system: [{ type: 'text', text: catalog.system, cache_control: { type: 'ephemeral' } }],
+    // Tools and system are byte-identical across a day's requests: the breakpoint on the system
+    // block caches them for every visitor. The top-level marker caches the conversation so far.
+    system: [{ type: 'text', text: catalog.system(today), cache_control: { type: 'ephemeral' } }],
     cache_control: { type: 'ephemeral' },
     tools: TOOLS,
     // Parallel calls on: one reply can show cards, suggest replies and record the profile.

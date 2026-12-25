@@ -26,6 +26,8 @@ export interface ChatRequest {
   lang: Lang;
   /** What set_profile recorded earlier, as the page kept it. Invalid fields are dropped, not refused. */
   profile?: Profile;
+  /** The visitor's calendar day as the page sent it, not yet checked: see visitorDay in catalog.ts. */
+  today?: string;
 }
 
 export type Validation =
@@ -75,5 +77,6 @@ export function validateChatRequest(body: unknown): Validation {
   const value: ChatRequest = { messages: out, lang };
   const profile = sanitizeProfile(body.profile);
   if (!isEmptyProfile(profile)) value.profile = profile;
+  if (typeof body.today === 'string') value.today = body.today;
   return { ok: true, value };
 }

@@ -114,7 +114,7 @@ export interface Harness {
   deps: Deps;
 }
 
-export function harness(options: { reply?: ApiReply; catalog?: () => Response; mockDelayMs?: number } = {}): Harness {
+export function harness(options: { reply?: ApiReply; catalog?: () => Response; mockDelayMs?: number; now?: () => number } = {}): Harness {
   const calls: ApiCall[] = [];
   const logs: Record<string, unknown>[] = [];
   let catalogCount = 0;
@@ -136,7 +136,7 @@ export function harness(options: { reply?: ApiReply; catalog?: () => Response; m
       catalogCount++;
       return catalog();
     }) as typeof fetch,
-    now: () => Date.now(),
+    now: options.now ?? (() => Date.now()),
     log: (entry) => logs.push(entry),
     mockDelayMs: options.mockDelayMs ?? 0,
   };

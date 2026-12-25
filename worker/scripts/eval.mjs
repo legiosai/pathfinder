@@ -38,6 +38,8 @@ const only = flag('only', '')
 const out = flag('out', '');
 const delay = Number(flag('delay', local ? '0' : '8000'));
 
+// The day the endpoint goes by when a request brings none, as these don't.
+const today = new Date().toISOString().slice(0, 10);
 const WORD_CAP = 150; // the prompt asks for about 120; this leaves room before calling it a failure
 const TIGHT_USD = 150; // "very little money" without a number
 
@@ -193,8 +195,9 @@ function check(c, r, catalog) {
     for (const p of r.picks) {
       const cert = byId.get(p.id);
       const usd = cert?.fee?.usd;
-      // A certification with a free route in the catalog can fit a tight budget without a warning.
-      if (typeof usd === 'number' && usd > limit && !p.warning && !cert.access?.free_routes?.length) fail('over budget without warning', `${p.id} USD ${usd}`);
+      // A certification with a free route still open can fit a tight budget without a warning.
+      const free = cert?.access?.free_routes?.some((o) => !o.until || o.until >= today);
+      if (typeof usd === 'number' && usd > limit && !p.warning && !free) fail('over budget without warning', `${p.id} USD ${usd}`);
     }
     for (const s of sentences(r.text)) {
       if (!CHEAP.test(s)) continue;

@@ -37,6 +37,7 @@ import {
   unknownIds,
   userText,
 } from './lib/chat.js';
+import { localDay } from './lib/access.js';
 import { json, readEvents } from './lib/sse.js';
 import { estimateHours, rank } from './lib/match.js';
 import { t, getLang, label, lib, up } from './i18n.js';
@@ -425,7 +426,7 @@ export function mountChat({ data, helpers, onRefine }) {
       const res = await fetch(`${api}/chat`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(toRequest(messages.filter((m) => m !== msg), getLang(), profile)),
+        body: JSON.stringify(toRequest(messages.filter((m) => m !== msg), getLang(), profile, localDay(Date.now()))),
         signal: controller.signal,
         cache: 'no-store',
         credentials: 'omit',
