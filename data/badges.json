@@ -378,5 +378,25 @@
     "id": "redhat-rhcsa",
     "image_url": "https://images.credly.com/images/572de0ba-2c59-4816-a59d-b0e1687e45ee/image.png",
     "page_url": "https://www.credly.com/org/red-hat-inc/badge/red-hat-certified-system-administrator-rhcsa"
+  },
+  {
+    "id": "cisco-ccst-it-support",
+    "image_url": "https://images.credly.com/images/0d9a7043-e0e8-4791-a067-1af5fd336afc/image.png",
+    "page_url": "https://www.credly.com/org/cisco/badge/cisco-certified-support-technician-it-support-ccst-.1"
+  },
+  {
+    "id": "comptia-a-plus",
+    "image_url": "https://images.credly.com/images/f6d62c5d-1e1d-4de6-92ee-8dc8c80b1c7b/blob",
+    "page_url": "https://www.credly.com/org/comptia/badge/comptia-a-ce-certification.1"
+  },
+  {
+    "id": "comptia-tech-plus",
+    "image_url": "https://images.credly.com/images/d358c04b-d081-424f-8221-d5d63f76c144/blob",
+    "page_url": "https://www.credly.com/org/comptia/badge/comptia-tech-certification.1"
+  },
+  {
+    "id": "google-it-support-certificate",
+    "image_url": "https://images.credly.com/images/ae2f5bae-b110-4ea1-8e26-77cf5f76c81e/GCC_badge_IT_Support_1000x1000.png",
+    "page_url": "https://www.credly.com/org/coursera/badge/google-it-support-certificate.2"
   }
 ]
