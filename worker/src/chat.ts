@@ -1,22 +1,25 @@
 // One chat turn against Claude: build the request, wait for the stream to open, then relay
 // text deltas as SSE and finish with the validated tool output (cards, roadmap, comparison,
-// profile, reply suggestions). The turn ends at the tool calls; nothing is sent back to the model.
+// profile, reply suggestions). The turn ends at the tool calls: nothing is sent back to the model,
+// unless it called tools and left the page with nothing to show (see `continued`).
 
 import Anthropic from '@anthropic-ai/sdk';
-import type { BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages';
-import type { CompiledCatalog } from './catalog';
+import type { BetaContentBlockParam, BetaMessageStreamParams, BetaToolResultBlockParam } from '@anthropic-ai/sdk/resources/beta/messages';
+import type { CatalogCert, CompiledCatalog } from './catalog';
 import type { Config } from './config';
 import type { Mentions } from './mentions';
-import { MAX_PICKS } from './picks';
+import { MAX_PICKS, noteExamLanguage } from './picks';
 import { toApiMessages } from './prompt';
 import { comparisonEvent, doneEvent, errorEvent, picksEvent, profileEvent, repliesEvent, roadmapEvent, textEvent, type ErrorCode, type Pick } from './sse';
 import { TOOLS, collectOutputs, type ToolOutputs } from './tools';
-import type { ChatRequest } from './validate';
+import type { ChatRequest, Lang } from './validate';
 
 /** Room for a short reply, the tool calls and the little thinking low effort does. */
 export const MAX_TOKENS = 4096;
 /** Server-side refusal fallback; `fallbacks: "default"` lets Anthropic pick the model per refusal category. */
 export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
+/** Claude Haiku has no server-side fallback: the API leaves a declined request declined. */
+const hasFallback = (model: string) => !model.includes('haiku');
 
 export type Log = (entry: Record<string, unknown>) => void;
 
@@ -24,8 +27,7 @@ export function buildParams(config: Config, catalog: CompiledCatalog, request: C
   return {
     model: config.model,
     max_tokens: MAX_TOKENS,
-    betas: [FALLBACK_BETA],
-    fallbacks: 'default',
+    ...(hasFallback(config.model) ? { betas: [FALLBACK_BETA], fallbacks: 'default' as const } : {}),
     // Thinking is left at the model default (adaptive); effort keeps it short for chat.
     output_config: { effort: config.effort },
     // Tools and system are byte-identical across a day's requests: the breakpoint on the system
@@ -40,6 +42,25 @@ export function buildParams(config: Config, catalog: CompiledCatalog, request: C
 }
 
 type Final = Anthropic.Beta.Messages.BetaMessage;
+
+const CONTINUE = 'Received, but the page has nothing to show the person yet. Write your reply to them now, then call the tools it needs.';
+
+/** Whether the tool calls alone put something on the page. */
+const showsSomething = (out: ToolOutputs) => out.picks.length > 0 || out.roadmap !== null || out.comparison.length > 0;
+
+/**
+ * The same request, plus the model's turn and an answer to each of its tool calls. Now and then the
+ * model only records the profile and waits for the result before it writes (about one reply in
+ * twenty in production); without this the page had to answer with its own matcher.
+ */
+export function continued(params: BetaMessageStreamParams, message: Final): BetaMessageStreamParams {
+  const results = message.content.flatMap((block): BetaToolResultBlockParam[] => (block.type === 'tool_use' ? [{ type: 'tool_result', tool_use_id: block.id, content: CONTINUE }] : []));
+  return {
+    ...params,
+    // Unchanged, thinking blocks included: the API rejects a turn that was edited.
+    messages: [...params.messages, { role: 'assistant', content: message.content as BetaContentBlockParam[] }, { role: 'user', content: results }],
+  };
+}
 
 /** Error code for a failure after the SSE stream has started. */
 export function streamErrorCode(err: unknown): ErrorCode {
@@ -74,7 +95,10 @@ export interface TurnContext {
   client: Anthropic;
   params: BetaMessageStreamParams;
   known: ReadonlySet<string>;
+  certs: readonly CatalogCert[];
   mentions: Mentions;
+  /** The language of the visitor's interface. */
+  lang: Lang;
   /** Counts only, merged into the log line. */
   meta: Record<string, unknown>;
   now: () => number;
@@ -87,10 +111,10 @@ export interface TurnContext {
  * that settles when the turn is over (for ctx.waitUntil).
  */
 export async function startTurn(turn: TurnContext): Promise<ModelStart> {
-  const { client, params, known, mentions, meta, now, log } = turn;
+  const { client, params, known, certs, mentions, lang, meta, now, log } = turn;
   const startedAt = now();
-  const stream = client.beta.messages.stream(params);
-  const iterator = stream[Symbol.asyncIterator]();
+  let stream = client.beta.messages.stream(params);
+  let iterator = stream[Symbol.asyncIterator]();
   let first: IteratorResult<Anthropic.Beta.Messages.BetaRawMessageStreamEvent>;
   try {
     first = await iterator.next();
@@ -123,39 +147,52 @@ export async function startTurn(turn: TurnContext): Promise<ModelStart> {
     let separator = false;
     let afterFallback = false;
     let sawTool = false;
-    let final: Final | undefined;
+    /** What the model sent: one message, or two when it was asked to go on. */
+    const messages: Final[] = [];
     let failure: unknown;
 
     try {
-      for (let result: IteratorResult<Anthropic.Beta.Messages.BetaRawMessageStreamEvent> = first; !result.done && open; result = await iterator.next()) {
-        const event = result.value;
-        if (event.type === 'content_block_start') {
-          const type = event.content_block.type;
-          if (type === 'text') {
-            textBlocks.add(event.index);
-            // A new text block after earlier text is a new paragraph, unless it continues a
-            // reply that a fallback model took over mid-sentence.
-            if (textChars > 0 && !afterFallback) separator = true;
-            afterFallback = false;
-          } else if (type === 'fallback') {
-            afterFallback = true;
-          } else if (type === 'tool_use') {
-            sawTool = true;
+      let result: IteratorResult<Anthropic.Beta.Messages.BetaRawMessageStreamEvent> = first;
+      while (open) {
+        for (; !result.done && open; result = await iterator.next()) {
+          const event = result.value;
+          if (event.type === 'content_block_start') {
+            const type = event.content_block.type;
+            if (type === 'text') {
+              textBlocks.add(event.index);
+              // A new text block after earlier text is a new paragraph, unless it continues a
+              // reply that a fallback model took over mid-sentence.
+              if (textChars > 0 && !afterFallback) separator = true;
+              afterFallback = false;
+            } else if (type === 'fallback') {
+              afterFallback = true;
+            } else if (type === 'tool_use') {
+              sawTool = true;
+            }
+          } else if (event.type === 'content_block_delta' && event.delta.type === 'text_delta' && textBlocks.has(event.index)) {
+            if (!event.delta.text) continue;
+            const chunk = (separator ? '\n\n' : '') + event.delta.text;
+            separator = false;
+            firstTextMs ??= now() - startedAt;
+            textChars += event.delta.text.length;
+            reply += chunk;
+            await write(textEvent(chunk));
           }
-        } else if (event.type === 'content_block_delta' && event.delta.type === 'text_delta' && textBlocks.has(event.index)) {
-          if (!event.delta.text) continue;
-          const chunk = (separator ? '\n\n' : '') + event.delta.text;
-          separator = false;
-          firstTextMs ??= now() - startedAt;
-          textChars += event.delta.text.length;
-          reply += chunk;
-          await write(textEvent(chunk));
         }
+        if (!open) break;
+        const message = await stream.finalMessage();
+        messages.push(message);
+        // Once only: a second message with nothing to show is an error.
+        if (messages.length > 1 || message.stop_reason !== 'tool_use' || textChars > 0 || showsSomething(collectOutputs(message.content, known))) break;
+        stream = client.beta.messages.stream(continued(params, message));
+        iterator = stream[Symbol.asyncIterator]();
+        textBlocks.clear();
+        result = await iterator.next();
       }
-      if (open) final = await stream.finalMessage();
     } catch (err) {
       failure = err;
     }
+    const final = messages.at(-1);
 
     let outcome = 'done';
     let code: ErrorCode | undefined;
@@ -172,9 +209,10 @@ export async function startTurn(turn: TurnContext): Promise<ModelStart> {
       code = 'refusal';
     } else if (final) {
       // A tool call cut off by max_tokens can still parse as a partial object: never show it.
-      if (final.stop_reason !== 'max_tokens') out = collectOutputs(final.content, known);
+      if (final.stop_reason !== 'max_tokens') out = collectOutputs(messages.flatMap((message) => message.content), known);
       if (out) named = namedPicks(reply, out, mentions);
-      const picks = out?.picks.length ? out.picks : named;
+      const chosen = out?.picks.length ? out.picks : named;
+      const picks = lang === 'es' ? noteExamLanguage(chosen, certs) : chosen;
       // Cards alone don't answer the person: when Claude wrote no text, its lead sentence stands in.
       if (textChars === 0 && picks.length && out?.lead) {
         textChars = out.lead.length;
@@ -194,14 +232,15 @@ export async function startTurn(turn: TurnContext): Promise<ModelStart> {
       await writer.close().catch(() => undefined);
     }
 
-    const usage = final?.usage;
+    const sum = (count: (usage: Final['usage']) => number | null | undefined) => messages.reduce((n, message) => n + (count(message.usage) ?? 0), 0);
     log({
       evt: 'chat',
       outcome,
       code,
       ...(failure !== undefined ? describeError(failure) : {}),
       model: final?.model ?? params.model,
-      fallback: Boolean(usage?.iterations?.some((it) => it.type === 'fallback_message')),
+      fallback: messages.some((message) => message.usage.iterations?.some((it) => it.type === 'fallback_message')),
+      continued: messages.length > 1,
       stop: final?.stop_reason ?? null,
       refusal: final?.stop_details?.category ?? null,
       ...meta,
@@ -215,12 +254,12 @@ export async function startTurn(turn: TurnContext): Promise<ModelStart> {
       dropped: out?.dropped ?? 0,
       ms: now() - startedAt,
       firstTextMs: firstTextMs ?? null,
-      usage: usage
+      usage: final
         ? {
-            input: usage.input_tokens,
-            output: usage.output_tokens,
-            cacheRead: usage.cache_read_input_tokens ?? 0,
-            cacheWrite: usage.cache_creation_input_tokens ?? 0,
+            input: sum((u) => u.input_tokens),
+            output: sum((u) => u.output_tokens),
+            cacheRead: sum((u) => u.cache_read_input_tokens),
+            cacheWrite: sum((u) => u.cache_creation_input_tokens),
           }
         : null,
     });

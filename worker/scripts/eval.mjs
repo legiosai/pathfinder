@@ -2,7 +2,7 @@
 // Replays a fixed set of conversations against a chat endpoint and checks each reply
 // automatically: valid ids, cards when it recommends, budget, plain text, length, language,
 // questions, no invented certifications. Every case against the real endpoint costs a model call
-// (about US$0.01-0.04 each), so point it at a mock or a local server while developing.
+// (about US$0.03 for the whole set), so point it at a mock or a local server while developing.
 //
 //   node scripts/eval.mjs <base-url> [--catalog <url|file>] [--origin <origin>] [--only id,id]
 //                                    [--out results.json] [--delay ms]
@@ -187,7 +187,7 @@ function check(c, r, catalog) {
 
   // No invented certifications: code-like tokens must exist in the catalog or in what the person wrote.
   const said = c.messages.map((m) => m.content).join(' ');
-  const invented = [...new Set(r.text.match(CODE_LIKE) || [])].filter((t) => !catalog.text.includes(t) && !said.includes(t));
+  const invented = [...new Set(r.text.match(CODE_LIKE) || [])].filter((t) => /[A-Z]/.test(t) && !catalog.text.includes(t) && !said.includes(t)); // "10-25 hours" is no code
   if (invented.length) fail('no invented certifications', invented.join(', '));
 
   // Budget: over-budget picks carry a warning, and nothing over it is called cheap.
@@ -211,6 +211,13 @@ function check(c, r, catalog) {
   for (const id of e.warnIfPicked ?? []) {
     const p = r.picks.find((x) => x.id === id);
     if (p && !p.warning) fail('warning on', id);
+  }
+  // Someone writing in Spanish learns when a pick isn't offered in it.
+  if (c.lang === 'es') {
+    for (const p of r.picks) {
+      const langs = byId.get(p.id)?.exam?.languages;
+      if (langs?.length && !langs.some((l) => /^es(-|$)/.test(l)) && !/español|inglés|idioma/i.test(p.warning ?? '')) fail('says it is not in Spanish', p.id);
+    }
   }
   if (e.spanishExam) {
     const first = byId.get(r.picks[0]?.id ?? r.roadmap?.steps?.[0]?.id);

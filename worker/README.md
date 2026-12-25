@@ -1,7 +1,7 @@
 # pathfinder-chat
 
 The backend behind pathfinder's recommendation chat. It answers with Claude
-(`claude-sonnet-5-5` by default) and recommends certifications from pathfinder's own catalog,
+(`claude-haiku-5-5` by default) and recommends certifications from pathfinder's own catalog,
 which it reads from the published site (`catalog.json`). Replies stream as server-sent events;
 recommended certifications arrive as a separate `picks` event whose ids are guaranteed to exist
 in the catalog.
@@ -49,7 +49,8 @@ event: done        data: {}
 
 Every event after `text` is optional and appears at most once, in this order. Every id is
 guaranteed to exist in the catalog. `warning` is optional (eligibility, an exam not open yet,
-experience required, over budget, English only). Roadmap steps are 2-6, in order; `weeks` is an
+experience required, over budget, English only); for `lang` `es` the Worker itself says when a pick
+isn't offered in Spanish. Roadmap steps are 2-6, in order; `weeks` is an
 integer from 1 to 104, or `null` when the model gave nothing usable; `hours_per_week` is optional.
 A `why` can be empty: when the model names catalog certifications in its text without calling
 `show_certifications`, the Worker shows them itself (see Tools). Clients should ignore events
@@ -87,9 +88,10 @@ use out, the rate limit does the rest).
   interface language is a `<ui_language>` tag inside each user message), so visitors on the same day
   share one cached prefix. A top-level cache marker also caches the conversation so far.
 - **Model call.** Streaming, `effort: low`, adaptive thinking (the model default), `max_tokens`
-  4096, `tool_choice: auto` with parallel tool calls, and server-side refusal fallback enabled (`fallbacks: "default"`
-  with the `server-side-fallback-2026-07-01` beta), which re-runs `cyber` and `frontier_llm`
-  refusals on Claude Sonnet 5. Other refusals end the reply with `error: refusal`.
+  4096, `tool_choice: auto` with parallel tool calls. A refusal ends the reply with `error: refusal`.
+  Claude Haiku has no server-side fallback for them; with any other `MODEL` it is enabled
+  (`fallbacks: "default"` with the `server-side-fallback-2026-07-01` beta), which re-runs `cyber` and
+  `frontier_llm` refusals on another model.
 - **Tools.** Five strict tools with eager input streaming, called in parallel at the end of a
   reply: `show_certifications` (cards, each with a reason and an optional warning),
   `show_roadmap` (an ordered path with weeks per step), `show_comparison` (2-4 ids; the page
@@ -97,7 +99,10 @@ use out, the rate limit does the rest).
   `set_profile` (facts the person stated, which the page keeps and sends back as `profile`). The
   Worker validates every input itself (`src/picks.ts`, `src/tools.ts`): unknown ids, duplicates,
   bad shapes and items over the limits are dropped, and each tool becomes one event. The turn
-  ends there; nothing goes back to the model. Tool calls cut off by `max_tokens` are never shown.
+  ends there and nothing goes back to the model, with one exception: when it called tools but left
+  the page with nothing to show (it only recorded the profile), the Worker answers those calls once
+  so that it goes on and writes the reply (`continued` in the log). Tool calls cut off by
+  `max_tokens` are never shown.
 - **Safety net.** When a reply names catalog certifications (by exam code or a distinctive name,
   `src/mentions.ts`) and has no valid `show_certifications` call, the Worker emits a `picks`
   event for them with an empty `why`, leaving out any the roadmap or table already shows.
@@ -106,8 +111,29 @@ use out, the rate limit does the rest).
   the last day, the rule the site uses in `site/lib/access.js`), retake and accommodation rules,
   dated changes still ahead (`timeline`) and the titles and cost of its prep resources; the study
   paths by goal and the region notes come first.
-  Long free text is capped (`CAPS` in `src/catalog.ts`). With 85 certifications the system prompt
-  is about 112,000 characters, roughly 28-32K tokens.
+  Long free text is capped (`CAPS` in `src/catalog.ts`). With 112 certifications the prompt and the
+  tools are about 217,000 characters, 76,000 tokens.
+
+## Cost
+
+Nearly all of a request is the catalog, which is cached for five minutes after each use. Prices from
+the [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) on 2026-12-25, with the
+prompt above:
+
+| Model | First reply after a pause | Reply with the catalog cached | US$1 pays for |
+| --- | --- | --- | --- |
+| `claude-haiku-5-5` | about US$0.010 | about US$0.0014 | about 490 replies |
+| `claude-sonnet-5-5` | about US$0.20 | about US$0.016 | about 35 replies |
+
+The last column assumes one reply in fourteen comes after a pause, as in December 2026.
+
+- Haiku costs five times more when a prompt passes 100,000 tokens. `test/prompt-size.test.mjs` fails
+  before the catalog gets there.
+- A one-hour cache would not help: most pauses between visitors are longer than that, and it doubles
+  the price of the first reply.
+- On the eval's 14 conversations, repeated, Haiku at `low` passed 41 of 42 and Sonnet 28 of 28
+  (December 2026, through Claude Code instead of the API). Haiku's replies are shorter and carry fewer
+  caveats. At `medium` it passed no more, and the first words took about two seconds longer.
 
 ## Privacy
 
@@ -125,7 +151,7 @@ the client IP only to count requests.
 
 | Var | Default | Meaning |
 | --- | --- | --- |
-| `MODEL` | `claude-sonnet-5-5` | Claude model id |
+| `MODEL` | `claude-haiku-5-5` | Claude model id |
 | `EFFORT` | `low` | `low`, `medium`, `high`, `xhigh` or `max` |
 | `CATALOG_URL` | `https://pathfinder.legios.com.ar/catalog.json` | catalog the prompt is built from |
 | `CHAT_ENABLED` | `1` | kill switch: `0` answers `503 disabled` without calling Claude |
@@ -164,12 +190,12 @@ with every event.
 path, CISSP with one year, US$100 in three weeks, "¿algo más barato?", off-topic, dumps, prompt
 injection, a certification not in the catalog, a bare code, an exam in Spanish, a first help desk job) and checks each
 reply automatically: valid ids, cards whenever it recommends, warnings over budget and on
-restricted picks, nothing over budget called cheap, no markdown, at most ~150 words, the person's
-language, at most one question, no invented certification codes, no prompt leak.
+restricted picks, picks not offered in Spanish for someone who writes in it, nothing over budget
+called cheap, no markdown, at most ~150 words, the person's language, at most one question, no invented certification codes, no prompt leak.
 
 ```sh
 node scripts/eval.mjs http://127.0.0.1:8813 --catalog ../dist/catalog.json   # the site's mock
-node scripts/eval.mjs https://pathfinder-api.legios.com.ar --out eval.json  # production, ~US$0.30
+node scripts/eval.mjs https://pathfinder-api.legios.com.ar --out eval.json  # production, ~US$0.03
 ```
 
 Against a non-local endpoint it waits 8 s between cases to stay under the rate limit. Exit code 1
@@ -185,8 +211,11 @@ a preview (`ignoreCommand` in `vercel.json` skips the rest). Vercel runs `npm ci
 `npm run build:vercel`, which bundles `vercel/entry.ts` behind `vercel/node-adapter.mjs` and writes
 the function in Build Output API form to `.vercel/output` (`scripts/build-vercel.mjs`). The project
 has one secret, `AI_GATEWAY_API_KEY`: an AI Gateway key with its own monthly budget, so a traffic
-spike stops at the budget instead of running up the bill. `MODEL` defaults to
-`anthropic/claude-sonnet-5-5`; `EFFORT`, `CATALOG_URL`, `CHAT_ENABLED`, `MOCK` and `EXTRA_ORIGINS` work as below.
+spike stops at the budget instead of running up the bill. When it runs out, every request answers
+`503 upstream` (`402 quota_for_entity_exceeded` in the log), the page falls back to its own matcher
+and `/health` still says ok; Vercel emails the owner at 50, 75 and 100%. To see what is left:
+`vercel ai-gateway budgets inspect api-key pathfinder-chat`. `MODEL` defaults to
+`anthropic/claude-haiku-5-5`; `EFFORT`, `CATALOG_URL`, `CHAT_ENABLED`, `MOCK` and `EXTRA_ORIGINS` work as below.
 
 To deploy by hand (needs `VERCEL_TOKEN` with access to the team that owns the project):
 
