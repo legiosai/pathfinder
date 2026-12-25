@@ -78,6 +78,16 @@ describe('compactCatalog', () => {
     expect(text).not.toContain('https://');
   });
 
+  it('gives a certification its own study hours when the catalog has them', () => {
+    const own = clone(fixture);
+    Object.assign(own.certifications[0], { hours: [20, 50] });
+    Object.assign(own.certifications[1], { hours: [123, 123] });
+    Object.assign(own.certifications[2], { hours: ['x'] });
+    const text = compactCatalog(parseCatalog(own));
+    expect(text.match(/^study hours: .*$/gm)?.sort()).toEqual(['study hours: 123', 'study hours: 20-50']);
+    expect(compactCatalog(parseCatalog(fixture))).not.toMatch(/^study hours: /m);
+  });
+
   it('caps long free text', () => {
     const long = clone(fixture);
     long.certifications[2].fee.note = 'word '.repeat(200);

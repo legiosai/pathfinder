@@ -15,11 +15,13 @@ export const PROVIDERS = {
   Databricks: { logo: 'databricks' },
   GitHub: { logo: 'github' },
   'Google Cloud': { logo: 'googlecloud' },
+  Google: { logo: 'google', scale: 0.86 },
   HashiCorp: { logo: 'terraform' },
   'Linux Foundation': { logo: 'linuxfoundation' },
   'Red Hat': { logo: 'redhat' },
   LangChain: { logo: 'langchain' },
   Microsoft: { logo: 'microsoft', scale: 0.76 },
+  Apple: { logo: 'apple', scale: 0.92 },
   Oracle: { logo: 'oracle', scale: 0.86 },
   OffSec: { mono: 'OS' },
   GIAC: { mono: 'GIAC' },
@@ -36,6 +38,8 @@ export const PROVIDERS = {
   'EC-Council': { mono: 'EC' },
   INE: { mono: 'INE' },
   'Hack The Box': { mono: 'HTB' },
+  PeopleCert: { mono: 'PC' },
+  HDI: { mono: 'HDI' },
 };
 
 // An issuer without an entry still gets a deliberate mark: its initials.

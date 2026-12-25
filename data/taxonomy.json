@@ -26,6 +26,7 @@
     { "id": "soc-analyst", "label": "SOC analyst" },
     { "id": "pentester", "label": "Penetration tester" },
     { "id": "governance", "label": "Risk & governance" },
+    { "id": "it-support", "label": "IT support" },
     { "id": "business", "label": "Business / non-technical" }
   ],
   "skills": [
@@ -51,6 +52,9 @@
     { "id": "observability", "label": "Observability" },
     { "id": "gpu-infra", "label": "GPU & AI infrastructure" },
     { "id": "networking", "label": "Networking" },
+    { "id": "helpdesk", "label": "Help desk & troubleshooting" },
+    { "id": "devices", "label": "Devices & operating systems" },
+    { "id": "service-management", "label": "IT service management" },
     { "id": "linux", "label": "Linux" },
     { "id": "security", "label": "Security engineering" },
     { "id": "identity", "label": "Identity & access" },

@@ -3,7 +3,7 @@
 // (data/paths.json), the home in Spanish, sitemap.xml, robots.txt and llms.txt. Everything on them
 // comes from the catalog bundle; the app, at the site root and at es/, stays the place to practise
 // and compare.
-import { t, label, dates, fee, duration, formatMinutes as len } from '../site/i18n.js';
+import { t, label, dates, fee, duration, perExam } from '../site/i18n.js';
 import { badge, donut, domainColor } from '../site/visuals.js';
 import { FAQ } from './faq.mjs';
 
@@ -33,7 +33,7 @@ const jsonScript = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 // Same marks as app.js, so the static pages look like the app.
 const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 // Categories in the order the index lists them.
-const CATS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking'];
+const CATS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking', 'IT support'];
 /** A category's name; TEXT covers categories site/i18n.js doesn't know yet. */
 const catName = (cat, lang) => {
   const name = t(`cat.${cat}`, {}, lang);
@@ -488,7 +488,7 @@ export function certPage({ cert: c, catalog, lang, site, v, symbols, ogImages, c
   const kind = practice ? 'title.practice' : 'title.cert';
   const nameCode = `${name} (${c.code})`;
   const title = fit([`${nameCode}: ${say(kind, {}, lang)}`, `${nameCode}: ${say(`${kind}Short`, {}, lang)}`, `${nameCode} · pathfinder`, nameCode, `${c.name} (${c.code})`, c.name]);
-  const description = cut(t('page.desc', { name, code: c.code, usd: c.fee.usd, fee: fee(c, lang), minutes: c.exam.minutes, questions, practice }, lang), 200);
+  const description = cut(t('page.desc', { name, code: c.code, usd: c.fee.usd, fee: fee(c, lang), minutes: c.exam.minutes && perExam(c, c.exam.minutes), questions: questions && perExam(c, questions), exams: c.exam.count, practice }, lang), 200);
 
   const stat = (lbl, value, sub) =>
     value ? `<div class="stat"><div><small>${esc(lbl)}</small><b>${esc(value)}</b>${sub ? `<small class="sub">${esc(sub)}</small>` : ''}</div></div>` : '';
@@ -667,10 +667,11 @@ export function differences(a, b, catalog, lang) {
   else add('diff.priceNone');
   if (typeof pa === 'number' && typeof pb === 'number' && a.fee.basis && b.fee.basis && a.fee.basis !== b.fee.basis) add('diff.basis', { ...ab, ba: a.fee.basis, bb: b.fee.basis });
   if (a.exam.minutes && b.exam.minutes) {
-    if (a.exam.minutes === b.exam.minutes) add('diff.timeSame', { t: len(a.exam.minutes) });
-    else add('diff.time', { ...ab, ta: len(a.exam.minutes), tb: len(b.exam.minutes) });
+    const [ta, tb] = [duration(a, lang), duration(b, lang)];
+    if (ta === tb) add('diff.timeSame', { t: ta });
+    else add('diff.time', { ...ab, ta, tb });
   }
-  const [qa, qb] = [a.exam.question_count, b.exam.question_count];
+  const [qa, qb] = [a, b].map((c) => c.exam.question_count && perExam(c, c.exam.question_count));
   if (qa && qb) {
     if (qa === qb) add('diff.questionsSame', { n: qa });
     else add('diff.questions', { ...ab, na: qa, nb: qb });

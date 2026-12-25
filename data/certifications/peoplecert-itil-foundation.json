@@ -1,0 +1,70 @@
+{
+  "id": "peoplecert-itil-foundation",
+  "name": "ITIL Foundation",
+  "provider": "PeopleCert",
+  "code": "Version 5",
+  "type": "certification",
+  "category": "IT support",
+  "level": "entry",
+  "status": "available",
+  "fee": {
+    "usd": 690,
+    "basis": "Exam + eBook + learning kit",
+    "note": "PeopleCert's own store sells the exam in a bundle with the official eBook and a learning kit: US$690 for the United States and US$536 for Argentina, VAT included. The price depends on the country of your account, and the bundles with eLearning cost more."
+  },
+  "exam": {
+    "minutes": 60,
+    "style": "knowledge",
+    "format": "40 multiple-choice questions in 60 minutes, closed book, online with a proctor. Training is not mandatory: you can study on your own.",
+    "questions": "40",
+    "question_count": 40,
+    "passing": "65%",
+    "validity": "3 years",
+    "languages": [
+      "en",
+      "zh",
+      "fr",
+      "de",
+      "it",
+      "ja",
+      "pl",
+      "pt-BR",
+      "es"
+    ],
+    "delivery": [
+      "online"
+    ]
+  },
+  "scope": "The basics of IT service management in ITIL's current version: digital product and service management, value co-creation, the four dimensions, the ITIL Value System and its guiding principles, the product and service lifecycle, management practices, continual improvement and value streams.",
+  "requirements": "",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "ITIL 4 Foundation is still on sale, but PeopleCert plans to withdraw all ITIL 4 exams on December 31, 2027. People who hold it can take a shorter bridge exam until that date.",
+    "Renewal: every three years, by logging 20 professional development points a year with a PeopleCert Plus membership or by passing another exam of the same product suite.",
+    "PeopleCert's page lists the topics without exam weights."
+  ],
+  "skills": [
+    "service-management"
+  ],
+  "roles": [
+    "it-support",
+    "platform"
+  ],
+  "domains": [],
+  "sources": [
+    "T19",
+    "T20",
+    "T21"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "ITIL Foundation (Version 5) at PeopleCert",
+      "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-5-foundation-version-50-4154",
+      "kind": "course",
+      "cost": "paid",
+      "note": "The official eBook and learning kit come with the exam bundle; eLearning is sold in the larger bundles."
+    }
+  ]
+}

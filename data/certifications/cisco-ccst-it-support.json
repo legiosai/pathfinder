@@ -1,0 +1,78 @@
+{
+  "id": "cisco-ccst-it-support",
+  "name": "Cisco Certified Support Technician (CCST) IT Support",
+  "provider": "Cisco",
+  "code": "100-140 CCST",
+  "type": "certification",
+  "category": "IT support",
+  "level": "entry",
+  "status": "available",
+  "fee": {
+    "usd": 125,
+    "basis": "Exam only",
+    "note": "Cisco's list price in US dollars."
+  },
+  "exam": {
+    "minutes": 50,
+    "style": "knowledge",
+    "format": "50-minute exam graded pass or fail, at a Pearson VUE test center or online with a proctor; schools can also give it through Certiport. No prerequisites and no experience with equipment needed. Cisco does not publish the passing score and says the number of questions varies.",
+    "validity": "5 years",
+    "languages": [
+      "en",
+      "ar",
+      "zh",
+      "es",
+      "fr",
+      "ja",
+      "pt"
+    ],
+    "delivery": [
+      "online",
+      "test-center"
+    ]
+  },
+  "scope": "Help desk work (queues, tickets, service levels and documentation), hardware and ports, connectivity and access to network resources, Windows, macOS and mobile problems, common threats and social engineering, and job tools such as remote access software and AI for troubleshooting.",
+  "requirements": "",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "Cisco's pages disagree on languages: the exam page lists seven, Spanish included, while the CCST FAQ still says the IT Support exam will be available in English. Check the language when you book.",
+    "CCST certifications earned from July 15, 2025 are valid for five years and are recertified by passing any CCST or higher-level Cisco exam; continuing education credits do not count. Another answer in the same FAQ still calls it a lifetime certification.",
+    "The exam topics document (April 2024) lists six areas without weights."
+  ],
+  "skills": [
+    "helpdesk",
+    "devices",
+    "networking",
+    "security"
+  ],
+  "roles": [
+    "it-support"
+  ],
+  "domains": [],
+  "sources": [
+    "T11",
+    "T12",
+    "T13",
+    "T14"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "CCST IT Support (100-140) exam topics",
+      "url": "https://learningcontent.cisco.com/documents/100-140+CCST+IT+Support+BP+04052024-FINAL_dm.pdf",
+      "kind": "official-guide",
+      "cost": "free"
+    },
+    {
+      "title": "Cisco Networking Academy: IT Support Specialist career path",
+      "url": "https://www.netacad.com/career-paths/it-support-specialist",
+      "kind": "course",
+      "cost": "free",
+      "note": "Four self-paced courses in English, about 30 hours, with a final exam and a digital badge."
+    }
+  ],
+  "access": {
+    "retake": "Cisco's CCST FAQ sets no limit on attempts; it does not state a waiting period or a retake price."
+  }
+}

@@ -40,7 +40,7 @@ import {
 import { localDay } from './lib/access.js';
 import { json, readEvents } from './lib/sse.js';
 import { estimateHours, rank } from './lib/match.js';
-import { t, getLang, label, lib, up } from './i18n.js';
+import { t, getLang, label, lib, perExam, up } from './i18n.js';
 import { badge } from './visuals.js';
 
 // The build writes CHAT_API from scripts/site.mjs here.
@@ -248,7 +248,7 @@ export function mountChat({ data, helpers, onRefine }) {
     const dash = '<span class="c-none">—</span>';
     const exam = (c) => {
       const n = c.exam.question_count || (/^\d/.test(c.exam.questions || '') ? parseInt(c.exam.questions, 10) : null);
-      return [c.exam.minutes ? `${c.exam.minutes} min` : '', n ? t('chat.questions', { n }) : ''].filter(Boolean).join(' · ') || '—';
+      return [c.exam.minutes ? `${perExam(c, c.exam.minutes)} min` : '', n ? t('chat.questions', { n: perExam(c, n) }) : ''].filter(Boolean).join(' · ') || '—';
     };
     const rows = [
       [t('chat.cmp.level'), (c) => lvl(c.level)],

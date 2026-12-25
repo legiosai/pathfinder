@@ -31,7 +31,7 @@ test('the vocabulary is large, unambiguous and uses taxonomy ids only', () => {
 });
 
 test('areas include the categories being added to the catalog', () => {
-  for (const cat of ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking']) assert.ok(AREAS.includes(cat), cat);
+  for (const cat of ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking', 'IT support']) assert.ok(AREAS.includes(cat), cat);
   assert.deepEqual(values(read('ciberseguridad'), 'area'), ['Cybersecurity']);
   assert.deepEqual(values(read('análisis de datos y dashboards'), 'area'), ['Data & analytics']);
 });
@@ -79,6 +79,9 @@ test('synonyms in both languages land on the same skill', () => {
   same('prompting', 'prompts', 'prompt engineering', 'ingeniería de prompts');
   same('networking', 'redes', 'networking', 'routing', 'fundamentos de redes', 'subnetting', 'Network+');
   same('linux', 'Linux', 'línea de comandos', 'bash', 'administración de Linux', 'sistemas operativos', 'Ubuntu', 'RHCSA', 'Linux Essentials');
+  same('helpdesk', 'troubleshooting', 'A+', 'CompTIA A+', 'CCST', 'Google IT Support', 'soporte de TI de Google', 'HDI-SCA');
+  same('devices', 'PC hardware', 'reparación de PC', 'Windows', 'Intune', 'macOS', 'sistemas operativos', 'Tech+', 'A+');
+  same('service-management', 'ITIL', 'ITIL 4', 'ITSM', 'gestión de servicios de TI', 'PeopleCert');
   same('security', 'Fortinet', 'CCNA CyberOps', 'CCNA Cybersecurity', 'certificado de ciberseguridad de Google');
   same('ai-security', 'AI security', 'seguridad de IA', 'prompt injection', 'AI red teaming');
   same('aws', 'AWS', 'Amazon Web Services');
@@ -144,6 +147,24 @@ test('SOC analysts, pentesters and Linux admins are roles of their own', () => {
   const net = read('quiero ser técnico de redes');
   assert.deepEqual(net.profile.want, ['networking']);
   assert.deepEqual(net.areas, ['Networking']);
+});
+
+test('IT support is a role: a job today, or a goal with its topic and area', () => {
+  for (const text of ['trabajo en mesa de ayuda', 'soy técnico de soporte', 'I work at a help desk', 'trabajo en servicio técnico', 'hago soporte']) {
+    assert.deepEqual(read(text).profile.roles, ['it-support'], text);
+    assert.deepEqual(read(text).profile.want, [], text);
+  }
+  for (const text of ['quiero trabajar en soporte técnico', 'I want to get into IT support', 'quiero ser técnico en informática']) {
+    const it = read(text);
+    assert.deepEqual(it.profile.roles, ['it-support'], text);
+    assert.deepEqual(it.profile.want, ['helpdesk'], text);
+    assert.deepEqual(it.areas, ['IT support'], text);
+  }
+  // From support into something else, the goal is the new topic.
+  const out = read('trabajo en help desk y quiero pasarme a ciberseguridad');
+  assert.deepEqual(out.profile.roles, ['it-support']);
+  assert.deepEqual(out.profile.want, ['security']);
+  assert.deepEqual(out.areas, ['Cybersecurity']);
 });
 
 // ---------- what you already use ----------
@@ -237,6 +258,12 @@ test('certification codes from the catalog are recognized', () => {
   assert.deepEqual(read('Google Cloud', { certs }).providers, ['Google Cloud']);
   for (const text of ['algo de Mikrotik', 'quiero aprender RouterOS', 'MikroTik']) assert.deepEqual(read(text, { certs }).providers, ['MikroTik'], text);
   assert.deepEqual(values(read('quiero sacar la MTCNA', { certs }), 'cert'), ['mikrotik-mtcna']);
+  for (const [text, id] of [['MD-102', 'microsoft-md-102'], ['la 100-140', 'cisco-ccst-it-support'], ['FC0-U71', 'comptia-tech-plus']]) {
+    assert.deepEqual(values(read(text, { certs }), 'cert'), [id], text);
+  }
+  assert.deepEqual(read('algo de Apple', { certs }).providers, ['Apple']);
+  // ITIL's code in the catalog, "Version 5", is an everyday phrase.
+  assert.deepEqual(values(read('python version 5', { certs }), 'cert'), []);
 });
 
 // ---------- budget ----------
@@ -432,6 +459,14 @@ test('a beginner into networks or Linux gets an entry-level pick for it first', 
   assert.ok(net[0].cert.skills.includes('networking') && net[0].cert.level === 'entry', net[0].id);
   const linux = suggest('quiero ser administrador Linux, sin experiencia').picks;
   assert.ok(linux[0].cert.skills.includes('linux') && linux[0].cert.level === 'entry', linux[0].id);
+});
+
+test('a beginner into IT support gets entry-level support picks', () => {
+  for (const text of ['quiero trabajar en soporte técnico, sin experiencia', 'I want a help desk job, no experience']) {
+    const { picks } = suggest(text);
+    assert.ok(picks.length >= 3, text);
+    for (const p of picks.slice(0, 3)) assert.ok(p.cert.category === 'IT support' && p.cert.level === 'entry', `${text}: ${p.id}`);
+  }
 });
 
 test('senior DevOps, Kubernetes, hands-on, no AWS: Kubernetes first and no AWS at all', () => {

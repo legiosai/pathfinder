@@ -40,6 +40,7 @@ h1.long { font-size: 52px; }
 <div class="foot"><span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M7 25 13 12l5 7 7-12" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="7" r="2.4" fill="#000"/></svg>pathfinder</span><span>pathfinder.legios.com.ar</span></div>
 <script type="module">
 import { badge, domainColor } from './visuals.js';
+import { duration } from './i18n.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const [catalog, html] = await Promise.all([fetch('catalog.json').then((r) => r.json()), fetch('index.html').then((r) => r.text())]);
 const sprite = html.match(/<svg[^>]*style="display:none"[^>]*>[\s\S]*?<\/svg>/) || html.match(/<svg[^>]*aria-hidden="true"[^>]*>\s*<symbol[\s\S]*?<\/svg>/);
@@ -56,9 +57,7 @@ if (!id) {
   const c = catalog.certifications.find((x) => x.id === id);
   const usd = c.fee.usd;
   const fee = usd == null ? 'Price varies' : usd === 0 ? 'Free' : `US$${usd % 1 ? usd.toFixed(2) : usd}`;
-  const m = c.exam.minutes;
-  const len = m ? (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`) : c.exam.style === 'practical' ? 'Practical' : '';
-  const facts = [fee, len, levels[c.level], c.domains.length ? `${c.domains.length} domains` : ''].filter(Boolean);
+  const facts = [fee, duration(c, 'en'), levels[c.level], c.domains.length ? `${c.domains.length} domains` : ''].filter(Boolean);
   root.className = 'card';
   root.innerHTML = `<div class="badge-box">${badge(c, 280, { label: false })}</div>
     <div>

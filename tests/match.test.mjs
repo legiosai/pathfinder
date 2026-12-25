@@ -21,6 +21,13 @@ test('estimate shrinks with known skills and grows for newcomers', () => {
   assert.ok(most < none && none < fresh, `${most} < ${none} < ${fresh}`);
 });
 
+test('a certification with its own hours uses them instead of the level range', () => {
+  const p = { known: [], experience: 'some' };
+  assert.equal(estimateHours(cert({ level: 'entry' }), p).hours, 25);
+  assert.equal(estimateHours(cert({ level: 'entry', hours: [20, 50] }), p).hours, 50);
+  assert.equal(estimateHours(cert({ level: 'entry', hours: [123, 123] }), { ...p, known: ['agents'] }).hours, 123);
+});
+
 test('wanted skills and role raise the score', () => {
   const base = scoreCert(cert(), emptyProfile()).score;
   const keen = scoreCert(cert(), { ...emptyProfile(), want: ['agents', 'mcp'], roles: ['developer'] }).score;

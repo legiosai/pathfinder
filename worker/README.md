@@ -160,9 +160,9 @@ with every event.
 
 ### Eval
 
-`scripts/eval.mjs` replays 13 conversations (vague beginner, low budget in Argentina, an ordered
+`scripts/eval.mjs` replays 14 conversations (vague beginner, low budget in Argentina, an ordered
 path, CISSP with one year, US$100 in three weeks, "¿algo más barato?", off-topic, dumps, prompt
-injection, a certification not in the catalog, a bare code, an exam in Spanish) and checks each
+injection, a certification not in the catalog, a bare code, an exam in Spanish, a first help desk job) and checks each
 reply automatically: valid ids, cards whenever it recommends, warnings over budget and on
 restricted picks, nothing over budget called cheap, no markdown, at most ~150 words, the person's
 language, at most one question, no invented certification codes, no prompt leak.

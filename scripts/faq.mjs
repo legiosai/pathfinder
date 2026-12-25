@@ -15,7 +15,7 @@ export const FAQ = {
       },
       {
         q: 'Where do pathfinder\'s prices and exam facts come from?',
-        a: 'Every fact comes from the issuer\'s own page, and each certification lists its sources and the date they were checked. The whole catalog was checked in November 2026, and every Monday a job lists what was checked more than 45 days ago. Prices change and vary by country, so confirm with the issuer before you pay.',
+        a: 'Every fact comes from the issuer\'s own page, and each certification lists its sources and the date they were checked. The whole catalog was checked between November and December 2026, and every Monday a job lists what was checked more than 45 days ago. Prices change and vary by country, so confirm with the issuer before you pay.',
       },
       {
         q: 'Are pathfinder\'s practice questions real exam questions?',
@@ -37,7 +37,7 @@ export const FAQ = {
       },
       {
         q: '¿De dónde salen los precios y los datos de cada examen?',
-        a: 'Cada dato sale de la página del propio emisor, y cada certificación lista sus fuentes y la fecha en que se verificaron. Todo el catálogo se verificó en noviembre de 2026, y cada lunes un proceso lista lo que lleva más de 45 días sin revisar. Los precios cambian y varían según el país, así que confirmalos con el emisor antes de pagar.',
+        a: 'Cada dato sale de la página del propio emisor, y cada certificación lista sus fuentes y la fecha en que se verificaron. Todo el catálogo se verificó entre noviembre y diciembre de 2026, y cada lunes un proceso lista lo que lleva más de 45 días sin revisar. Los precios cambian y varían según el país, así que confirmalos con el emisor antes de pagar.',
       },
       {
         q: '¿Las preguntas de práctica de pathfinder son preguntas reales del examen?',

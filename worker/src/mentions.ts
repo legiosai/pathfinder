@@ -14,7 +14,7 @@ interface Named {
 
 /** Words too common in prose to identify a certification on their own (two-word names). */
 const GENERIC = new Set(
-  'ai data cloud security engineer engineering developer development associate professional expert specialist operations infrastructure networking agentic generative science accelerated foundations fundamentals architect administrator analyst certified models model application applications platform rack interconnect context course certificate exam'.split(
+  'ai data cloud security engineer engineering developer development associate professional expert specialist operations infrastructure networking agentic generative science accelerated foundations fundamentals architect administrator analyst certified models model application applications platform rack interconnect context course certificate exam support'.split(
     ' ',
   ),
 );

@@ -1,0 +1,112 @@
+{
+  "id": "comptia-tech-plus",
+  "name": "CompTIA Tech+",
+  "provider": "CompTIA",
+  "code": "FC0-U71",
+  "type": "certification",
+  "category": "IT support",
+  "level": "entry",
+  "status": "available",
+  "fee": {
+    "usd": 129,
+    "basis": "Exam only",
+    "note": "US list price for one Tech+ voucher in the store on CompTIA's Tech+ page; prices are set by country and currency. The same store lists a voucher with Retake Assurance at $179 and bundles with CertMaster training from $198."
+  },
+  "exam": {
+    "minutes": 60,
+    "style": "knowledge",
+    "format": "Up to 70 multiple-choice questions in 60 minutes, at a Pearson VUE test center or online with a remote proctor. No prior experience necessary.",
+    "questions": "Maximum of 70",
+    "question_count": 70,
+    "passing": "650 scaled (out of 900)",
+    "validity": "Does not expire",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "delivery": [
+      "online",
+      "test-center"
+    ]
+  },
+  "scope": "A first look at tech for people deciding on a career: concepts and terminology, infrastructure, applications and software, software development concepts, data and databases, and security.",
+  "requirements": "",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "The page lists two exam codes: FC0-U71 does not expire, while FC0-U71-CE is valid for five years and is renewed by passing the latest version of the exam. Check which one you are booking.",
+    "V6 launched on July 16, 2024. CompTIA's page gives no retirement date.",
+    "Every attempt is paid in full: CompTIA gives no free retests or retake discounts, except through a voucher bought with Retake Assurance."
+  ],
+  "skills": [
+    "devices",
+    "networking",
+    "security"
+  ],
+  "roles": [
+    "it-support",
+    "business"
+  ],
+  "domains": [
+    {
+      "name": "Tech concepts and terminology",
+      "weight": 13
+    },
+    {
+      "name": "Infrastructure",
+      "weight": 24
+    },
+    {
+      "name": "Applications and software",
+      "weight": 18
+    },
+    {
+      "name": "Software development concepts",
+      "weight": 13
+    },
+    {
+      "name": "Data and database fundamentals",
+      "weight": 13
+    },
+    {
+      "name": "Security",
+      "weight": 19
+    }
+  ],
+  "domains_note": "Weights from CompTIA's Tech+ page (V6), read 2026-12-25.",
+  "sources": [
+    "T05",
+    "T06",
+    "D09",
+    "D10",
+    "D11"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "Tech+ (V6) exam objectives",
+      "url": "https://lecbyo.files.cmp.optimizely.com/download/1e77e02ebef111efbcf946d2fe8fe33a",
+      "kind": "official-guide",
+      "cost": "free",
+      "note": "Linked from CompTIA's Tech+ page."
+    },
+    {
+      "title": "CompTIA CertMaster Learn",
+      "url": "https://www.comptia.org/en-us/resources/certmaster-training/learn/",
+      "kind": "course",
+      "cost": "paid",
+      "note": "CompTIA's self-paced course; $174 for Tech+ in the US store."
+    },
+    {
+      "title": "CompTIA CertMaster Practice",
+      "url": "https://www.comptia.org/en-us/resources/certmaster-training/practice/",
+      "kind": "practice",
+      "cost": "paid",
+      "note": "CompTIA's adaptive practice questions; $79 for Tech+ in the US store."
+    }
+  ],
+  "access": {
+    "retake": "No wait before a second attempt and at least 14 calendar days before a third or later one; each attempt costs the full price unless the voucher includes Retake Assurance.",
+    "accommodations": "English as a Second Language adds 30 minutes, automatically, to exams taken in English in non-English-speaking countries where no localized version is available. Tech+ is not offered in Spanish."
+  }
+}

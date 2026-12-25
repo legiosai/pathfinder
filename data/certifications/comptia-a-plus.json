@@ -1,0 +1,143 @@
+{
+  "id": "comptia-a-plus",
+  "name": "CompTIA A+",
+  "provider": "CompTIA",
+  "code": "220-1201 / 220-1202",
+  "type": "certification",
+  "category": "IT support",
+  "level": "entry",
+  "hours": [
+    20,
+    50
+  ],
+  "status": "available",
+  "fee": {
+    "usd": 548,
+    "basis": "Two exams",
+    "note": "Two exam vouchers at $274 each, one for Core 1 and one for Core 2: US list price in the store on CompTIA's A+ page; prices are set by country and currency. The same store lists a voucher with Retake Assurance at $359 and bundles for both exams with CertMaster training from $748."
+  },
+  "exam": {
+    "count": 2,
+    "minutes": 90,
+    "style": "knowledge",
+    "format": "Two exams of 90 minutes, Core 1 (220-1201) and Core 2 (220-1202), each with up to 90 multiple-choice, drag-and-drop and performance-based questions, at a Pearson VUE test center or online with a remote proctor. You can take them in any order, but both must be from the same version. CompTIA recommends 12 months of hands-on experience in IT support; it is a recommendation, not a prerequisite.",
+    "questions": "Maximum of 90 per exam",
+    "question_count": 90,
+    "passing": "675 (Core 1) and 700 (Core 2), scaled (out of 900)",
+    "validity": "3 years",
+    "languages": [
+      "en",
+      "de",
+      "ja"
+    ],
+    "delivery": [
+      "online",
+      "test-center"
+    ]
+  },
+  "scope": "Vendor-neutral IT support: mobile devices, PC hardware, networks, virtualization and cloud basics, installing and supporting Windows, macOS, Linux and mobile operating systems, security, hardware, network and software troubleshooting, and working procedures such as documentation, safety and communication.",
+  "requirements": "",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "V15 launched on March 25, 2025. CompTIA estimates its retirement for 2028 (usually three years after launch).",
+    "CompTIA's pages disagree on languages: the Core 1 and Core 2 pages list English, German and Japanese, while the page for both exams lists English only. None of them lists Spanish.",
+    "Every attempt is paid in full: CompTIA gives no free retests or retake discounts, except through a voucher bought with Retake Assurance.",
+    "Renewal: the certification lasts three years. Renew with 20 CEUs plus a $75 CE fee per three-year cycle, through CertMaster CE, by passing the latest version of the exams, or with some higher-level CompTIA certifications."
+  ],
+  "skills": [
+    "helpdesk",
+    "devices",
+    "networking",
+    "security"
+  ],
+  "roles": [
+    "it-support"
+  ],
+  "domains": [
+    {
+      "name": "Core 1: Mobile devices",
+      "weight": 6.5
+    },
+    {
+      "name": "Core 1: Networking",
+      "weight": 11.5
+    },
+    {
+      "name": "Core 1: Hardware",
+      "weight": 12.5
+    },
+    {
+      "name": "Core 1: Virtualization and cloud computing",
+      "weight": 5.5
+    },
+    {
+      "name": "Core 1: Hardware and network troubleshooting",
+      "weight": 14
+    },
+    {
+      "name": "Core 2: Operating systems",
+      "weight": 14
+    },
+    {
+      "name": "Core 2: Security",
+      "weight": 14
+    },
+    {
+      "name": "Core 2: Software troubleshooting",
+      "weight": 11.5
+    },
+    {
+      "name": "Core 2: Operational procedures",
+      "weight": 10.5
+    }
+  ],
+  "domains_note": "Each exam has its own weights that add up to 100: Core 1 is 13, 23, 25, 11 and 28%, and Core 2 is 28, 28, 23 and 21%. Both exams are required, so each weight is halved here. From CompTIA's Core 1 and Core 2 pages, read 2026-12-25.",
+  "sources": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T06",
+    "T07",
+    "D09",
+    "D10",
+    "D11",
+    "F06"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "A+ Core 1 (220-1201) exam objectives",
+      "url": "https://lecbyo.files.cmp.optimizely.com/download/34be017cb73211ef8985a6f347fbf652",
+      "kind": "official-guide",
+      "cost": "free",
+      "note": "Linked from CompTIA's A+ Core 1 page."
+    },
+    {
+      "title": "A+ Core 2 (220-1202) exam objectives",
+      "url": "https://lecbyo.files.cmp.optimizely.com/download/cefedfb2b8a511ef809306d06d323538",
+      "kind": "official-guide",
+      "cost": "free",
+      "note": "Linked from CompTIA's A+ Core 2 page."
+    },
+    {
+      "title": "CompTIA CertMaster Learn",
+      "url": "https://www.comptia.org/en-us/resources/certmaster-training/learn/",
+      "kind": "course",
+      "cost": "paid",
+      "note": "CompTIA's self-paced course; $684 for Core 1 and Core 2 together in the US store."
+    },
+    {
+      "title": "CompTIA CertMaster Practice",
+      "url": "https://www.comptia.org/en-us/resources/certmaster-training/practice/",
+      "kind": "practice",
+      "cost": "paid",
+      "note": "CompTIA's adaptive practice questions; $279 for Core 1 and Core 2 together in the US store."
+    }
+  ],
+  "access": {
+    "retake": "No wait before a second attempt and at least 14 calendar days before a third or later one; each attempt costs the full price unless the voucher includes Retake Assurance.",
+    "accommodations": "English as a Second Language adds 30 minutes, automatically, to exams taken in English in non-English-speaking countries where no localized version is available. A+ is not offered in Spanish."
+  }
+}

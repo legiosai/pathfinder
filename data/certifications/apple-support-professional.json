@@ -1,0 +1,83 @@
+{
+  "id": "apple-support-professional",
+  "name": "Apple Certified Support Professional",
+  "provider": "Apple",
+  "code": "Device Support",
+  "type": "certification",
+  "category": "IT support",
+  "level": "entry",
+  "status": "available",
+  "fee": {
+    "usd": 149,
+    "basis": "Exam only",
+    "note": "Price in Apple's certification FAQ (April 2026), which says it can change. A US$50 recertification discount applies automatically while your certification is current."
+  },
+  "exam": {
+    "minutes": 120,
+    "style": "knowledge",
+    "format": "Apple Device Support exam: about 80 scored multiple-choice questions, with one or several right answers, in 120 minutes and without access to any resource. Online with a live proctor through Pearson VUE, or in person at select test centers. It covers iOS 27, iPadOS 27 and macOS 27. Apple asks for practical experience supporting its devices.",
+    "questions": "About 80 scored",
+    "question_count": 80,
+    "passing": "75%",
+    "validity": "2 years",
+    "languages": [
+      "en"
+    ],
+    "delivery": [
+      "online",
+      "test-center"
+    ]
+  },
+  "scope": "Supporting iPhone, iPad and Mac in an organization: device management, Managed Apple Accounts and iCloud, setup, backup and recovery, software updates and storage, network connections, privacy and security, and diagnostic tools.",
+  "requirements": "",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "The current course and exam are in English. Apple says localized versions will be available on January 28, 2027, but its pages do not list the languages.",
+    "Badges are typically valid for two years; you keep yours current by passing the exam of that moment before it expires.",
+    "The practice exam is paid."
+  ],
+  "timeline": [
+    {
+      "date": "2027-01-28",
+      "kind": "opens",
+      "text": "Localized versions of the current course and exam become available, according to Apple.",
+      "source": "T22"
+    }
+  ],
+  "skills": [
+    "helpdesk",
+    "devices"
+  ],
+  "roles": [
+    "it-support"
+  ],
+  "domains": [],
+  "sources": [
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "Preparing for the Apple Device Support exam",
+      "url": "https://it-training.apple.com/support/tutorials/course/sup020/",
+      "kind": "official-guide",
+      "cost": "free"
+    },
+    {
+      "title": "Apple Device Support course",
+      "url": "https://it-training.apple.com/support/tutorials/course/",
+      "kind": "course",
+      "cost": "free",
+      "note": "Apple's self-paced course, about 10 hours, open without signing in."
+    }
+  ],
+  "access": {
+    "retake": "After a failed attempt you can buy another exam and retake it after 7 days, with four attempts at most.",
+    "accommodations": "If the exam is not offered in your primary language, you can request one additional hour."
+  }
+}
