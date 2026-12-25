@@ -13,7 +13,8 @@ disappears on the dark theme. Their webp files add a plain white fill inside the
 badge frame, as ISC2 shows them on white; `scripts/badges.mjs` does not do this, so
 redo the fill by hand if you regenerate them.
 
-The Cisco CCNA Cybersecurity badge (`cisco-ccna-cybersecurity.webp`) ships on a plain
-white square, and its lettering is dark too, so removing the white would leave it unreadable
-on the dark theme. Its webp keeps the white as a card with rounded corners instead;
-`scripts/badges.mjs` does not do this either, so redo it by hand if you regenerate it.
+The Cisco CCNA Cybersecurity and CCST IT Support badges (`cisco-ccna-cybersecurity.webp`,
+`cisco-ccst-it-support.webp`) ship on a plain white square, and their lettering is dark too, so
+removing the white would leave them unreadable on the dark theme. Their webp files keep the white
+as a card with rounded corners instead; `scripts/badges.mjs` does not do this either, so redo it
+by hand if you regenerate them.
