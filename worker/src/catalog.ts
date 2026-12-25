@@ -84,7 +84,8 @@ export interface Catalog {
 
 /** What a request needs: the system prompt and the ids it may show. */
 export interface CompiledCatalog {
-  system: string;
+  /** The system prompt on a day (YYYY-MM-DD): the same bytes for every request of that day. */
+  system: (today: string) => string;
   count: number;
   ids: ReadonlySet<string>;
   certs: readonly CatalogCert[];
@@ -240,6 +241,9 @@ const until = (n: AccessNote) => {
   return n.until ? `${text} (until ${n.until})` : text;
 };
 
+/** The offers still open on `today`, by the site's rule (site/lib/access.js): `until` is the last day. */
+const stillOpen = (notes: AccessNote[] | undefined, today: string) => (notes ?? []).filter((n) => !n.until || n.until >= today);
+
 function certBlock(cert: CatalogCert, today: string): string {
   const domains = [...cert.domains]
     .sort((a, b) => b.weight - a.weight || byKey(a.name, b.name))
@@ -265,8 +269,10 @@ function certBlock(cert: CatalogCert, today: string): string {
   if (cert.requirements) lines.push(`requirements: ${cert.requirements}`);
   if (cert.caveats?.length) lines.push(`caveats: ${shorten(cert.caveats.join(' | '), CAPS.caveats)}`);
   const a = cert.access;
-  if (a?.free_routes?.length) lines.push(`free routes: ${a.free_routes.map(until).join(' | ')}`);
-  if (a?.discounts?.length) lines.push(`discounts: ${a.discounts.map(until).join(' | ')}`);
+  const free = stillOpen(a?.free_routes, today);
+  const discounts = stillOpen(a?.discounts, today);
+  if (free.length) lines.push(`free routes: ${free.map(until).join(' | ')}`);
+  if (discounts.length) lines.push(`discounts: ${discounts.map(until).join(' | ')}`);
   if (a?.retake) lines.push(`retake: ${shorten(a.retake, CAPS.access)}`);
   if (a?.accommodations) lines.push(`accommodations: ${shorten(a.accommodations, CAPS.access)}`);
   // Only what is still ahead: past entries are history, and dropping them keeps the prompt short.
@@ -291,7 +297,7 @@ function pathLine(path: StudyPath): string {
 /**
  * Deterministic text form of the catalog: the same catalog on the same day always gives the same
  * bytes, whatever the order of the input, so the cached prompt prefix stays valid. `today`
- * (YYYY-MM-DD) only decides which timeline entries are still ahead.
+ * (YYYY-MM-DD) only decides which offers are still open and which timeline entries still ahead.
  */
 export function compactCatalog(catalog: Catalog, today = ''): string {
   const t = catalog.taxonomy ?? {};
@@ -318,11 +324,25 @@ export function compactCatalog(catalog: Catalog, today = ''): string {
 
 export const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-export function compileCatalog(json: unknown, today = ''): CompiledCatalog {
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * The day to answer for: the visitor's own, as their page sent it, because the site ends offers at
+ * the visitor's midnight. Time zones go from UTC-12 to UTC+14, so at any moment it is one of at most
+ * three days somewhere; anything else sent gets the UTC day. That way the prompt never carries text
+ * a client made up, and at most three versions of it are in use at once.
+ */
+export function visitorDay(sent: string | undefined, now: number): string {
+  const days = [now, now - 12 * HOUR_MS, now + 14 * HOUR_MS].map(isoDay);
+  return days.find((day) => day === sent) ?? days[0];
+}
+
+export function compileCatalog(json: unknown): CompiledCatalog {
   const catalog = parseCatalog(json);
   const certs = [...catalog.certifications].sort((a, b) => byKey(a.id, b.id));
   return {
-    system: buildSystemPrompt(compactCatalog(catalog, today)),
+    // Written on every request (about a millisecond) and never kept: this copy can outlive the day.
+    system: (today) => buildSystemPrompt(compactCatalog(catalog, today), today),
     count: certs.length,
     ids: new Set(certs.map((c) => c.id)),
     certs,
@@ -370,14 +390,13 @@ export class CatalogStore {
 
   private async load(): Promise<CompiledCatalog> {
     const { url, cache, log } = this.options;
-    const today = isoDay(this.now());
     try {
       const hit = await cache?.match(url).catch(() => undefined);
-      if (hit) return this.keep(compileCatalog(await hit.json(), today));
+      if (hit) return this.keep(compileCatalog(await hit.json()));
       const res = await this.options.fetch(url, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(`catalog fetch returned ${res.status}`);
       const text = await res.text();
-      const compiled = compileCatalog(JSON.parse(text), today);
+      const compiled = compileCatalog(JSON.parse(text));
       if (cache) {
         const copy = new Response(text, {
           headers: { 'content-type': 'application/json', 'cache-control': `max-age=${Math.round(this.ttlMs / 1000)}` },

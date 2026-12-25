@@ -3,7 +3,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 import { buildParams, startTurn, type Log } from './chat';
-import { CatalogStore, type CompiledCatalog } from './catalog';
+import { CatalogStore, visitorDay, type CompiledCatalog } from './catalog';
 import { readConfig, type Env } from './config';
 import { corsHeaders, isAllowedOrigin, preflightHeaders, setExtraOrigins } from './cors';
 import { planMock } from './mock';
@@ -173,7 +173,7 @@ export function createHandler(deps: Deps) {
     };
     const turn = await startTurn({
       client: deps.createClient(env),
-      params: buildParams(config, catalog, chatRequest),
+      params: buildParams(config, catalog, chatRequest, visitorDay(chatRequest.today, deps.now())),
       known: catalog.ids,
       mentions: catalog.mentions,
       meta,

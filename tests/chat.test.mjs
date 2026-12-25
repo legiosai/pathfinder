@@ -26,6 +26,7 @@ import {
   unknownIds,
   userText,
 } from '../site/lib/chat.js';
+import { localDay } from '../site/lib/access.js';
 import { STR } from '../site/i18n.js';
 
 const user = (content) => ({ role: 'user', content });
@@ -88,6 +89,15 @@ test('the request sends back what the answers showed and the kept profile', () =
   assert.equal('profile' in toRequest([user('hola')], 'es'), false);
   // An answer that only compared still counts as shown.
   assert.deepEqual(toRequest([user('a'), { role: 'assistant', content: '', comparison: ['a-b', 'c-d'] }, user('b')], 'en').messages[1], { role: 'assistant', content: '', picks: ['a-b', 'c-d'] });
+});
+
+test("the request carries the day in the visitor's time zone, the one the site ends offers by", async () => {
+  const today = localDay(new Date(2026, 11, 31, 23, 59, 59).getTime());
+  assert.equal(toRequest([user('hola')], 'es', null, today).today, '2026-12-31');
+  assert.equal('today' in toRequest([user('hola')], 'es'), false);
+  // Without it the endpoint goes by the UTC day and nothing looks wrong, so hold the page to sending it.
+  const page = await readFile(new URL('../site/chat.js', import.meta.url), 'utf8');
+  assert.match(page, /JSON\.stringify\(toRequest\(.+, localDay\(Date\.now\(\)\)\)\)/);
 });
 
 // ---------- what the stream carries ----------

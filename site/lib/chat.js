@@ -2,11 +2,12 @@
 // endpoint, when the on-device matcher answers instead, what is saved, and how the assistant's text
 // becomes HTML. No DOM, no storage and no network here; site/chat.js does those.
 //
-// The endpoint (POST {api}/chat) takes { messages, lang, profile? }: messages alternate, start and end
-// with the user, at most 20 of them, the user's at most 1,000 characters each and the assistant's
-// 4,000. Assistant messages carry the ids of the certifications shown with them (cards, roadmap and
-// comparison) in `picks`, so the model knows what the person has seen; their text may be empty when
-// they have picks. `profile` is what the endpoint's `profile` events recorded, sent back each turn.
+// The endpoint (POST {api}/chat) takes { messages, lang, profile?, today? }: messages alternate, start
+// and end with the user, at most 20 of them, the user's at most 1,000 characters each and the
+// assistant's 4,000. Assistant messages carry the ids of the certifications shown with them (cards,
+// roadmap and comparison) in `picks`, so the model knows what the person has seen; their text may be
+// empty when they have picks. `profile` is what the endpoint's `profile` events recorded, sent back
+// each turn. `today` is the visitor's calendar day, so an offer ends in the chat when it does here.
 //
 // Besides `text`, `done` and `error`, the stream may carry `picks` (cards, each with an optional
 // warning), `roadmap`, `comparison`, `profile` and `replies`; read*() below check their shape.
@@ -24,7 +25,7 @@ export const STALL_MS = 45000;
 export const shownIds = (m) => [...new Set([...(m.picks || []).map((p) => p.id), ...(m.roadmap?.steps || []).map((s) => s.id), ...(m.comparison || [])])];
 
 /** The request body for the conversation so far. Empty answers without picks are left out. */
-export function toRequest(messages, lang, profile = null) {
+export function toRequest(messages, lang, profile = null, today = null) {
   const list = [];
   for (const m of messages) {
     if (m.role !== 'user' && m.role !== 'assistant') continue;
@@ -44,6 +45,7 @@ export function toRequest(messages, lang, profile = null) {
   const body = { messages: list.slice(start), lang: lang === 'es' ? 'es' : 'en' };
   const kept = readProfile(profile);
   if (Object.keys(kept).length) body.profile = kept;
+  if (today) body.today = today;
   return body;
 }
 
