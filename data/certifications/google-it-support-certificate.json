@@ -1,0 +1,109 @@
+{
+  "id": "google-it-support-certificate",
+  "name": "Google IT Support Professional Certificate",
+  "provider": "Google",
+  "code": "IT Support Certificate",
+  "type": "certificate",
+  "category": "IT support",
+  "level": "entry",
+  "hours": [
+    123,
+    123
+  ],
+  "status": "available",
+  "fee": {
+    "usd": null,
+    "basis": "Coursera subscription",
+    "note": "Paid as a monthly Coursera subscription: US$49 a month in the U.S. and Canada after a 7-day free trial, so the total depends on how long you take. Google says many learners finish in three to six months and that the price may be lower in other countries."
+  },
+  "exam": {
+    "minutes": null,
+    "style": "knowledge",
+    "format": "No final proctored exam. The certificate is earned by passing the graded assignments in each course of the online program, alongside hands-on labs. Self-paced; Coursera estimates 3 months at 10 hours a week.",
+    "languages": [
+      "en",
+      "es"
+    ],
+    "delivery": [
+      "online"
+    ]
+  },
+  "scope": "Entry-level IT support skills: troubleshooting and customer service, computer networking, operating systems, system administration and infrastructure services, and IT security, plus job search preparation with AI.",
+  "requirements": "No prior experience or degree required.",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "Spanish: Google's courses taught in Spanish ('Aspectos básicos de la asistencia técnica' and the rest) are online and listed as part of the 'Soporte de Tecnologías de la Información de Google' certificate, but that program's own Coursera address now opens the English program, which offers Spanish only as an automatic translation of the instructional content. Check the language when you enroll.",
+    "This is a course certificate, not a proctored certification. Google says it prepares for the CompTIA A+ exams, and that graduates who also pass them earn a dual credential from CompTIA and Google.",
+    "Coursera's page gives two figures for the ACE college credit recommendation, up to 15 credits in the description and 12 in the FAQ; each institution decides whether to accept it."
+  ],
+  "skills": [
+    "helpdesk",
+    "devices",
+    "networking",
+    "linux",
+    "security"
+  ],
+  "roles": [
+    "it-support"
+  ],
+  "domains": [
+    {
+      "name": "Technical Support Fundamentals",
+      "weight": 15
+    },
+    {
+      "name": "The Bits and Bytes of Computer Networking",
+      "weight": 18
+    },
+    {
+      "name": "Operating Systems and You: Becoming a Power User",
+      "weight": 23
+    },
+    {
+      "name": "System Administration and IT Infrastructure Services",
+      "weight": 19.5
+    },
+    {
+      "name": "IT Security: Defense against the digital dark arts",
+      "weight": 19.5
+    },
+    {
+      "name": "Accelerate Your Job Search with AI (optional)",
+      "weight": 5
+    }
+  ],
+  "domains_note": "Not exam domains: the program has no final exam. Weights are the course lengths Coursera lists on the program page (19, 22, 28, 24, 24 and 6 hours), converted to shares of the 123 hours and rounded so they add up to 100. Read 2026-12-25.",
+  "sources": [
+    "T08",
+    "T09",
+    "T10",
+    "F54"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "Google IT Support Professional Certificate on Coursera",
+      "url": "https://www.coursera.org/professional-certificates/google-it-support",
+      "kind": "course",
+      "cost": "paid",
+      "note": "The program itself: six courses with labs and graded assignments."
+    },
+    {
+      "title": "Aspectos básicos de la asistencia técnica (curso 1 en español)",
+      "url": "https://www.coursera.org/learn/asistencia-tecnica",
+      "kind": "course",
+      "cost": "paid",
+      "lang": "es",
+      "note": "First course of the version taught in Spanish."
+    }
+  ],
+  "access": {
+    "discounts": [
+      {
+        "text": "Coursera financial aid: apply per course (reviewed in up to 16 days); it lowers the price based on your application and location but cannot cover the full cost.",
+        "url": "https://www.coursera.support/s/article/209819033-Apply-for-Financial-Aid-or-a-Scholarship"
+      }
+    ]
+  }
+}

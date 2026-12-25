@@ -62,7 +62,7 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
 // Categories, in the order the filter lists them.
-const CATS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking'];
+const CATS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking', 'IT support'];
 
 // Levels as trail difficulty signs.
 const SIGN = {
@@ -538,10 +538,10 @@ function notFound(target, title, id) {
 }
 
 // ---------- certification page ----------
-/** The estimated study hours for certifications at this level. */
+/** The estimated study hours: the certification's own when it has them, otherwise its level's. */
 function studyHours(c) {
-  const range = DATA.taxonomy.levels.find((l) => l.id === c.level)?.hours;
-  return range ? `${range[0]}–${range[1]} h` : '';
+  const range = c.hours || DATA.taxonomy.levels.find((l) => l.id === c.level)?.hours;
+  return range ? `${[...new Set(range)].join('–')} h` : '';
 }
 
 /** Exam languages by name in the interface language, Spanish first: { es: [...], other: [...] } or null when unknown. */
@@ -697,7 +697,7 @@ function renderCert(id) {
     stat(t('stat.passing'), ex(c.exam.passing)),
     stat(t('stat.valid'), ex(c.exam.validity)),
     stat(t('stat.format'), LABELS[c.exam.style]),
-    stat(t('stat.hours'), studyHours(c), t('stat.hoursSub')),
+    stat(t('stat.hours'), studyHours(c), t(c.hours ? 'stat.hoursOwn' : 'stat.hoursSub')),
     langs ? stat(t('stat.langs'), langsHtml(langs), '', { html: true, title: [...langs.es, ...langs.other].join(', ') }) : '',
     stat(t('stat.delivery'), deliveryText(c)),
     stat(t('stat.registration'), LABELS[c.status]),

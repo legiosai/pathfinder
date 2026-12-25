@@ -217,6 +217,33 @@
       ]
     },
     {
+      "id": "it-support",
+      "category": "IT support",
+      "title": { "en": "IT support", "es": "Soporte técnico" },
+      "summary": {
+        "en": "Help people with their computers, accounts and connections: a common first job in IT.",
+        "es": "Ayudar a la gente con sus equipos, cuentas y conexiones: un primer trabajo común en IT."
+      },
+      "steps": [
+        {
+          "certs": ["google-it-support-certificate", "comptia-tech-plus", "cisco-ccst-it-support"],
+          "note": { "en": "The basics, no experience needed: Google's is a course with labs, the other two are single exams.", "es": "Lo básico, sin experiencia previa: la de Google es un curso con labs; las otras dos son un solo examen." }
+        },
+        {
+          "certs": ["comptia-a-plus"],
+          "note": { "en": "Two exams: hardware and networks, then operating systems and security.", "es": "Son dos exámenes: uno de hardware y redes, otro de sistemas operativos y seguridad." }
+        },
+        {
+          "certs": ["comptia-network-plus", "peoplecert-itil-foundation", "hdi-support-center-analyst", "apple-support-professional"],
+          "note": { "en": "Pick by the job: networks, how IT services are run, the help desk itself or Apple devices.", "es": "Elegí según el puesto: redes, cómo se gestionan los servicios de TI, la mesa de ayuda o equipos Apple." }
+        },
+        {
+          "certs": ["microsoft-md-102"],
+          "note": { "en": "Manage a company's devices with Intune; it expects hands-on experience.", "es": "Administrar los equipos de una empresa con Intune; pide experiencia práctica." }
+        }
+      ]
+    },
+    {
       "id": "ai-engineering",
       "category": "AI engineering",
       "title": { "en": "Build with AI", "es": "Construir con IA" },

@@ -111,9 +111,11 @@ export function validate({ certifications, sources, reports, taxonomy, practice 
     if (!TYPES.includes(c.type)) err(w, `type must be one of ${TYPES.join(', ')}`);
     if (!LEVELS.includes(c.level)) err(w, `level must be one of ${LEVELS.join(', ')}`);
     if (!STATUSES.includes(c.status)) err(w, `status must be one of ${STATUSES.join(', ')}`);
+    if ('hours' in c && !(Array.isArray(c.hours) && c.hours.length === 2 && c.hours.every((h) => Number.isInteger(h) && h > 0) && c.hours[0] <= c.hours[1])) err(w, 'hours must be [low, high] in whole hours');
     if (!c.fee || !(c.fee.usd === null || (typeof c.fee.usd === 'number' && c.fee.usd >= 0))) err(w, 'fee.usd must be a number >= 0 or null');
     if (!c.exam || !STYLES.includes(c.exam.style)) err(w, `exam.style must be one of ${STYLES.join(', ')}`);
     if (c.exam && !(c.exam.minutes === null || (Number.isInteger(c.exam.minutes) && c.exam.minutes > 0))) err(w, 'exam.minutes must be a positive integer or null');
+    if (c.exam && 'count' in c.exam && !(Number.isInteger(c.exam.count) && c.exam.count > 1)) err(w, 'exam.count must be a whole number above 1 (leave it out for a single exam)');
     if (c.exam && (!str(c.exam.format) || !c.exam.format)) err(w, 'missing exam.format');
     if (c.exam && 'question_count' in c.exam && !(Number.isInteger(c.exam.question_count) && c.exam.question_count > 0)) err(w, 'exam.question_count must be a positive integer');
     if (c.exam && 'languages' in c.exam) {

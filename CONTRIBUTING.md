@@ -15,9 +15,11 @@ Thanks for helping keep the catalog accurate. Most contributions are data: a cor
 | Field | What goes there |
 |---|---|
 | `level` | `entry`, `associate`, `professional` or `expert`, following the issuer's own tiering where it has one |
+| `hours` | Study hours to plan for, `[low, high]`, only when the level's range in `data/taxonomy.json` doesn't fit: the published length of a course, or the level's range once per exam when there are several (CompTIA A+ is `[20, 50]`) |
 | `status` | `available`, `restricted` (eligibility limits: explain them in `requirements`) or `upcoming` |
 | `fee.usd` | List price in US dollars, or `null` when the issuer prices by region. Put conditions in `fee.note` and `fee.basis` (for example "Exam only" or "Training + exam") |
 | `exam.minutes` | Appointment length, or `null` when the issuer does not publish one |
+| `exam.count` | How many exams the certification takes, only when there are several (CompTIA A+ takes 2). `exam.minutes`, `exam.questions` and `exam.question_count` are then per exam, and `fee.usd` is the price of all of them |
 | `exam.style` | `knowledge` (questions), `practical` (hands-on) or `hybrid` |
 | `exam.question_count` | A whole number used to pace mock exams: the exact count, or the maximum when the issuer gives a range ("100–125" is 125, "65 (50 scored)" is 65). Keep the issuer's wording in `exam.questions`. Required when the certification has practice questions |
 | `exam.languages` | Language codes the exam can be taken in, as the issuer lists them: `en`, `es`, `pt-BR`, `ja`… Use `es-419` (Latin America) and `es-ES` (Spain) when the issuer tells the two apart. Leave the field out when the issuer does not say; never an empty list |

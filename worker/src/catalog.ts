@@ -31,6 +31,8 @@ export interface CatalogCert {
   type?: string;
   category: string;
   level: string;
+  /** Study hours to plan for, when the level's range doesn't fit (two exams, a long course). */
+  hours?: [number, number];
   status: string;
   fee: { usd: number | null; basis?: string; note?: string };
   exam: {
@@ -153,6 +155,10 @@ function parseRegions(v: unknown): Record<string, string> {
   return out;
 }
 
+function parseHours(v: unknown): [number, number] | undefined {
+  return Array.isArray(v) && v.length === 2 && v.every((h) => typeof h === 'number' && h > 0) ? [v[0], v[1]] : undefined;
+}
+
 /** Checks the fields the prompt relies on and normalizes the rest. Throws on a malformed catalog. */
 export function parseCatalog(json: unknown): Catalog {
   if (!isObject(json) || !Array.isArray(json.certifications) || json.certifications.length === 0) {
@@ -180,6 +186,7 @@ export function parseCatalog(json: unknown): Catalog {
       type: clean(c.type),
       category: clean(c.category),
       level: clean(c.level),
+      hours: parseHours(c.hours),
       status: clean(c.status),
       fee: { usd: typeof fee.usd === 'number' ? fee.usd : null, basis: clean(fee.basis), note: clean(fee.note) },
       exam: {
@@ -258,6 +265,7 @@ function certBlock(cert: CatalogCert, today: string): string {
     ...(cert.type && cert.type !== 'certification' ? [`type: ${cert.type}`] : []),
     `category: ${cert.category}`,
     `level: ${cert.level}`,
+    ...(cert.hours ? [`study hours: ${[...new Set(cert.hours)].join('-')}`] : []),
     `status: ${cert.status}`,
     `fee: ${fee(cert)}`,
     `exam: ${exam(cert)}`,

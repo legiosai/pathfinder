@@ -54,6 +54,7 @@ const en = {
   'cat.Cybersecurity': 'Cybersecurity',
   'cat.Data & analytics': 'Data & analytics',
   'cat.Networking': 'Networking',
+  'cat.IT support': 'IT support',
 
   'search.placeholder': 'Search name, code or topic',
   'search.aria': 'Search certifications',
@@ -232,6 +233,7 @@ const en = {
   'stat.ai': 'AI in the exam',
   'stat.hours': 'Study time',
   'stat.hoursSub': 'rough range for the level',
+  'stat.hoursOwn': 'rough total',
   'stat.langs': 'Exam languages',
   'stat.langsMore': ({ n }) => `and ${n} more`,
   'stat.delivery': 'Where you take it',
@@ -385,8 +387,8 @@ const en = {
   'home.title': 'Compare IT certifications · pathfinder',
 
   // Static certification pages, written at build time by scripts/pages.mjs.
-  'page.desc': ({ name, code, usd, fee, minutes, questions, practice }) => {
-    const facts = [usd === 0 ? 'free exam' : usd ? `${fee} exam` : '', minutes ? `${minutes} minutes` : '', questions ? `${questions} questions` : ''].filter(Boolean);
+  'page.desc': ({ name, code, usd, fee, exams, minutes, questions, practice }) => {
+    const facts = [usd === 0 ? 'free exam' : usd ? (exams > 1 ? `${fee} for ${exams} exams` : `${fee} exam`) : '', minutes ? `${minutes} minutes` : '', questions ? `${questions} questions` : ''].filter(Boolean);
     return `${name} (${code})${facts.length ? `: ${facts.join(', ')}` : ''}. Exam domains, weights and prep resources${practice ? `. Try ${practice} practice questions` : ''}.`;
   },
   'page.facts': 'Exam facts',
@@ -448,6 +450,7 @@ const es = {
   'cat.Cybersecurity': 'Ciberseguridad',
   'cat.Data & analytics': 'Datos y analítica',
   'cat.Networking': 'Redes',
+  'cat.IT support': 'Soporte técnico',
 
   'search.placeholder': 'Buscá por nombre, código o tema',
   'search.aria': 'Buscar certificaciones',
@@ -625,6 +628,7 @@ const es = {
   'stat.ai': 'IA en el examen',
   'stat.hours': 'Horas de estudio',
   'stat.hoursSub': 'rango orientativo del nivel',
+  'stat.hoursOwn': 'total orientativo',
   'stat.langs': 'Idiomas del examen',
   'stat.langsMore': ({ n }) => `y ${n} más`,
   'stat.delivery': 'Dónde se rinde',
@@ -777,8 +781,8 @@ const es = {
   'update.reload': 'Actualizar',
   'home.title': 'Compará certificaciones de IT · pathfinder',
 
-  'page.desc': ({ name, code, usd, fee, minutes, questions, practice }) => {
-    const facts = [usd === 0 ? 'examen gratis' : usd ? `examen de ${fee}` : '', minutes ? `${minutes} minutos` : '', questions ? `${questions} preguntas` : ''].filter(Boolean);
+  'page.desc': ({ name, code, usd, fee, exams, minutes, questions, practice }) => {
+    const facts = [usd === 0 ? 'examen gratis' : usd ? (exams > 1 ? `${exams} exámenes por ${fee}` : `examen de ${fee}`) : '', minutes ? `${minutes} minutos` : '', questions ? `${questions} preguntas` : ''].filter(Boolean);
     return `${name} (${code})${facts.length ? `: ${facts.join(', ')}` : ''}. Dominios y pesos del examen y recursos para prepararte${practice ? `. Probá ${practice} preguntas de práctica` : ''}.`;
   },
   'page.facts': 'Datos del examen',
@@ -810,6 +814,7 @@ const ES_LABELS = {
   'roles.soc-analyst': 'Analista SOC',
   'roles.pentester': 'Pentester',
   'roles.governance': 'Riesgo y gobernanza',
+  'roles.it-support': 'Soporte técnico',
   'roles.business': 'Negocio / no técnico',
   'skills.llm-apps': 'Aplicaciones con LLM',
   'skills.agents': 'Agentes de IA',
@@ -833,6 +838,9 @@ const ES_LABELS = {
   'skills.observability': 'Observabilidad',
   'skills.gpu-infra': 'GPU e infraestructura de IA',
   'skills.networking': 'Redes',
+  'skills.helpdesk': 'Mesa de ayuda y diagnóstico',
+  'skills.devices': 'Equipos y sistemas operativos',
+  'skills.service-management': 'Gestión de servicios de TI',
   'skills.linux': 'Linux',
   'skills.security': 'Ingeniería de seguridad',
   'skills.identity': 'Identidad y acceso',
@@ -991,8 +999,11 @@ export function formatMinutes(m) {
   return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`;
 }
 
+/** A per-exam figure of a certification that takes several exams (exam.count): "2 × 90". With one exam, the figure alone. */
+export const perExam = (cert, figure) => (cert.exam.count > 1 ? `${cert.exam.count} × ${figure}` : figure);
+
 export function duration(cert, lang, missing = '') {
   const { minutes, style } = cert.exam;
-  if (minutes) return formatMinutes(minutes);
+  if (minutes) return perExam(cert, formatMinutes(minutes));
   return style === 'practical' ? t('dur.practical', {}, lang) : missing;
 }

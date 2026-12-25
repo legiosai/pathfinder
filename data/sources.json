@@ -2740,5 +2740,229 @@
     "kind": "Issuer exam guide",
     "note": "Read 2026-12-24. Last edited February 2, 2012. 2 days, three modules; needs the MTCNA and MTCRE certificates.",
     "checked_on": "2026-12-24"
+  },
+  {
+    "id": "T01",
+    "title": "CompTIA · A+ certification page",
+    "url": "https://www.comptia.org/en-us/certifications/a/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Two exams are needed, Core 1 (hardware and networking) and Core 2 (operating systems and security), and they can be taken in any order.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T02",
+    "title": "CompTIA · A+ Core 1 and Core 2 (V15)",
+    "url": "https://www.comptia.org/en-us/certifications/a/core-1-and-2-v15/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Version V15, exams 220-1201 (Core 1) and 220-1202 (Core 2), launched March 25, 2025, retirement estimated 2028; both exams must be from the same version. Maximum of 90 questions (multiple-choice, drag-and-drop and performance-based) and 90 minutes per exam; 675 for Core 1 and 700 for Core 2 on a scale of 900; 12 months of hands-on experience as an IT support specialist recommended; languages: English. US store: one exam voucher $274, with Retake Assurance $359, bundles for both exams from $748, CertMaster Learn for both $684, Practice for both $279, CertMaster CE $139.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T03",
+    "title": "CompTIA · A+ Core 1 (220-1201)",
+    "url": "https://www.comptia.org/en-us/certifications/a/core-1-v15/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Languages: English, German and Japanese. Domain weights: mobile devices 13%, networking 23%, hardware 25%, virtualization and cloud computing 11%, hardware and network troubleshooting 28%. Links the exam objectives of both exams.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T04",
+    "title": "CompTIA · A+ Core 2 (220-1202)",
+    "url": "https://www.comptia.org/en-us/certifications/a/core-2-v15/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Languages: English, German and Japanese. Domain weights: operating systems 28%, security 28%, software troubleshooting 23%, operational procedures 21%.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T05",
+    "title": "CompTIA · Tech+ (FC0-U71)",
+    "url": "https://www.comptia.org/en-us/certifications/tech/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Version V6, launched July 16, 2024; exam codes FC0-U71 (no expiration) and FC0-U71-CE (valid for 5 years); maximum of 70 multiple-choice questions, 60 minutes, 650 on a scale of 900; English and Japanese; no prior experience necessary. Domain weights 13/24/18/13/13/19. US store: voucher $129, with Retake Assurance $179, bundles from $198, CertMaster Learn $174, Practice $79; each listing covers both exam codes.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T06",
+    "title": "CompTIA · Earn continuing education units (CEUs)",
+    "url": "https://www.comptia.org/en-us/resources/ce/learn/earn-continuing-education-units-ceus/",
+    "kind": "Issuer policy",
+    "note": "Read 2026-12-25. CEUs per three-year cycle: A+ 20. Tech+ has no CEU route: you pass the latest version of the exam.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T07",
+    "title": "CompTIA · Certification renewal policy",
+    "url": "https://www.comptia.org/en-us/resources/test-policies/continuing-education-policies/certification-renewal-policy/",
+    "kind": "Issuer policy",
+    "note": "Read 2026-12-25. A+ is valid for three years from the certification date; once it expires, you have to pass the latest version of the exams.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T08",
+    "title": "Coursera · Google IT Support Professional Certificate",
+    "url": "https://www.coursera.org/professional-certificates/google-it-support",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Six courses of 19, 22, 28, 24, 24 and 6 hours, the last one optional; beginner level, no prior experience, 3 months at 10 hours a week; graded assessments and hands-on labs. Taught in English, with Korean, Japanese, Portuguese (Brazil), Indonesian and Spanish as automatic translations. Says it prepares for the CompTIA A+ exams, with a dual credential for completing both. ACE recommendation: up to 15 college credits in the description, 12 in the FAQ. The FAQ says the program is available in Spanish and Portuguese, but the Spanish program link opens this page.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T09",
+    "title": "Grow with Google · IT Support Certificate",
+    "url": "https://grow.google/certificates/it-support/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. US$49 a month in the U.S. and Canada after a 7-day free trial, and possibly less in other countries; many learners finish in three to six months. Topics: troubleshooting and customer care, networking, operating systems, system administration, security and AI. Graduates claim a Credly badge with the ACE credit recommendation, and those who also pass the CompTIA A+ exams earn a dual credential from CompTIA and Google.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T10",
+    "title": "Coursera · Aspectos básicos de la asistencia técnica (Google, Spanish)",
+    "url": "https://www.coursera.org/learn/asistencia-tecnica",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. First course of the Spanish version, taught in Spanish (15 assignments); enrolling also enrolls you in the \"Soporte de Tecnologías de la Información de Google\" certificate. The system administration course of that version is online too, also taught in Spanish.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T11",
+    "title": "Cisco · CCST IT Support (100-140) exam",
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccst-it-support.html",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. 50 minutes, US$125; English, Arabic, Chinese, Spanish, French, Japanese and Portuguese; links the exam topics and the IT Support Specialist career path on Cisco Networking Academy.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T12",
+    "title": "Cisco · CCST frequently asked questions",
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/support-technician/faq.html",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. No prerequisites and no experience with equipment needed; US$125 and 50 minutes per exam, with a number of questions that varies; Pearson VUE test center or online proctored, and Certiport for schools; unlimited attempts; pass or fail. Certifications earned from July 15, 2025 are valid for 5 years and are recertified by passing any CCST, associate, professional or expert exam; another answer still calls it a lifetime certification. Says the IT Support exam will be available in English.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T13",
+    "title": "Cisco · CCST IT Support exam topics (PDF)",
+    "url": "https://learningcontent.cisco.com/documents/100-140+CCST+IT+Support+BP+04052024-FINAL_dm.pdf",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-25. Dated April 2024. Six areas without weights: IT support job tasks and responsibilities; hardware issues; connectivity and resource access issues; operating system and application issues; common threats and preventions; job tools.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T14",
+    "title": "Cisco Networking Academy · IT Support Specialist career path",
+    "url": "https://www.netacad.com/career-paths/it-support-specialist",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Beginner path of 30 hours in English that prepares for the CCST IT Support exam: four courses and a final exam with a digital badge. The pages of the four courses (4, 10, 10 and 6 hours) mark them as free.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T15",
+    "title": "Microsoft · Endpoint Administrator Associate (MD-102)",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/modern-desktop/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Intermediate level, 100-minute proctored exam through Pearson VUE with possible interactive components, price by country or region, renewal every 12 months; English, Chinese (Simplified), German, Spanish, French, Japanese and Portuguese (Brazil). Asks for experience with Microsoft Entra ID, Microsoft 365 and Intune, and with deploying, configuring and maintaining Windows and other devices.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T16",
+    "title": "Microsoft · MD-102 study guide",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-25. Skills measured as of October 27, 2026: prepare infrastructure for devices 20–25%, manage and maintain devices 25–30%, protect devices 15–20%, manage and secure applications 15–20%, optimize endpoint operations 10–15%; 700 to pass; renewed every year with a free online assessment; localized versions are updated about eight weeks after the English one.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T17",
+    "title": "Microsoft · Exam price list behind the country selector (MD exams)",
+    "url": "https://learn.microsoft.com/en-us/credentials/exam-pricing.json",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. The data the exam pages use to show the price for each country. MD exams: USD 165 in the US, USD 99 in Argentina, Mexico, Chile, Colombia, Peru and Brazil, EUR 126 in Spain.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T18",
+    "title": "Microsoft · Practice assessments for Microsoft Certifications",
+    "url": "https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Official list of free practice assessments. MD-102 links to AI Skills Navigator.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T19",
+    "title": "PeopleCert · ITIL Foundation (Version 5)",
+    "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-5-foundation-version-50-4154",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. 40 questions, 60 minutes, closed book, 65% to pass; English, Chinese, French, German, Italian, Japanese, Polish, Portuguese (Brazil) and Spanish; renewal every 3 years with 60 CPD points or another exam of the same product suite. Exam bundle (voucher, official eBook and learning kit): US$690 in the United States and US$536 in Argentina, VAT included; eLearning and eLearning+ bundles cost more. You choose a time slot and the language of the proctor.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T20",
+    "title": "PeopleCert · ITIL frequently asked questions",
+    "url": "https://www.peoplecert.org/help-and-support/faq-itil",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. ITIL Foundation (Version 5) is a closed-book, multiple-choice exam and training is not mandatory. The current plan is to withdraw all ITIL 4 exams, and the bridge exam for ITIL 4 Foundation holders, on December 31, 2027.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T21",
+    "title": "PeopleCert · Online proctoring",
+    "url": "https://www.peoplecert.org/ways-to-get-certified/PeopleCert-Online-Proctoring",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Exams can be taken from home or the office with a computer, a webcam and an internet connection, watched by an online proctor.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T22",
+    "title": "Apple · IT training",
+    "url": "https://training.apple.com/it",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. The current Apple Device Support course and exam cover iOS 27, iPadOS 27 and macOS Golden Gate (27) and are available in English; localized versions of the courses and exams will be available on January 28, 2027. Passing the exam earns the Apple Certified Support Professional digital badge. Written for level 1 and 2 help desk professionals in large organizations.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T23",
+    "title": "Apple · Taking the Apple Device Support exam",
+    "url": "https://it-training.apple.com/support/tutorials/course/sup030/",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-25. About 80 scored multiple-choice questions, 120 minutes, 75% to pass, no resources allowed; online with a live proctor through Pearson OnVUE, or in person at select Pearson test centers. After a failed attempt you can buy another exam and retake it after 7 days, with four attempts at most. Badges are valid for 2 years and are kept current by taking the then current exam.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T24",
+    "title": "Apple · Preparing for the Apple Device Support exam",
+    "url": "https://it-training.apple.com/support/tutorials/course/sup020/",
+    "kind": "Issuer exam guide",
+    "note": "Read 2026-12-25. Based on iOS 27, iPadOS 27 and macOS 27; asks for practical experience supporting Apple devices. The practice exam is paid and has about 80 questions in 120 minutes.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T25",
+    "title": "Apple · Exam and certification FAQ (PDF)",
+    "url": "https://training.apple.com/content/dam/appletraining/us/en/documents/Exam%20Certification%20Questions%20EN.pdf",
+    "kind": "Issuer policy",
+    "note": "Read 2026-12-25. Dated April 2026. Apple certification exams cost US$149, with a US$50 recertification discount while the certification is current. If your primary language is not offered, you can request one additional hour.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T26",
+    "title": "Apple · Apple Device Support course",
+    "url": "https://it-training.apple.com/support/tutorials/course/",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. Self-paced course, 10 hours 20 minutes, open without signing in: device management, Managed Apple Accounts and iCloud; setup, backup and recovery of iPhone, iPad and Mac; software updates and storage; network connections; privacy and security; diagnostic tools.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T27",
+    "title": "HDI · Support Center Analyst (HDI-SCA)",
+    "url": "https://www.thinkhdi.com/education/courses/hdi-support-center-analyst-new-version",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. 65 multiple-choice questions, 75 minutes, 80% to pass, online through the HDI Community Learning Portal within a 12-week window; the exam comes with training bought from HDI. Self-study $699 with the student manual, the certification standard and three exam attempts; self-paced online course $849; live virtual class $1,699. Retakes $99, 28-day extension $50. HDI certifications do not expire. Exam weights: leadership 10%, policy and strategy 10%, people management 10%, resources 20%, process and procedures 45%, performance results 5%.",
+    "checked_on": "2026-12-25"
+  },
+  {
+    "id": "T28",
+    "title": "HDI · Practice tests",
+    "url": "https://www.thinkhdi.com/certification/professional/practice-test",
+    "kind": "Issuer page",
+    "note": "Read 2026-12-25. The Support Center Analyst practice test costs $79: 30 questions in 35 minutes, drawn at random from a pool, with a report of the areas missed. Practice tests are bought separately from the training.",
+    "checked_on": "2026-12-25"
   }
 ]

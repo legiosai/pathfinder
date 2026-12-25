@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { duration, fee, t } from '../site/i18n.js';
+import { duration, fee, perExam, t } from '../site/i18n.js';
 import { accessRowsFor, localDay } from '../site/lib/access.js';
 
 for (const [lang, free, varies, practical, expired] of [
@@ -16,9 +16,16 @@ for (const [lang, free, varies, practical, expired] of [
     assert.equal(duration({ exam: { style: 'practical' } }, lang), practical);
     assert.equal(duration({ exam: { minutes: 30 } }, lang), '30 min');
     assert.equal(duration({ exam: { minutes: 90 } }, lang), '1 h 30');
+    // Two required exams (CompTIA A+): the length of each, not a single three-hour exam.
+    assert.equal(duration({ exam: { minutes: 90, count: 2 } }, lang), '2 × 1 h 30');
     assert.equal(t('access.expired', {}, lang), expired);
   });
 }
+
+test('per-exam figures are multiplied only for a certification with several exams', () => {
+  assert.equal(perExam({ exam: { count: 2 } }, 90), '2 × 90');
+  assert.equal(perExam({ exam: {} }, 90), 90);
+});
 
 test('offer end dates use local midnight, keep sources, and leave undated rows alone', () => {
   const today = localDay(new Date(2026, 11, 18, 23, 59, 59).getTime());

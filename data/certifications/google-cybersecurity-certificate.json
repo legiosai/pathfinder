@@ -6,6 +6,7 @@
   "type": "certificate",
   "category": "Cybersecurity",
   "level": "entry",
+  "hours": [134, 170],
   "status": "available",
   "fee": {
     "usd": null,

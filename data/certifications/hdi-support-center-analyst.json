@@ -1,0 +1,92 @@
+{
+  "id": "hdi-support-center-analyst",
+  "name": "HDI Support Center Analyst",
+  "provider": "HDI",
+  "code": "HDI-SCA",
+  "type": "certification",
+  "category": "IT support",
+  "level": "entry",
+  "status": "available",
+  "fee": {
+    "usd": 699,
+    "basis": "Self-study + three attempts",
+    "note": "The exam comes with training bought from HDI. Self-study is the cheapest option, at $699 with the student manual, the certification standard and three exam attempts; the self-paced online course is $849 and the live virtual class $1,699."
+  },
+  "exam": {
+    "minutes": 75,
+    "style": "knowledge",
+    "format": "65 multiple-choice questions in 75 minutes, online through HDI's learning portal, within 12 weeks. HDI's page does not say whether the exam is proctored.",
+    "questions": "65",
+    "question_count": 65,
+    "passing": "80%",
+    "validity": "Does not expire",
+    "delivery": [
+      "online"
+    ]
+  },
+  "scope": "Front-line support work at a help desk or service desk: customer service, managing and prioritizing incidents, escalation, troubleshooting, and the processes, procedures and metrics of a support center.",
+  "requirements": "",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "HDI's page does not say in which languages the exam is offered."
+  ],
+  "skills": [
+    "helpdesk",
+    "service-management"
+  ],
+  "roles": [
+    "it-support"
+  ],
+  "domains": [
+    {
+      "name": "Leadership",
+      "weight": 10
+    },
+    {
+      "name": "Policy and Strategy",
+      "weight": 10
+    },
+    {
+      "name": "People Management",
+      "weight": 10
+    },
+    {
+      "name": "Resources",
+      "weight": 20
+    },
+    {
+      "name": "Process and Procedures",
+      "weight": 45
+    },
+    {
+      "name": "Performance Results",
+      "weight": 5
+    }
+  ],
+  "domains_note": "Exam weighting from HDI's Support Center Analyst page, read 2026-12-25.",
+  "sources": [
+    "T27",
+    "T28"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "HDI Support Center Analyst training and self-study",
+      "url": "https://www.thinkhdi.com/education/courses/hdi-support-center-analyst-new-version",
+      "kind": "course",
+      "cost": "paid",
+      "note": "Self-study, self-paced online or live virtual class, each with the exam included."
+    },
+    {
+      "title": "HDI Support Center Analyst practice test",
+      "url": "https://www.thinkhdi.com/certification/professional/practice-test",
+      "kind": "practice",
+      "cost": "paid",
+      "note": "30 questions in 35 minutes; $79."
+    }
+  ],
+  "access": {
+    "retake": "Extra attempts cost $99 each; the self-study option includes three. A 28-day extension of the exam window costs $50."
+  }
+}

@@ -24,6 +24,8 @@ const ES = [
   [/^renewable free online$/, 'se renueva gratis online'],
   // questions
   [/^maximum of (\d+)$/, 'Hasta $1'],
+  [/^maximum of (\d+) per exam$/, 'Hasta $1 por examen'],
+  [/^about (\d+) scored$/, 'Unas $1 que cuentan'],
   [/^(\d+) \((\d+) scored\)$/, '$1 (cuentan $2)'],
   [/^(\d+) scored \(plus up to (\d+) unscored\)$/, '$1 que cuentan (y hasta $2 que no)'],
   [/^([\d–-]+) \(cat\)$/, '$1 (adaptativo)'],
@@ -34,6 +36,7 @@ const ES = [
   // passing score
   [/^(\d+) scaled \(([\d,]+)–([\d,]+)\)$/, (m, x, a, b) => `${x} (escala ${n(a)}–${n(b)})`],
   [/^(\d+) scaled \(out of ([\d,]+)\)$/, (m, x, b) => `${x} de ${n(b)} (escalado)`],
+  [/^(\d+) \((.+)\) and (\d+) \((.+)\), scaled \(out of ([\d,]+)\)$/, (m, a, exam1, b, exam2, max) => `${a} (${exam1}) y ${b} (${exam2}) de ${n(max)} (escalado)`],
   [/^pass\/fail only \(no scaled score\)$/, 'Solo aprobado o desaprobado (sin puntaje escalado)'],
   [/^([\d–-]+%) \(cut score set per exam form\)$/, '$1 (el corte depende de cada versión del examen)'],
   [/^points threshold \(not published\) plus an accepted report$/, 'Un mínimo de puntos (no publicado) y un informe aprobado'],
@@ -51,6 +54,9 @@ const ES = [
   [/^exam only$/, 'Solo el examen'],
   [/^exam only \(two attempts\)$/, 'Solo el examen (dos intentos)'],
   [/^exam only \(beta price\)$/, 'Solo el examen (precio beta)'],
+  [/^two exams$/, 'Dos exámenes'],
+  [/^exam \+ ebook \+ learning kit$/, 'Examen + eBook + kit de estudio'],
+  [/^self-study \+ three attempts$/, 'Material de estudio + tres intentos'],
   [/^exam \+ required labs$/, 'Examen + labs obligatorios'],
   [/^exam attempt only$/, 'Solo un intento de examen'],
   [/^non-member$/, 'sin membresía'],

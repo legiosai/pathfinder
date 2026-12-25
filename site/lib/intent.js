@@ -8,9 +8,9 @@
 // it, so the interface can show what it understood and let people remove what it got wrong.
 
 /** Catalog categories the vocabulary can point at. One without certifications yet simply matches nothing. */
-export const AREAS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking'];
+export const AREAS = ['AI engineering', 'ML foundations', 'AI security', 'Cloud & platform', 'Cybersecurity', 'Data & analytics', 'Networking', 'IT support'];
 
-const [AI, ML, AISEC, CLOUD, SEC, DATA, NET] = AREAS;
+const [AI, ML, AISEC, CLOUD, SEC, DATA, NET, SUPPORT] = AREAS;
 
 /** Ceiling used for "cheap", "barato" and the like, in US dollars. */
 export const CHEAP_USD = 150;
@@ -56,11 +56,17 @@ const TOPICS = [
   [{ skills: ['devops'], areas: [CLOUD], asRole: 'platform' }, 'devops', 'dev ops', 'cicd', 'ci cd', 'continuous integration', 'continuous delivery', 'continuous deployment', 'integracion continua', 'despliegue continuo', 'entrega continua', 'gitlab', 'jenkins', 'git', 'gitops', 'pipelines', 'release engineering', 'platform engineering', 'ingenieria de plataforma', 'automation', 'automatizacion'],
   [{ skills: ['observability'], areas: [CLOUD] }, 'observability', 'observabilidad', 'monitoring', 'monitoreo', 'monitorizacion', 'opentelemetry', 'otel', 'prometheus', 'grafana', 'logging', 'logs', 'tracing', 'trazas', 'telemetry', 'telemetria', 'apm'],
   [{ skills: ['gpu-infra'], areas: [CLOUD] }, 'gpu', 'gpus', 'ai infrastructure', 'infraestructura de ia', 'infraestructura para ia', 'ai infra', 'hpc', 'high performance computing', 'data center', 'datacenter', 'data centers', 'centro de datos', 'centros de datos', 'ai factory', 'inference', 'inferencia', 'model serving', 'triton'],
-  [{ skills: ['linux'], areas: [CLOUD] }, 'linux', 'gnu linux', 'unix', 'bash', 'bash scripting', 'shell', 'shell scripting', 'scripting en bash', 'terminal', 'command line', 'linea de comandos', 'linux administration', 'linux admin', 'administracion linux', 'administracion de linux', 'administracion de servidores linux', 'servidores linux', 'linux servers', 'ubuntu', 'debian', 'fedora', 'centos', 'rocky linux', 'almalinux', 'operating systems', 'operating system', 'sistemas operativos', 'sistema operativo'],
+  [{ skills: ['linux'], areas: [CLOUD] }, 'linux', 'gnu linux', 'unix', 'bash', 'bash scripting', 'shell', 'shell scripting', 'scripting en bash', 'terminal', 'command line', 'linea de comandos', 'linux administration', 'linux admin', 'administracion linux', 'administracion de linux', 'administracion de servidores linux', 'servidores linux', 'linux servers', 'ubuntu', 'debian', 'fedora', 'centos', 'rocky linux', 'almalinux'],
+  [{ skills: ['linux', 'devices'], areas: [CLOUD, SUPPORT] }, 'operating systems', 'operating system', 'sistemas operativos', 'sistema operativo'],
 
   // Networking
   [{ skills: ['networking'], areas: [NET] }, 'networking', 'networks', 'network', 'redes', 'redes de computadoras', 'redes informaticas', 'tcp ip', 'routing', 'switching', 'enrutamiento', 'dns', 'vpn', 'conectividad', 'connectivity', 'network fundamentals', 'fundamentos de redes', 'network administration', 'administracion de redes', 'subnetting', 'subredes', 'direccionamiento ip', 'ip addressing', 'lan', 'wan', 'wifi', 'wireless', 'redes inalambricas', 'cableado', 'cabling', 'telecomunicaciones', 'telecommunications'],
   [{ skills: ['networking'], areas: [CLOUD] }, 'infiniband'],
+
+  // IT support. Job names ("help desk", "soporte técnico") are in ROLES.
+  [{ skills: ['helpdesk'], areas: [SUPPORT] }, 'troubleshooting', 'ticketing', 'tickets', 'resolucion de incidencias', 'diagnostico de fallas'],
+  [{ skills: ['devices'], areas: [SUPPORT] }, 'hardware', 'pc hardware', 'hardware de pc', 'computer repair', 'pc repair', 'reparacion de pc', 'reparacion de computadoras', 'reparar pc', 'reparar computadoras', 'armar pc', 'mantenimiento de pc', 'mantenimiento de computadoras', 'windows', 'windows 11', 'mobile devices', 'dispositivos moviles', 'endpoint management', 'device management', 'gestion de dispositivos', 'administracion de dispositivos'],
+  [{ skills: ['service-management'], areas: [SUPPORT] }, 'itsm', 'it service management', 'service management', 'gestion de servicios', 'gestion de servicios de ti', 'gestion de servicios de it', 'gestion de servicios it'],
 
   // Cybersecurity
   [{ skills: ['security'], areas: [SEC], generic: true }, 'security', 'cybersecurity', 'cyber security', 'cyber', 'ciberseguridad', 'seguridad', 'seguridad informatica', 'seguridad de la informacion', 'information security', 'infosec', 'it security'],
@@ -80,6 +86,7 @@ const TOPICS = [
   [{ skills: ['azure'] }, 'azure', 'microsoft azure', 'ms azure'],
   [{ skills: ['azure', 'llm-apps'] }, 'azure openai', 'azure ai', 'azure ai foundry'],
   [{ provider: 'Microsoft' }, 'microsoft', 'power platform'],
+  [{ skills: ['devices'], provider: 'Microsoft' }, 'intune', 'microsoft intune', 'endpoint administrator'],
   [{ skills: ['gcp'], provider: 'Google Cloud' }, 'google', 'google cloud', 'gcp', 'google cloud platform'],
   [{ skills: ['gcp', 'ml-foundations'], provider: 'Google Cloud' }, 'vertex', 'vertex ai'],
   [{ skills: ['gcp', 'data'], provider: 'Google Cloud' }, 'bigquery'],
@@ -112,6 +119,8 @@ const TOPICS = [
   [{ provider: 'Securiti' }, 'securiti'],
   [{ skills: ['security'], provider: 'TCM Security' }, 'tcm', 'tcm security'],
   [{ provider: 'CompTIA' }, 'comptia'],
+  [{ skills: ['helpdesk', 'devices'], provider: 'CompTIA', code: true }, 'aplus'],
+  [{ skills: ['devices'], provider: 'CompTIA', code: true }, 'techplus', 'tech plus', 'itfplus', 'it fundamentals'],
   [{ skills: ['security'], provider: 'CompTIA', code: true }, 'securityplus', 'security plus', 'sec plus', 'pentestplus', 'pentest plus', 'cysaplus', 'cysa', 'caspplus', 'securityx'],
   [{ skills: ['networking'], provider: 'CompTIA', code: true }, 'networkplus', 'network plus', 'net plus'],
   [{ skills: ['linux'], provider: 'CompTIA', code: true }, 'linuxplus', 'linux plus'],
@@ -126,6 +135,7 @@ const TOPICS = [
   [{ skills: ['security'], provider: 'INE', code: true }, 'ejpt'],
   [{ skills: ['networking'], provider: 'Cisco' }, 'cisco'],
   [{ skills: ['networking'], provider: 'Cisco', code: true }, 'ccna', 'ccnp'],
+  [{ skills: ['helpdesk'], provider: 'Cisco', code: true }, 'ccst', 'ccst it support'],
   [{ skills: ['security'], provider: 'Cisco', code: true }, 'ccna cybersecurity', 'ccna ciberseguridad', 'ccna cyber', 'ccna cyberops', 'cyberops', 'cyber ops', 'cyberops associate', 'cbrops', 'ccnacbr'],
   [{ skills: ['security', 'networking'], provider: 'Fortinet' }, 'fortinet', 'fortigate', 'fortios', 'nse', 'fortinet nse'],
   [{ skills: ['security', 'networking'], provider: 'Fortinet', code: true }, 'fcf', 'fca', 'fcp', 'fcss'],
@@ -133,6 +143,12 @@ const TOPICS = [
   [{ provider: 'LPI' }, 'lpi', 'linux professional institute'],
   [{ skills: ['linux'], provider: 'LPI', code: true }, 'linux essentials', 'lpic', 'lpic 1', 'lpic1'],
   [{ skills: ['security'], provider: 'Google' }, 'google cybersecurity', 'google cybersecurity certificate', 'google cybersecurity professional certificate', 'ciberseguridad de google', 'certificado de ciberseguridad de google', 'certificado profesional de ciberseguridad de google'],
+  [{ skills: ['helpdesk'], provider: 'Google' }, 'google it support', 'google it support certificate', 'google it support professional certificate', 'soporte de google', 'soporte de ti de google', 'soporte de it de google', 'soporte tecnico de google', 'certificado de soporte de google', 'certificado de soporte de ti de google', 'certificado de soporte tecnico de google'],
+  [{ skills: ['devices'], provider: 'Apple' }, 'apple', 'macos', 'mac os', 'macbook', 'iphone', 'ipad'],
+  [{ skills: ['service-management'], provider: 'PeopleCert' }, 'peoplecert', 'people cert'],
+  [{ skills: ['service-management'], provider: 'PeopleCert', code: true }, 'itil', 'itil foundation', 'itil 4', 'itil v4', 'itil 5', 'itil v5'],
+  [{ skills: ['helpdesk'], provider: 'HDI' }, 'hdi', 'help desk institute'],
+  [{ skills: ['helpdesk'], provider: 'HDI', code: true }, 'hdi sca'],
 ];
 
 // Roles. `implies` applies only when the role is a goal ("I want to become a data engineer"),
@@ -144,7 +160,7 @@ const ROLES = [
   [{ roles: ['architect', 'security'], implies: { skills: ['architecture', 'security'], areas: [SEC] } }, 'security architect', 'arquitecto de seguridad', 'arquitecta de seguridad'],
   [{ roles: ['platform'], implies: { areas: [CLOUD] } }, 'cloud engineer', 'ingeniero cloud', 'ingeniera cloud', 'ingeniero de nube', 'ingeniero en la nube', 'ingeniero de cloud', 'cloud admin', 'cloud administrator', 'administrador cloud'],
   [{ roles: ['platform'], implies: { skills: ['devops'], areas: [CLOUD] } }, 'devops engineer', 'ingeniero devops', 'ingeniera devops', 'devops specialist', 'sre', 'site reliability', 'site reliability engineer', 'platform engineer', 'ingeniero de plataforma', 'ingeniera de plataforma', 'infrastructure engineer', 'ingeniero de infraestructura', 'ingeniera de infraestructura', 'sysadmin', 'sys admin', 'system administrator', 'systems administrator', 'administrador de sistemas', 'administradora de sistemas', 'operations engineer', 'it ops', 'it operations'],
-  [{ roles: ['platform'] }, 'it support', 'support engineer', 'help desk', 'helpdesk', 'mesa de ayuda', 'soporte tecnico', 'tecnico de soporte', 'soporte it'],
+  [{ roles: ['it-support'], implies: { skills: ['helpdesk'], areas: [SUPPORT] } }, 'it support', 'it support specialist', 'tech support', 'technical support', 'support engineer', 'support technician', 'support specialist', 'support analyst', 'it technician', 'computer technician', 'help desk', 'helpdesk', 'help desk technician', 'help desk analyst', 'service desk', 'desktop support', 'user support', 'end user support', 'mesa de ayuda', 'mesa de servicio', 'soporte', 'soporte tecnico', 'soporte it', 'soporte de it', 'soporte ti', 'soporte de ti', 'soporte informatico', 'soporte a usuarios', 'soporte al usuario', 'servicio tecnico', 'tecnico de soporte', 'tecnica de soporte', 'analista de soporte', 'especialista en soporte', 'tecnico informatico', 'tecnica informatica', 'tecnico en informatica', 'tecnica en informatica', 'tecnico en computacion', 'tecnico de pc'],
   [{ roles: ['platform'], implies: { skills: ['networking'], areas: [NET] } }, 'network engineer', 'network administrator', 'network technician', 'network support', 'ingeniero de redes', 'ingeniera de redes', 'administrador de redes', 'administradora de redes', 'tecnico de redes', 'tecnica de redes', 'soporte de redes'],
   [{ roles: ['platform'], implies: { skills: ['linux'], areas: [CLOUD] } }, 'linux administrator', 'linux sysadmin', 'linux engineer', 'administrador linux', 'administradora linux', 'administrador de linux', 'administradora de linux', 'sysadmin linux', 'ingeniero linux', 'ingeniera linux'],
   [{ roles: ['ml-engineer'], implies: { skills: ['ml-foundations'], areas: [ML] } }, 'ml engineer', 'machine learning engineer', 'ingeniero de ml', 'ingeniera de ml', 'ingeniero de machine learning', 'ingeniera de machine learning', 'mle', 'researcher', 'ai researcher', 'ml researcher', 'investigador', 'investigadora'],
@@ -224,6 +240,7 @@ const PRE = [
   [/\bc#/g, 'csharp'],
   [/\(isc\)\s*[2²]/g, 'isc2'],
   [/\b(security|network|pentest|cysa|casp|cloud|linux|data)\s*\+/g, '$1plus'],
+  [/\b(a|tech|itf)\+/g, '$1plus'],
   [/&/g, ' and '],
   [/[/_\-–—]/g, ' '],
 ];
@@ -596,7 +613,7 @@ function settle(signals) {
 // Codes worth matching: four characters or more with a letter ("AZ-900", "1Z0-1157", "CKAD", "CISSP"),
 // and a digit when there are several words ("Agent databases" is a name, not a code). Shorter ones
 // ("CC", "ACE", "PCA") and words people use anyway would match ordinary text.
-const NOT_CODES = new Set(['papa']);
+const NOT_CODES = new Set(['papa', 'version5']);
 function codeKeys(code) {
   const keys = [];
   for (const part of String(code).split(/[/()]/)) {

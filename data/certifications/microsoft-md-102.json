@@ -1,0 +1,136 @@
+{
+  "id": "microsoft-md-102",
+  "name": "Microsoft 365 Endpoint Administrator Associate",
+  "provider": "Microsoft",
+  "code": "MD-102",
+  "type": "certification",
+  "category": "IT support",
+  "level": "associate",
+  "status": "available",
+  "fee": {
+    "usd": null,
+    "basis": "Regional exam price",
+    "note": "Microsoft prices by exam country/region; the exam page shows the price for your location, before taxes. US price USD 165; USD 99 in Argentina, Mexico, Chile, Colombia, Peru and most of Latin America; EUR 126 in Spain (Microsoft's price list, 2026-12-25)."
+  },
+  "exam": {
+    "minutes": 100,
+    "style": "knowledge",
+    "format": "Proctored 100-minute exam through Pearson VUE; interactive components may appear. Microsoft Learn can be opened during the exam, with no extra time. Microsoft does not publish the question count or question types per exam.",
+    "questions": "40–60 (Microsoft's usual range)",
+    "question_count": 60,
+    "passing": "700 scaled (1–1,000)",
+    "validity": "1 year; renewable free online",
+    "languages": [
+      "en",
+      "zh-Hans",
+      "de",
+      "es",
+      "fr",
+      "ja",
+      "pt-BR"
+    ],
+    "delivery": [
+      "online",
+      "test-center"
+    ]
+  },
+  "access": {
+    "discounts": [
+      {
+        "text": "Academic pricing for students in most countries (not India or China): identify as a student in your Microsoft Learn profile and verify your status before registering.",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/student-discounts"
+      },
+      {
+        "text": "Exam Replay (Pearson VUE): one exam plus one retake of the same exam, both within 12 months of purchase; USD 230 on the US store. Not valid for Fundamentals exams.",
+        "url": "https://learn.microsoft.com/en-us/credentials/certifications/deals"
+      }
+    ],
+    "retake": "After a failed attempt you wait 24 hours to retake, then 14 days between later attempts, with at most five attempts in 12 months; each retake is paid.",
+    "accommodations": "You can request 30 extra minutes only when the exam is not offered in your preferred language (this one is offered in Spanish); other accommodations are requested through Pearson VUE before you schedule."
+  },
+  "scope": "Managing a company's devices and apps with Microsoft Intune: preparing infrastructure with Microsoft Entra ID, deploying and maintaining Windows and other devices, protecting them, managing applications, and automating, monitoring and reporting on endpoint operations.",
+  "requirements": "",
+  "ai_policy": "Check the current assessment rules. AI-assisted study does not imply permission during the exam.",
+  "caveats": [
+    "Not a first certification: Microsoft expects experience with Microsoft Entra ID, Microsoft 365 and Intune, and with deploying, configuring and maintaining Windows and other devices.",
+    "Microsoft says most of its exams have 40–60 questions but does not publish the count for MD-102.",
+    "Skills measured were updated on October 27, 2026 in English; localized versions are updated about eight weeks after the English one."
+  ],
+  "skills": [
+    "devices",
+    "identity",
+    "security"
+  ],
+  "roles": [
+    "it-support",
+    "platform"
+  ],
+  "domains": [
+    {
+      "name": "Prepare infrastructure for devices",
+      "weight": 23
+    },
+    {
+      "name": "Manage and maintain devices",
+      "weight": 28
+    },
+    {
+      "name": "Protect devices",
+      "weight": 18
+    },
+    {
+      "name": "Manage and secure applications",
+      "weight": 18
+    },
+    {
+      "name": "Optimize endpoint operations by using automation, monitoring, and reporting",
+      "weight": 13
+    }
+  ],
+  "domains_note": "Weights are the midpoints of the ranges in the Microsoft Learn MD-102 study guide (20–25%, 25–30%, 15–20%, 15–20%, 10–15%; skills measured as of October 27, 2026), scaled to add up to 100 and rounded to whole numbers. Read 2026-12-25.",
+  "sources": [
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "Z12",
+    "Z13",
+    "E01",
+    "E03",
+    "E05",
+    "E06",
+    "E07"
+  ],
+  "reports": [],
+  "checked_on": "2026-12-25",
+  "prep": [
+    {
+      "title": "MD-102 study guide",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102",
+      "kind": "official-guide",
+      "cost": "free"
+    },
+    {
+      "title": "Microsoft Learn: Manage and secure Microsoft 365 endpoints by using Intune (MD-102T00)",
+      "url": "https://learn.microsoft.com/en-us/training/courses/md-102t00",
+      "kind": "course",
+      "cost": "free",
+      "note": "Self-paced learning paths are free; the instructor-led delivery is paid."
+    },
+    {
+      "title": "Curso MD-102T00-A: Administración y protección de puntos de conexión de Microsoft 365 mediante Intune",
+      "url": "https://learn.microsoft.com/es-es/training/courses/md-102t00",
+      "kind": "course",
+      "cost": "free",
+      "lang": "es",
+      "note": "The same course on Microsoft Learn in Spanish; the self-paced learning paths are free, the instructor-led delivery is paid."
+    },
+    {
+      "title": "Official MD-102 practice assessment",
+      "url": "https://aiskillsnavigator.microsoft.com/en-us/credentials/cert-57e330bf940c3190307c3cf3ac748b36ab3f679ffbaf34ba8b4d121fe28d5c3f",
+      "kind": "practice",
+      "cost": "free",
+      "note": "On AI Skills Navigator; needs a sign-in."
+    }
+  ]
+}

@@ -259,6 +259,18 @@ test('comparison pairs are validated and their pages state facts from both certi
   assert.equal(shortName(byId.get('comptia-cysa-plus')), 'CompTIA CySA+');
 });
 
+test('a certification with two exams says so in its page and in comparisons', () => {
+  const [aplus, network] = [byId.get('comptia-a-plus'), byId.get('comptia-network-plus')];
+  assert.match(page('comptia-a-plus', 'en'), /<meta name="description" content="CompTIA A\+ \(220-1201 \/ 220-1202\): US\$548 for 2 exams, 2 × 90 minutes, 2 × 90 questions\./);
+  assert.match(page('comptia-a-plus', 'es'), /<meta name="description" content="CompTIA A\+ \(220-1201 \/ 220-1202\): 2 exámenes por US\$548, 2 × 90 minutos, 2 × 90 preguntas\./);
+  assert.ok(page('comptia-a-plus', 'en').includes('<b>2 × 1 h 30</b>'));
+  const en = differences(aplus, network, catalog, 'en');
+  // Both exams last 90 minutes and have up to 90 questions, but A+ takes two of them.
+  assert.ok(en.includes('CompTIA A+ lasts 2 × 1 h 30 and CompTIA Network+ 1 h 30.'));
+  assert.ok(en.includes('CompTIA A+ has up to 2 × 90 questions and CompTIA Network+ up to 90.'));
+  assert.ok(differences(aplus, network, catalog, 'es').includes('CompTIA A+ dura 2 × 1 h 30 y CompTIA Network+, 1 h 30.'));
+});
+
 test('study path pages list every step with links to the certifications and the app', () => {
   const path = catalog.paths.find((p) => p.id === 'security-analyst');
   const html = pathPage({ ...common, lang: 'en', path });

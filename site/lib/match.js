@@ -35,9 +35,9 @@ function overlap(list, set) {
   return list.filter((x) => set.has(x));
 }
 
-/** Estimate study time from the level, prior experience, and skills the learner already uses. */
+/** Estimate study time from the level (or the certification's own `hours`), prior experience, and skills the learner already uses. */
 export function estimateHours(cert, profile = {}, levelHours = DEFAULT_LEVEL_HOURS) {
-  const [lo, hi] = levelHours[cert.level] || DEFAULT_LEVEL_HOURS.associate;
+  const [lo, hi] = cert.hours || levelHours[cert.level] || DEFAULT_LEVEL_HOURS.associate;
   const known = new Set(profile.known || []);
   const coverage = cert.skills.length ? overlap(cert.skills, known).length / cert.skills.length : 0;
   const factor = EXPERIENCE_FACTOR[profile.experience] ?? 1;

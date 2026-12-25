@@ -12,6 +12,9 @@
     ["aws-aif-c01", "microsoft-ai-901"],
     ["microsoft-dp-900", "microsoft-pl-300"],
     ["google-cloud-engineer", "aws-saa"],
-    ["microsoft-sc-900", "isc2-cc"]
+    ["microsoft-sc-900", "isc2-cc"],
+    ["comptia-a-plus", "google-it-support-certificate"],
+    ["comptia-a-plus", "comptia-network-plus"],
+    ["comptia-tech-plus", "comptia-a-plus"]
   ]
 }

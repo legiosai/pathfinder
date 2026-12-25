@@ -38,6 +38,13 @@ test('codes, nicknames and spellings of a code find the one certification', () =
     'pen-200': 'offsec-oscp',
     ceh: 'ec-council-ceh',
     ejpt: 'ine-ejpt',
+    'a+': 'comptia-a-plus',
+    '220-1201': 'comptia-a-plus',
+    'tech+': 'comptia-tech-plus',
+    ccst: 'cisco-ccst-it-support',
+    itil: 'peoplecert-itil-foundation',
+    'hdi-sca': 'hdi-support-center-analyst',
+    'md 102': 'microsoft-md-102',
     cc: 'isc2-cc',
   };
   for (const [q, id] of Object.entries(cases)) {
@@ -49,7 +56,7 @@ test('codes, nicknames and spellings of a code find the one certification', () =
 });
 
 test('nicknames of certifications added later work once they are in the catalog', () => {
-  for (const [q, id] of [['net+', 'comptia-network-plus'], ['a+', 'comptia-a-plus'], ['rhcsa', 'redhat-rhcsa']]) {
+  for (const [q, id] of [['net+', 'comptia-network-plus'], ['linux+', 'comptia-linux-plus'], ['rhcsa', 'redhat-rhcsa']]) {
     if (has(id)) assert.deepEqual(search(q).exact, [id], q);
   }
 });

@@ -24,6 +24,24 @@ test('validation catches broken references and weights', async () => {
   assert.ok(errors.some((e) => e.includes('add up to 60')));
 });
 
+test('a certification\'s own study hours are a low and a high', async () => {
+  const data = await loadCatalog(root);
+  const cert = data.certifications.find((c) => c.id === 'comptia-a-plus');
+  for (const hours of [[50, 20], [20], ['20', '50'], 20]) {
+    assert.ok(validate({ ...data, certifications: data.certifications.map((c) => (c.id === cert.id ? { ...cert, hours } : c)) }).some((e) => e.includes('hours must be')), JSON.stringify(hours));
+  }
+});
+
+test('exam.count says how many exams a certification takes, only when there are several', async () => {
+  const data = await loadCatalog(root);
+  const aplus = data.certifications.find((c) => c.id === 'comptia-a-plus');
+  assert.equal(aplus.exam.count, 2);
+  for (const count of [1, 0, 2.5, '2']) {
+    const cert = { ...aplus, exam: { ...aplus.exam, count } };
+    assert.ok(validate({ ...data, certifications: data.certifications.map((c) => (c.id === cert.id ? cert : c)) }).some((e) => e.includes('exam.count')), String(count));
+  }
+});
+
 test('restricted certifications explain their requirements', async () => {
   const data = await loadCatalog(root);
   for (const c of data.certifications.filter((c) => c.status === 'restricted')) {
