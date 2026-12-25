@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_TOKENS } from '../src/chat';
+import fixtureJson from './fixtures/catalog.json';
 import {
   API_KEY,
   ORIGIN,
@@ -103,6 +104,66 @@ describe('POST /chat with Claude', () => {
     expect(h.calls[1].body.system).toEqual(h.calls[0].body.system);
     expect(h.calls[1].body.tools).toEqual(h.calls[0].body.tools);
     expect(h.calls[1].body.messages[1]).toEqual({ role: 'assistant', content: 'b\n\n[Shown: aws-clf-c02]' });
+  });
+
+  it('answers with Claude Haiku by default, without the refusal fallback it does not have', async () => {
+    const h = harness({ reply: streamResponse([ev.start('claude-haiku-5-5'), ...ev.text(0, ['Hi']), ev.delta('end_turn'), ev.stop()]) });
+    await send(h, ask('hello', 'en'), env({ MODEL: undefined, EFFORT: undefined }));
+    const [{ headers, body }] = h.calls;
+    expect(body).toMatchObject({ model: 'claude-haiku-5-5', output_config: { effort: 'low' } });
+    expect(body).not.toHaveProperty('fallbacks');
+    expect(headers.get('anthropic-beta') ?? '').not.toContain('server-side-fallback');
+  });
+
+  it('lets Claude go on when it only recorded the profile, and answers in the same stream', async () => {
+    const profile = JSON.stringify({ role: 'student', goal: 'first IT job' });
+    const turns = [
+      [ev.start(), ...ev.thinking(0), ...ev.tool(1, pieces(profile), { name: 'set_profile' }), ev.delta('tool_use'), ev.stop()],
+      [ev.start(), ...ev.text(0, ['Arrancá por ', 'Cloud Practitioner.']), ...ev.tool(1, [picksJson([{ id: 'aws-clf-c02', why: 'Te da la base de AWS.' }])]), ev.delta('tool_use'), ev.stop()],
+    ];
+    const h = harness({ reply: () => streamResponse(turns.shift()!) });
+    const { events } = await send(h, ask(USER_TEXT));
+    expect(events).toEqual([
+      { event: 'text', data: { t: 'Arrancá por ' } },
+      { event: 'text', data: { t: 'Cloud Practitioner.' } },
+      { event: 'picks', data: { picks: [{ id: 'aws-clf-c02', why: 'Te da la base de AWS.' }] } },
+      { event: 'profile', data: { profile: { role: 'student', goal: 'first IT job' } } },
+      { event: 'done', data: {} },
+    ]);
+    // The second request is the first one plus Claude's turn, unchanged, and a result for its call.
+    const [first, second] = h.calls.map((call) => call.body);
+    expect({ ...second, messages: second.messages.slice(0, 1) }).toEqual(first);
+    expect(second.messages[1]).toEqual({
+      role: 'assistant',
+      content: [
+        { type: 'thinking', thinking: '', signature: 'sig' },
+        { type: 'tool_use', id: 'toolu_1', name: 'set_profile', input: JSON.parse(profile) },
+      ],
+    });
+    expect(second.messages[2]).toMatchObject({ role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1' }] });
+    expect(h.logs.find((l) => l.evt === 'chat')).toMatchObject({ outcome: 'done', continued: true, usage: { input: 80, output: 240, cacheRead: 18200 } });
+  });
+
+  it('tells people using the site in Spanish when a pick is not offered in it', async () => {
+    const catalog = structuredClone(fixtureJson) as { certifications: { id: string; exam: Record<string, unknown> }[] };
+    catalog.certifications.find((c) => c.id === 'aws-clf-c02')!.exam.languages = ['en', 'ja'];
+    const h = harness({
+      catalog: () => new Response(JSON.stringify(catalog)),
+      reply: () => streamResponse([ev.start(), ...ev.text(0, ['ok']), ...ev.tool(1, [picksJson([{ id: 'aws-clf-c02', why: 'x' }])]), ev.delta('tool_use'), ev.stop()]),
+    });
+    const warning = async (lang: string) => {
+      const { events } = await send(h, ask('hola', lang));
+      return (events.find((e) => e.event === 'picks')!.data as { picks: { warning?: string }[] }).picks[0].warning;
+    };
+    expect(await warning('es')).toBe('No está disponible en español.');
+    expect(await warning('en')).toBeUndefined();
+  });
+
+  it('ends with an error event when the second request fails', async () => {
+    const turns = [() => streamResponse([ev.start(), ...ev.tool(0, ['{"role":"student"}'], { name: 'set_profile' }), ev.delta('tool_use'), ev.stop()]), () => apiError(529, 'overloaded_error')];
+    const h = harness({ reply: () => turns.shift()!() });
+    const { events } = await send(h, ask('hola'));
+    expect(events).toEqual([{ event: 'error', data: { code: 'overloaded' } }]);
   });
 
   it('stands the lead sentence in for the text when Claude only calls the tool', async () => {
@@ -279,10 +340,11 @@ describe('POST /chat with Claude', () => {
     expect(h.logs.find((l) => l.evt === 'chat')).toMatchObject({ outcome: 'done', error: 'AnthropicError', picks: 0 });
   });
 
-  it('reports an internal error when there is nothing to show', async () => {
-    const h = harness({ reply: streamResponse([ev.start(), ...ev.tool(0, [picksJson([{ id: 'made-up', why: 'x' }])]), ev.delta('tool_use'), ev.stop()]) });
+  it('reports an internal error when there is still nothing to show the second time', async () => {
+    const h = harness({ reply: () => streamResponse([ev.start(), ...ev.tool(0, [picksJson([{ id: 'made-up', why: 'x' }])]), ev.delta('tool_use'), ev.stop()]) });
     const { events } = await send(h, ask('hola'));
     expect(events).toEqual([{ event: 'error', data: { code: 'internal' } }]);
+    expect(h.calls).toHaveLength(2);
   });
 
   it('maps an overload in the middle of the stream to an overloaded event', async () => {

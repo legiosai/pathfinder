@@ -23,7 +23,7 @@ namespace_id = "4101"
 simple = { limit = 8, period = 60 }
 
 [vars]
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-haiku-5-5"
 EFFORT = "low"
 CATALOG_URL = "https://pathfinder.legios.com.ar/catalog.json"
 # Kill switch: "0" makes POST /chat answer 503 {"error":"disabled"} without calling Claude.

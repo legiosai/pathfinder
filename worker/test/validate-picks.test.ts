@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_WARNING_CHARS, MAX_WHY_CHARS, validatePicks } from '../src/picks';
+import type { CatalogCert } from '../src/catalog';
+import { MAX_WARNING_CHARS, MAX_WHY_CHARS, noteExamLanguage, validatePicks } from '../src/picks';
 import { collectOutputs, sanitizeProfile, validateComparison, validateReplies, validateRoadmap } from '../src/tools';
 import { LIMITS, validateChatRequest } from '../src/validate';
 
@@ -236,5 +237,26 @@ describe('the other tools', () => {
       dropped: 2,
     });
     expect(collectOutputs([{ type: 'text' }], known)).toMatchObject({ picks: [], roadmap: null, comparison: [], replies: [], profile: null, calledShow: false });
+  });
+});
+
+describe('noteExamLanguage', () => {
+  const certs = [
+    { id: 'spanish', exam: { languages: ['en', 'es-419'] } },
+    { id: 'english', exam: { languages: ['en', 'ja'] } },
+    { id: 'unknown', exam: {} },
+  ] as unknown as CatalogCert[];
+  const note = (id: string, warning?: string) => noteExamLanguage([{ id, why: 'x', ...(warning ? { warning } : {}) }], certs)[0].warning;
+
+  it('says when an exam is not offered in Spanish, after any other warning', () => {
+    expect(note('english')).toBe('No está disponible en español.');
+    expect(note('english', 'Cuesta USD 548')).toBe('Cuesta USD 548. No está disponible en español.');
+    expect(note('english', '¿Tenés 5 años de experiencia?')).toBe('¿Tenés 5 años de experiencia? No está disponible en español.');
+  });
+
+  it('stays out when the warning covers it, the exam is in Spanish or the catalog lists no languages', () => {
+    expect(note('english', 'Solo en inglés y japonés.')).toBe('Solo en inglés y japonés.');
+    expect(note('spanish')).toBeUndefined();
+    expect(note('unknown')).toBeUndefined();
   });
 });

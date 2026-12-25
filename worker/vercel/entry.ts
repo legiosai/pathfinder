@@ -3,7 +3,7 @@
 // function Vercel serves.
 
 import Anthropic from '@anthropic-ai/sdk';
-import type { Env } from '../src/config';
+import { DEFAULT_MODEL, type Env } from '../src/config';
 import { createHandler, vercelClientIp } from '../src/handler';
 import { allOf, memoryLimiter } from './limiter';
 
@@ -11,8 +11,8 @@ import { allOf, memoryLimiter } from './limiter';
 declare const process: { env: Record<string, string | undefined> };
 
 const GATEWAY = 'https://ai-gateway.vercel.sh';
-/** Gateway model ids carry the provider: anthropic/claude-sonnet-5-5. */
-const DEFAULT_GATEWAY_MODEL = 'anthropic/claude-sonnet-5-5';
+/** Gateway model ids carry the provider. */
+const DEFAULT_GATEWAY_MODEL = `anthropic/${DEFAULT_MODEL}`;
 
 const handle = createHandler({
   createClient: (env) =>

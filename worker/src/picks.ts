@@ -2,6 +2,7 @@
 // validate tool input, and the SDK's tolerant parser can return a truncated object, so
 // every pick is checked here before it reaches the UI.
 
+import type { CatalogCert } from './catalog';
 import type { Pick } from './sse';
 
 export const MAX_PICKS = 5;
@@ -47,4 +48,18 @@ export function validatePicks(input: unknown, known: ReadonlySet<string>): Picks
     picks.push(pick);
   }
   return { picks, dropped: items.length - picks.length };
+}
+
+/**
+ * Tells a person using the site in Spanish when a pick isn't offered in it, unless its warning
+ * already talks about the language. The model often leaves it out. Nothing is said when the catalog
+ * lists no languages.
+ */
+export function noteExamLanguage(picks: Pick[], certs: readonly CatalogCert[]): Pick[] {
+  return picks.map((pick) => {
+    const languages = certs.find((cert) => cert.id === pick.id)?.exam.languages ?? [];
+    if (!languages.length || languages.some((l) => /^es(-|$)/i.test(l)) || /español|inglés|idioma/i.test(pick.warning ?? '')) return pick;
+    const before = pick.warning ? `${pick.warning.replace(/[^.!?…]$/, '$&.')} ` : '';
+    return { ...pick, warning: `${before}No está disponible en español.` };
+  });
 }

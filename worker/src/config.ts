@@ -26,7 +26,8 @@ export interface Config {
   extraOrigins: string[];
 }
 
-export const DEFAULT_MODEL = 'claude-sonnet-5-5';
+/** Its price goes up five times for a prompt over 100,000 tokens: test/prompt-size.test.mjs keeps the catalog under that. */
+export const DEFAULT_MODEL = 'claude-haiku-5-5';
 export const DEFAULT_EFFORT: Effort = 'low';
 export const DEFAULT_CATALOG_URL = 'https://pathfinder.legios.com.ar/catalog.json';
 
