@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Env } from '../src/config';
-import { clientIp, createHandler, vercelClientIp } from '../src/handler';
+import { clientIp, createHandler, limiterKey, vercelClientIp } from '../src/handler';
 import { allOf, memoryLimiter } from '../vercel/limiter';
 import { context, env, harness, ORIGIN } from './helpers';
 
@@ -39,6 +39,31 @@ describe('vercelClientIp', () => {
       await settle();
     }
     expect(statuses).toEqual([400, 400, 429]);
+  });
+});
+
+describe('limiterKey', () => {
+  it('counts an IPv6 /64 block as one visitor and leaves IPv4 alone', () => {
+    expect(['2001:db8::1', '2001:DB8:0:0:ffff::9', '2001:0db8:0000:0000:1:2:3:4'].map(limiterKey)).toEqual(Array(3).fill('2001:db8:0:0'));
+    expect(limiterKey('2001:db8:0:1::1')).toBe('2001:db8:0:1');
+    expect(['203.0.113.7', '::ffff:203.0.113.7', 'unknown'].map(limiterKey)).toEqual(['203.0.113.7', '203.0.113.7', 'unknown']);
+  });
+
+  it('is what the chat limits by', async () => {
+    const handle = createHandler({ ...harness().deps, clientIp: vercelClientIp });
+    const e = env({ CHAT_LIMITER: memoryLimiter({ limit: 2, periodMs: 60_000 }) as unknown as Env['CHAT_LIMITER'] });
+    const statuses: number[] = [];
+    for (const ip of ['2001:db8::1', '2001:db8::2', '2001:db8::3', '2001:db8:0:1::1']) {
+      const request = new Request('https://pathfinder-api.legios.com.ar/chat', {
+        method: 'POST',
+        headers: { origin: ORIGIN, 'content-type': 'text/plain', 'x-real-ip': ip },
+        body: 'x',
+      });
+      const { ctx, settle } = context();
+      statuses.push((await handle(request, e, ctx)).status);
+      await settle();
+    }
+    expect(statuses).toEqual([400, 400, 429, 400]);
   });
 });
 

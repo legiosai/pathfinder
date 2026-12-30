@@ -63,6 +63,17 @@ export function vercelClientIp(request: Request): string {
   return request.headers.get('x-real-ip')?.trim() || forwarded || 'unknown';
 }
 
+/** What the rate limit counts by. A home connection holds a whole IPv6 /64 block, so those addresses count as one. */
+export function limiterKey(ip: string): string {
+  const v4 = ip.replace(/^::ffff:(?=[\d.]+$)/i, '');
+  if (!v4.includes(':')) return v4;
+  const [head, tail] = v4.toLowerCase().split('::');
+  const left = head.split(':').filter(Boolean);
+  const right = tail?.split(':').filter(Boolean) ?? [];
+  const zeros = Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0');
+  return [...left, ...zeros, ...right].slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':');
+}
+
 const sleep = (ms: number) => (ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve());
 
 export function createHandler(deps: Deps) {
@@ -124,7 +135,7 @@ export function createHandler(deps: Deps) {
 
     // The limit protects the API budget; mock replies cost nothing, so UI work isn't throttled.
     if (env.CHAT_LIMITER && !config.mock) {
-      const key = (deps.clientIp ?? clientIp)(request);
+      const key = limiterKey((deps.clientIp ?? clientIp)(request));
       const allowed = await env.CHAT_LIMITER.limit({ key }).then(
         (r) => r.success,
         () => true, // fail open: a limiter outage should not take the chat down

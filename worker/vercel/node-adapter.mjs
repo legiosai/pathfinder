@@ -15,21 +15,30 @@ export function nodeAdapter(handlers) {
     const method = (req.method ?? 'GET').toUpperCase();
     const run = handlers[method] ?? (method === 'HEAD' ? handlers.GET : undefined);
 
-    const headers = new Headers();
-    for (const [key, value] of Object.entries(req.headers)) {
-      if (Array.isArray(value)) for (const v of value) headers.append(key, v);
-      else if (value !== undefined) headers.set(key, value);
+    /** @type {Request} */
+    let request;
+    try {
+      const headers = new Headers();
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (Array.isArray(value)) for (const v of value) headers.append(key, v);
+        else if (value !== undefined) headers.set(key, value);
+      }
+      // Only the path and query matter to the handler; the host is a placeholder.
+      const url = new URL(req.url ?? '/', 'https://function.invalid');
+      const hasBody = method !== 'GET' && method !== 'HEAD';
+      request = new Request(url, {
+        method,
+        headers,
+        body: hasBody ? /** @type {ReadableStream} */ (Readable.toWeb(req)) : undefined,
+        // Node's fetch needs duplex for a streamed request body.
+        duplex: 'half',
+      });
+    } catch {
+      // An address or a method that a web Request can't hold, such as `//[` or TRACE.
+      res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'bad_request' }));
+      return;
     }
-    // Only the path and query matter to the handler; the host is a placeholder.
-    const url = new URL(req.url ?? '/', 'https://function.invalid');
-    const hasBody = method !== 'GET' && method !== 'HEAD';
-    const request = new Request(url, {
-      method,
-      headers,
-      body: hasBody ? /** @type {ReadableStream} */ (Readable.toWeb(req)) : undefined,
-      // Node's fetch needs duplex for a streamed request body.
-      duplex: 'half',
-    });
 
     /** @type {Response} */
     let response;
