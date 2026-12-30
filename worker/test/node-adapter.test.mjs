@@ -1,4 +1,4 @@
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { nodeAdapter } from '../vercel/node-adapter.mjs';
 
@@ -53,5 +53,16 @@ describe('nodeAdapter', () => {
   it('answers 405 to a method no handler takes', async () => {
     const res = await fetch(`${base}/chat`, { method: 'PUT', body: 'x' });
     expect(res.status).toBe(405);
+  });
+
+  it('answers 400 to an address or a method a web Request cannot hold', async () => {
+    // fetch refuses to send these, so they go out through node:http.
+    const status = (method, path) =>
+      new Promise((resolve, reject) => {
+        const req = httpRequest({ host: '127.0.0.1', port: server.address().port, method, path, timeout: 1000 }, (res) => resolve(res.resume().statusCode));
+        req.on('timeout', () => req.destroy(new Error('no answer'))).on('error', reject).end();
+      });
+    expect(await status('GET', '//[')).toBe(400);
+    expect(await status('TRACE', '/chat')).toBe(400);
   });
 });
