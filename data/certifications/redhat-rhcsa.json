@@ -6,6 +6,7 @@
   "type": "certification",
   "category": "Cloud & platform",
   "level": "associate",
+  "hours": [40, 80],
   "status": "available",
   "fee": {
     "usd": 500,
